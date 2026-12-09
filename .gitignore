@@ -1,0 +1,23 @@
+# Secrets — ne jamais versionner
+.env
+config/.env
+*.pem
+*.key
+
+# Dépendances
+/vendor/
+/node_modules/
+
+# Générés
+/public/build/
+/public/uploads/*
+!/public/uploads/.htaccess
+/storage/*
+!/storage/.gitkeep
+
+# Système / éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
