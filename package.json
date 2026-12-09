@@ -11,6 +11,11 @@
     "vite": "^7.0.0"
   },
   "dependencies": {
+    "@editorjs/delimiter": "^1.4.2",
+    "@editorjs/editorjs": "^2.31.7",
+    "@editorjs/header": "^2.8.9",
+    "@editorjs/list": "^2.0.9",
+    "@editorjs/quote": "^2.7.6",
     "@oddbird/popover-polyfill": "^0.6.0"
   }
 }
