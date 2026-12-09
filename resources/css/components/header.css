@@ -1,0 +1,149 @@
+/* En-tête et navigation principale (guide « navbar » : une seule liste, popover quand ça ne tient pas). */
+
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 50;
+  background: var(--c-cream);
+  border-block-end: 1px solid var(--c-line);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--s-3), 2vw, var(--s-6));
+  min-height: var(--header-h);
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: var(--margin);
+}
+
+/* Les enfants gardent leur largeur naturelle : site-nav.js peut mesurer si la ligne déborde. */
+.site-header__inner > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  margin-inline-end: auto;
+  text-decoration: none;
+  line-height: 1.1;
+}
+
+/* Menu replié (petits écrans) : le nom peut se rétrécir et passer à la ligne.
+   La mesure de site-nav.js se fait avec .is-wide, donc sans effet sur elle. */
+.site-header:not(.is-wide) .brand {
+  flex-shrink: 1;
+  min-inline-size: 0;
+  white-space: normal;
+}
+
+.brand__name {
+  font-family: var(--font-display);
+  font-size: clamp(1.125rem, 1rem + 1vw, 1.375rem);
+  font-weight: 500;
+}
+
+.brand__tagline {
+  font-size: .6875rem;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--c-muted); /* 5,2:1 sur --c-cream */
+}
+
+/* --- Bouton « Menu » (disposition repliée, défaut sans JS) --- */
+.site-nav__toggle,
+.lang-menu__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 2.75rem; /* cible tactile ≥ 44 px */
+  padding: 0 var(--s-2);
+  background: none;
+  border: 0;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.site-nav__toggle {
+  anchor-name: --site-menu-toggle;
+}
+
+.site-nav__list {
+  list-style: none;
+  margin: 0;
+  padding: var(--s-4);
+  background: var(--c-cream);
+  border: 1px solid var(--c-line);
+  /* Panneau ancré sous le bouton ; la 1re valeur sert de repli sans Anchor Positioning */
+  position: fixed;
+  inset: auto;
+  inset-block-start: calc(var(--header-h) + var(--s-2));
+  inset-block-start: anchor(--site-menu-toggle bottom);
+  inset-inline-end: var(--margin);
+  inline-size: min(80dvw, 18rem);
+  max-block-size: calc(100dvh - 6rem);
+  overflow: auto;
+  margin-block-start: var(--s-2);
+}
+
+.site-nav__link {
+  display: block;
+  padding: var(--s-3) var(--s-2);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+/* Page courante : soulignement (pas seulement la couleur, WCAG 1.4.1), terra 4,6:1 */
+.site-nav__link[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--c-terra);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .45em;
+}
+
+.site-nav__link:hover {
+  color: var(--c-terra);
+}
+
+/* --- Disposition en ligne : ajoutée par site-nav.js quand tout tient --- */
+.site-header.is-wide .site-nav__toggle {
+  display: none;
+}
+
+.site-header.is-wide .site-nav__list {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  inline-size: auto;
+  max-inline-size: none;
+  max-block-size: none;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.site-header.is-wide .site-nav__link {
+  padding-inline: 0;
+}
+
+.site-header.is-measuring * {
+  transition: none !important;
+}
+
+@media (forced-colors: active) {
+  .site-nav__link[aria-current="page"] {
+    text-decoration-color: LinkText;
+  }
+}

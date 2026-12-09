@@ -138,7 +138,7 @@ final class App
         try {
             // 404 : layout complet (lit la base pour le footer). 500/503 : layout minimal, sans base.
             $layout = $template === 'front/errors/404' ? 'layouts/front' : 'layouts/minimal';
-            $body = $this->view->render($template, ['status' => $status, 'debug' => $debug, 'title' => t('errors.' . ($status === 405 ? 404 : $status) . '_title')], $layout);
+            $body = $this->view->render($template, ['status' => $status, 'debug' => $debug, 'noindex' => true, 'title' => t('errors.' . ($status === 405 ? 404 : $status) . '_title')], $layout);
         } catch (\Throwable $renderError) {
             Logger::error('Échec du rendu de la page d\'erreur', $this->exceptionContext($renderError, $request));
             $body = '<!doctype html><meta charset="utf-8"><title>Erreur</title><p>Service momentanément indisponible.</p>';

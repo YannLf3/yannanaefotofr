@@ -1,0 +1,66 @@
+/* Blocs génériques de page (phase 1) : intro de page et pages d'erreur. */
+
+.page-intro {
+  padding-block: var(--section-pad);
+}
+
+.page-intro--dark {
+  background: var(--c-ink);
+  color: var(--c-cream);
+}
+
+.page-intro--dark .page-intro__title {
+  font-size: var(--fs-mega);
+  line-height: .9;
+  letter-spacing: -0.02em;
+}
+
+.page-intro__kicker {
+  margin-block-start: var(--s-5);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--c-taupe); /* 8,5:1 sur --c-ink */
+}
+
+.page-intro__text {
+  margin-block-start: var(--s-5);
+  max-inline-size: 60ch;
+  color: var(--c-muted);
+}
+
+.error-page {
+  padding-block: var(--section-pad);
+}
+
+.error-page__code {
+  font-family: var(--font-display);
+  font-size: var(--fs-mega);
+  line-height: .9;
+  color: var(--c-taupe);
+}
+
+.error-page__title {
+  margin-block-start: var(--s-5);
+}
+
+.error-page__text {
+  margin-block: var(--s-5) var(--s-6);
+  max-inline-size: 60ch;
+  color: var(--c-muted);
+}
+
+.error-page--minimal {
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+}
+
+.error-page__debug {
+  margin-block-end: var(--s-6);
+  padding: var(--s-4);
+  background: var(--c-sand);
+  font-size: var(--fs-small);
+  white-space: pre-wrap;
+}

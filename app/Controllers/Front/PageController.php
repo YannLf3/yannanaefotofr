@@ -30,6 +30,6 @@ final class PageController extends Controller
     {
         $title = t(self::TITLES[$request->routeName] ?? 'nav.home');
 
-        return $this->render('front/placeholder', ['title' => $title]);
+        return $this->render('front/placeholder', ['title' => $title, 'noindex' => true]);
     }
 }
