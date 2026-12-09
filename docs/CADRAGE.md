@@ -11,8 +11,8 @@
 | Fichier | Identification | Contenu |
 |---|---|---|
 | `design-system.md` (v1, 09/12/2026) | source de vérité visuelle | couleurs, typo, espacements, motion, 3 effets signature, a11y |
-| `maquettes/Collé 09-12-2026 à 21.16.36.png` (1976 × 5759) | **V4** : menu des langues fermé « FR ▾ », variante taupe | ordre des sections, mise en page, textes |
-| `maquettes/Collé 09-12-2026 à 21.16.30.png` (1976 × 5794) | **menu-lang** : menu ouvert FR / ES / EN / IT + « X », variante bleu acier | forme du menu des langues |
+| `maquettes/V4.png` (1976 × 5759) | **V4** : menu des langues fermé « FR ▾ », variante taupe | ordre des sections, mise en page, textes |
+| `maquettes/menu-lang.png` (1976 × 5794) | **menu-lang** : menu ouvert FR / ES / EN / IT + « X », variante bleu acier | forme du menu des langues |
 
 Les deux maquettes ont la même structure et les mêmes textes. Seuls changent la palette (taupe contre bleu acier) et l'état du menu. Le prompt parle de `V4.png` et `menu-lang.png` : les fichiers ne portent pas ces noms **[Q1]**.
 

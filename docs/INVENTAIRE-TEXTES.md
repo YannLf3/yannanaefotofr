@@ -1,6 +1,6 @@
 # Inventaire des textes — transcription des maquettes
 
-> Source : maquette **V4** (`maquettes/Collé 09-12-2026 à 21.16.36.png`), recoupée avec **menu-lang** (`…21.16.30.png`) : textes identiques.
+> Source : maquette **V4** (`maquettes/V4.png`), recoupée avec **menu-lang** (`maquettes/menu-lang.png`) : textes identiques.
 > Transcription mot pour mot, typographie française conservée (espaces, tirets cadratins, apostrophes).
 > Ces textes alimentent les **seeds** (phase 2). EN et ES : `[À REMPLIR]`, sauf la citation (traduite ci-dessous).
 
