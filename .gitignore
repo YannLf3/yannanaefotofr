@@ -28,3 +28,7 @@ Thumbs.db
 
 # Paquets de déploiement générés par bin/package.sh
 /deploy/
+
+# Cache PHPUnit
+.phpunit.result.cache
+/.phpunit.cache/
