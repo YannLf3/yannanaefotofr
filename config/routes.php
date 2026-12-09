@@ -2,10 +2,15 @@
 
 declare(strict_types=1);
 
+use App\Controllers\Admin;
+use App\Controllers\Front\BeaconController;
 use App\Controllers\Front\HomeController;
 use App\Controllers\Front\LocaleRedirectController;
 use App\Controllers\Front\PageController;
 use App\Core\Router;
+use App\Middleware\RequireAuth;
+use App\Middleware\StartSession;
+use App\Middleware\VerifyCsrf;
 
 /*
  * Table des routes. {@clé} = segment traduit (resources/lang/xx.php → routes.clé).
@@ -25,4 +30,75 @@ return static function (Router $router): void {
     $router->localized('GET', '/{@contact}', 'contact', [PageController::class, 'placeholder']);
     $router->localized('GET', '/{@legal}', 'legal', [PageController::class, 'placeholder']);
     $router->localized('GET', '/{@privacy}', 'privacy', [PageController::class, 'placeholder']);
+
+    // Compteur de clics Patreon (sendBeacon, sans cookie)
+    $router->global('POST', '/api/beacon/donate', 'beacon.donate', [BeaconController::class, 'donate']);
+
+    /*
+     * Back office. Filtres appliqués dans l'ordre :
+     *   StartSession → RequireAuth (sauf connexion) → VerifyCsrf (tout POST).
+     * Aucune écriture en GET : chaque modification passe par un POST protégé.
+     */
+    $guest = [StartSession::class, VerifyCsrf::class];
+    $admin = [StartSession::class, RequireAuth::class, VerifyCsrf::class];
+
+    $router->global('GET', '/admin/connexion', 'admin.login', [Admin\AuthController::class, 'showLogin'], $guest);
+    $router->global('POST', '/admin/connexion', 'admin.login.post', [Admin\AuthController::class, 'login'], $guest);
+    $router->global('POST', '/admin/deconnexion', 'admin.logout', [Admin\AuthController::class, 'logout'], $admin);
+
+    $router->global('GET', '/admin', 'admin.dashboard', [Admin\DashboardController::class, 'index'], $admin);
+
+    $router->global('GET', '/admin/sections', 'admin.sections', [Admin\SectionController::class, 'index'], $admin);
+    $router->global('GET', '/admin/sections/{id}', 'admin.sections.edit', [Admin\SectionController::class, 'edit'], $admin);
+    $router->global('POST', '/admin/sections/{id}', 'admin.sections.update', [Admin\SectionController::class, 'update'], $admin);
+    $router->global('POST', '/admin/sections/{id}/apercu', 'admin.sections.preview', [Admin\SectionController::class, 'preview'], $admin);
+
+    $router->global('GET', '/admin/categories', 'admin.categories', [Admin\CategoryController::class, 'index'], $admin);
+    $router->global('GET', '/admin/categories/{id}', 'admin.categories.edit', [Admin\CategoryController::class, 'edit'], $admin);
+    $router->global('POST', '/admin/categories/{id}', 'admin.categories.update', [Admin\CategoryController::class, 'update'], $admin);
+
+    $router->global('GET', '/admin/photos', 'admin.photos', [Admin\PhotoController::class, 'index'], $admin);
+    $router->global('POST', '/admin/photos/import', 'admin.photos.import', [Admin\PhotoController::class, 'import'], $admin);
+    $router->global('POST', '/admin/photos/ordre', 'admin.photos.order', [Admin\PhotoController::class, 'order'], $admin);
+    $router->global('GET', '/admin/photos/{id}', 'admin.photos.edit', [Admin\PhotoController::class, 'edit'], $admin);
+    $router->global('POST', '/admin/photos/{id}', 'admin.photos.update', [Admin\PhotoController::class, 'update'], $admin);
+    $router->global('POST', '/admin/photos/{id}/deplacer', 'admin.photos.move', [Admin\PhotoController::class, 'move'], $admin);
+    $router->global('POST', '/admin/photos/{id}/supprimer', 'admin.photos.destroy', [Admin\PhotoController::class, 'destroy'], $admin);
+
+    $router->global('GET', '/admin/projets', 'admin.projects', [Admin\ProjectController::class, 'index'], $admin);
+    $router->global('GET', '/admin/projets/nouveau', 'admin.projects.create', [Admin\ProjectController::class, 'create'], $admin);
+    $router->global('POST', '/admin/projets/nouveau', 'admin.projects.store', [Admin\ProjectController::class, 'store'], $admin);
+    $router->global('GET', '/admin/projets/{id}', 'admin.projects.edit', [Admin\ProjectController::class, 'edit'], $admin);
+    $router->global('POST', '/admin/projets/{id}', 'admin.projects.update', [Admin\ProjectController::class, 'update'], $admin);
+    $router->global('POST', '/admin/projets/{id}/deplacer', 'admin.projects.move', [Admin\ProjectController::class, 'move'], $admin);
+    $router->global('POST', '/admin/projets/{id}/supprimer', 'admin.projects.destroy', [Admin\ProjectController::class, 'destroy'], $admin);
+    $router->global('POST', '/admin/projets/{id}/photos', 'admin.projects.photos.add', [Admin\ProjectController::class, 'addPhotos'], $admin);
+    $router->global('POST', '/admin/projets/{id}/photos/retirer', 'admin.projects.photos.remove', [Admin\ProjectController::class, 'removePhoto'], $admin);
+    $router->global('POST', '/admin/projets/{id}/photos/deplacer', 'admin.projects.photos.move', [Admin\ProjectController::class, 'movePhoto'], $admin);
+    $router->global('POST', '/admin/projets/{id}/photos/ordre', 'admin.projects.photos.order', [Admin\ProjectController::class, 'orderPhotos'], $admin);
+
+    $router->global('GET', '/admin/articles', 'admin.posts', [Admin\PostController::class, 'index'], $admin);
+    $router->global('GET', '/admin/articles/nouveau', 'admin.posts.create', [Admin\PostController::class, 'create'], $admin);
+    $router->global('POST', '/admin/articles/nouveau', 'admin.posts.store', [Admin\PostController::class, 'store'], $admin);
+    $router->global('GET', '/admin/articles/{id}', 'admin.posts.edit', [Admin\PostController::class, 'edit'], $admin);
+    $router->global('POST', '/admin/articles/{id}', 'admin.posts.update', [Admin\PostController::class, 'update'], $admin);
+    $router->global('POST', '/admin/articles/{id}/supprimer', 'admin.posts.destroy', [Admin\PostController::class, 'destroy'], $admin);
+
+    $router->global('GET', '/admin/tags', 'admin.tags', [Admin\TagController::class, 'index'], $admin);
+    $router->global('GET', '/admin/tags/nouveau', 'admin.tags.create', [Admin\TagController::class, 'create'], $admin);
+    $router->global('POST', '/admin/tags/nouveau', 'admin.tags.store', [Admin\TagController::class, 'store'], $admin);
+    $router->global('GET', '/admin/tags/{id}', 'admin.tags.edit', [Admin\TagController::class, 'edit'], $admin);
+    $router->global('POST', '/admin/tags/{id}', 'admin.tags.update', [Admin\TagController::class, 'update'], $admin);
+    $router->global('POST', '/admin/tags/{id}/supprimer', 'admin.tags.destroy', [Admin\TagController::class, 'destroy'], $admin);
+
+    $router->global('GET', '/admin/messages', 'admin.messages', [Admin\MessageController::class, 'index'], $admin);
+    $router->global('GET', '/admin/messages/{id}', 'admin.messages.show', [Admin\MessageController::class, 'show'], $admin);
+    $router->global('POST', '/admin/messages/{id}/non-lu', 'admin.messages.unread', [Admin\MessageController::class, 'unread'], $admin);
+    $router->global('POST', '/admin/messages/{id}/supprimer', 'admin.messages.destroy', [Admin\MessageController::class, 'destroy'], $admin);
+
+    $router->global('GET', '/admin/statistiques', 'admin.stats', [Admin\StatsController::class, 'index'], $admin);
+    $router->global('GET', '/admin/reglages', 'admin.settings', [Admin\SettingsController::class, 'edit'], $admin);
+    $router->global('POST', '/admin/reglages', 'admin.settings.update', [Admin\SettingsController::class, 'update'], $admin);
+    $router->global('GET', '/admin/compte', 'admin.account', [Admin\AccountController::class, 'edit'], $admin);
+    $router->global('POST', '/admin/compte', 'admin.account.update', [Admin\AccountController::class, 'update'], $admin);
 };

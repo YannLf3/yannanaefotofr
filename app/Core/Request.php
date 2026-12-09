@@ -64,6 +64,37 @@ final class Request
         );
     }
 
+    /**
+     * Fichiers envoyés sous un nom de champ (simple ou multiple « photos[] »),
+     * remis à plat en une liste homogène.
+     *
+     * @return list<array{name: string, tmp_name: string, error: int, size: int}>
+     */
+    public function files(string $field): array
+    {
+        $raw = $_FILES[$field] ?? null;
+        if (!is_array($raw) || !isset($raw['tmp_name'])) {
+            return [];
+        }
+        $files = [];
+        foreach ((array) $raw['tmp_name'] as $i => $tmp) {
+            $files[] = [
+                'name'     => (string) ((array) $raw['name'])[$i],
+                'tmp_name' => (string) $tmp,
+                'error'    => (int) ((array) $raw['error'])[$i],
+                'size'     => (int) ((array) $raw['size'])[$i],
+            ];
+        }
+
+        return $files;
+    }
+
+    /** Corps brut de la requête (JSON envoyé par fetch/sendBeacon), limité à 64 Ko. */
+    public function body(): string
+    {
+        return (string) file_get_contents('php://input', false, null, 0, 65536);
+    }
+
     public function header(string $name, string $default = ''): string
     {
         return $this->headers[strtolower($name)] ?? $default;

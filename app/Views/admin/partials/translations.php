@@ -1,0 +1,53 @@
+<?php
+/**
+ * Champs traduits, un onglet par langue (FR / EN / ES, lus depuis la config).
+ *
+ * Sans JavaScript : les trois langues s'affichent l'une sous l'autre.
+ * Avec JavaScript (lang-tabs.js) : de vrais onglets accessibles (rôles ARIA, flèches).
+ * Un onglet « à traduire » signale une langue vide : le site affichera le français.
+ *
+ * @var \App\Core\I18n $i18n
+ * @var array<string, array<string, mixed>> $fields
+ * @var array<string, array<string, mixed>> $values [lang => [champ => valeur]]
+ * @var array<string, string> $errors
+ */
+$default = $i18n->default();
+?>
+<div class="lang-tabs" data-lang-tabs>
+    <div class="lang-tabs__list" role="tablist" aria-label="Langue du contenu" data-tablist hidden>
+<?php foreach ($i18n->codes() as $lang):
+    $empty = array_filter($values[$lang] ?? [], fn ($v) => $v !== null && $v !== '') === [];
+    $hasError = array_filter(array_keys($errors), fn ($k) => str_starts_with($k, $lang . '.')) !== [];
+?>
+        <button type="button" role="tab" id="tab-<?= e($lang) ?>" aria-controls="panel-<?= e($lang) ?>" data-lang="<?= e($lang) ?>">
+            <?= e(strtoupper($lang)) ?>
+<?php if ($hasError): ?>
+            <span class="tab-badge tab-badge--error">à corriger</span>
+<?php elseif ($empty && $lang !== $default): ?>
+            <span class="tab-badge">à traduire</span>
+<?php endif; ?>
+        </button>
+<?php endforeach; ?>
+    </div>
+
+<?php foreach ($i18n->codes() as $lang): ?>
+    <fieldset class="lang-panel" id="panel-<?= e($lang) ?>" role="tabpanel" aria-labelledby="tab-<?= e($lang) ?>" data-panel="<?= e($lang) ?>">
+        <legend>
+            <?= e($i18n->info($lang)['native'] ?? $lang) ?>
+            <span><?= $lang === $default ? 'langue principale' : 'facultatif : si vide, le français s’affiche' ?></span>
+        </legend>
+<?php foreach ($fields as $name => $def): ?>
+        <?= $view->partial('admin/partials/field', [
+            'name'     => "t[{$lang}][{$name}]",
+            'key'      => "{$lang}.{$name}",
+            'label'    => $def['label'],
+            'def'      => $def,
+            'value'    => $values[$lang][$name] ?? '',
+            'errors'   => $errors,
+            'required' => !empty($def['required']) && $lang === $default,
+            'slugFrom' => ($def['type'] ?? '') === 'slug' && !empty($def['from']) ? 'f-' . $lang . '-' . str_replace('_', '-', $def['from']) : null,
+        ]) ?>
+<?php endforeach; ?>
+    </fieldset>
+<?php endforeach; ?>
+</div>

@@ -17,6 +17,8 @@ export default defineConfig(({ command }) => ({
       input: [
         'resources/css/front.css', // CSS séparé : la page est stylée même sans JS
         'resources/js/front.js',
+        'resources/css/admin.css', // back office
+        'resources/js/admin.js',
       ],
     },
   },

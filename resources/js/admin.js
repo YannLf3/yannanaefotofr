@@ -1,0 +1,19 @@
+// Point d'entrée JS du back office. Chaque module ne s'active que si la page
+// contient les éléments concernés ; l'éditeur riche (lourd) n'est chargé qu'à la demande.
+import { initLangTabs } from './admin/lang-tabs.js';
+import { initDropzone } from './admin/dropzone.js';
+import { initSortable } from './admin/sortable.js';
+import { initConfirm, initSlugs, initCounters, focusErrorSummary } from './admin/forms.js';
+
+focusErrorSummary();
+document.querySelectorAll('[data-lang-tabs]').forEach(initLangTabs);
+document.querySelectorAll('[data-dropzone]').forEach(initDropzone);
+document.querySelectorAll('[data-sortable]').forEach(initSortable);
+initConfirm();
+initSlugs();
+initCounters();
+
+if (document.querySelector('[data-editor]')) {
+  const { initEditors } = await import('./admin/editor.js');
+  initEditors();
+}

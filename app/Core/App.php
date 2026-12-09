@@ -18,6 +18,9 @@ final class App
 {
     private static ?self $instance = null;
 
+    /** Vrai pour une page du back office (CSP légèrement adaptée, voir securityHeaders). */
+    private bool $adminRequest = false;
+
     public readonly I18n $i18n;
     public readonly Router $router;
     public readonly View $view;
@@ -71,6 +74,14 @@ final class App
     {
         $request = Request::fromGlobals();
         $this->send($this->handle($request), $request);
+
+        // La page est partie : on libère le visiteur, puis on lance les tâches du jour.
+        if (function_exists('litespeed_finish_request')) {
+            litespeed_finish_request(); // Hostinger (LiteSpeed)
+        } elseif (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();   // PHP-FPM
+        }
+        Maintenance::runIfDue($this->basePath);
     }
 
     public function handle(Request $request): Response
@@ -94,8 +105,18 @@ final class App
 
             [$class, $method] = $route['handler'];
             $controller = new $class($this);
+            $response = $controller->{$method}($request);
 
-            return $this->privateHeaders($controller->{$method}($request), $route);
+            // Mesure d'audience : pages publiques affichées avec succès uniquement.
+            if ($route['lang'] !== null && $request->method === 'GET' && $response->status === 200) {
+                try {
+                    Analytics::recordVisit($request, $route['lang'], explode(':', $request->header('host'))[0]);
+                } catch (\Throwable $e) {
+                    Logger::warning('Visite non enregistrée', ['error' => $e->getMessage()]); // ne casse jamais la page
+                }
+            }
+
+            return $this->privateHeaders($response, $route);
         } catch (RedirectException $e) {
             return Response::redirect($e->location, 301);
         } catch (HttpException $e) {
@@ -139,6 +160,7 @@ final class App
     private function privateHeaders(Response $response, array $route): Response
     {
         if (in_array(\App\Middleware\StartSession::class, $route['middleware'], true)) {
+            $this->adminRequest = true;
             $response->withHeader('Cache-Control', 'no-store')->withHeader('X-Robots-Tag', 'noindex, nofollow');
         }
 
@@ -203,8 +225,12 @@ final class App
         $csp = [
             "default-src 'self'",
             "script-src 'self' 'nonce-{$this->nonce}'" . ($dev ? " {$dev}" : ''),
-            // En dev, Vite injecte le CSS via <style> : 'unsafe-inline' toléré seulement là.
-            "style-src 'self'" . ($dev ? " {$dev} 'unsafe-inline'" : ''),
+            // 'unsafe-inline' pour les styles, toléré seulement :
+            // - en dev (Vite injecte le CSS via <style>) ;
+            // - sur le BO : l'éditeur Editor.js injecte ses propres <style>. Pages authentifiées,
+            //   et une injection de CSS ne peut pas exécuter de code : risque jugé faible.
+            // Le site public garde style-src 'self' strict.
+            "style-src 'self'" . ($dev ? " {$dev}" : '') . ($dev || $this->adminRequest ? " 'unsafe-inline'" : ''),
             "img-src 'self' data: blob:",
             "font-src 'self'" . ($dev ? " {$dev}" : ''),
             "connect-src 'self'" . ($dev ? " {$dev} {$devWs}" : ''),
