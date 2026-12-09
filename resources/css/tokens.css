@@ -1,0 +1,57 @@
+/*
+ * Tokens du design system (docs/design-system.md) — source unique des valeurs visuelles.
+ * Ne JAMAIS écrire une couleur, une police ou un easing en dur ailleurs : utiliser ces variables.
+ */
+:root {
+  /* §2 Couleurs — neutres clairs */
+  --c-cream: #F4EFE6;  /* fond général */
+  --c-sand:  #E3D8CB;  /* cartes, fonds de section */
+  --c-taupe: #C9B6A2;  /* bordures, déco, texte sur fond sombre */
+  /* sombres */
+  --c-ink:   #211D20;  /* texte principal + sections sombres */
+  --c-muted: #6E6259;  /* texte secondaire — uniquement sur --c-cream */
+  /* accents */
+  --c-steel: #46607A;  /* citation, bloc dons */
+  --c-terra: #A9543A;  /* liens, CTA, focus */
+  --c-line:  rgb(33 29 32 / .12);
+
+  /* §3 Typographie */
+  --font-display: "Cormorant Garamond", "Times New Roman", serif;
+  --font-text: "Satoshi", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --fs-mega:  clamp(4rem, 14vw, 12.5rem);
+  --fs-h1:    clamp(3rem, 8vw, 6.5rem);
+  --fs-h2:    clamp(2.25rem, 5vw, 4rem);
+  --fs-h3:    1.5rem;
+  --fs-body:  clamp(1rem, .95rem + .2vw, 1.125rem);
+  --fs-small: .8125rem;
+
+  /* §4 Espacement : échelle 4 px (valeurs intermédiaires choisies en phase 1, voir JOURNAL) */
+  --s-1: .25rem;
+  --s-2: .5rem;
+  --s-3: .75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --s-10: 10rem;
+
+  --section-pad: clamp(6rem, 12vw, 10rem);
+  --gutter: clamp(1rem, 2vw, 2rem);
+  --margin: clamp(1.25rem, 4vw, 4rem);
+  --radius-pill: 999px;
+
+  /* §5 Mouvement */
+  --ease-out:   cubic-bezier(.16, 1, .3, 1);    /* entrées, hovers */
+  --ease-inout: cubic-bezier(.87, 0, .13, 1);   /* transitions de page, rideaux */
+  --ease-soft:  cubic-bezier(.2, .7, .2, 1);    /* défilements, galerie */
+  --dur-fast: 200ms;
+  --dur-base: 500ms;
+  --dur-slow: 900ms;
+  --dur-page: 1100ms;
+
+  /* Composants */
+  --header-h: 4.5rem;
+}
