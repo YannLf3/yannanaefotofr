@@ -1,0 +1,164 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Core\Config;
+use App\Core\Database;
+
+/** Photos de la médiathèque (fichiers générés par ImageProcessor). */
+final class Photo
+{
+    public const TABLE_TR = 'photo_translations';
+    /** Largeurs générées pour chaque photo (srcset). */
+    public const WIDTHS = [640, 1280, 2400];
+
+    /**
+     * @param int|null|false $categoryId false = toutes ; null = sans catégorie ; int = une catégorie
+     * @return list<array<string, mixed>>
+     */
+    public static function list(int|null|false $categoryId = false): array
+    {
+        $where = '';
+        $params = [Config::get('default_lang')];
+        if ($categoryId === null) {
+            $where = 'WHERE p.category_id IS NULL';
+        } elseif ($categoryId !== false) {
+            $where = 'WHERE p.category_id = ?';
+            $params[] = $categoryId;
+        }
+
+        return Database::query(
+            "SELECT p.*, t.alt FROM photos p
+             LEFT JOIN photo_translations t ON t.photo_id = p.id AND t.lang = ?
+             {$where} ORDER BY p.category_id IS NULL, p.category_id, p.position, p.id DESC",
+            $params,
+        )->fetchAll();
+    }
+
+    /** @return array<string, mixed>|null */
+    public static function find(int $id): ?array
+    {
+        $row = Database::query('SELECT * FROM photos WHERE id = ?', [$id])->fetch();
+        if (!$row) {
+            return null;
+        }
+        $row['translations'] = Translation::forEntity(self::TABLE_TR, 'photo_id', $id);
+
+        return $row;
+    }
+
+    public static function existsBySource(string $sha256Binary): ?int
+    {
+        $id = Database::query('SELECT id FROM photos WHERE source_sha256 = ?', [$sha256Binary])->fetchColumn();
+
+        return $id === false ? null : (int) $id;
+    }
+
+    /** @param array{file_key: string, source_sha256: string, width: int, height: int, dominant_color: string, has_avif: bool} $data */
+    public static function create(array $data, ?int $categoryId, string $altFr, int $userId): int
+    {
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $position = (int) Database::query(
+                'SELECT COALESCE(MAX(position) + 1, 0) FROM photos WHERE category_id <=> ?',
+                [$categoryId],
+            )->fetchColumn();
+            Database::query(
+                'INSERT INTO photos (category_id, file_key, source_sha256, width, height, dominant_color, has_avif, position, uploaded_by)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [$categoryId, $data['file_key'], $data['source_sha256'], $data['width'], $data['height'],
+                 $data['dominant_color'], (int) $data['has_avif'], $position, $userId],
+            );
+            $id = (int) $pdo->lastInsertId();
+            Translation::save(self::TABLE_TR, 'photo_id', $id, (string) Config::get('default_lang'), ['alt' => $altFr, 'caption' => null]);
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+
+        return $id;
+    }
+
+    /** @param array<string, array{alt: string, caption: ?string}> $translations */
+    public static function update(int $id, ?int $categoryId, bool $visible, array $translations): void
+    {
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $current = Database::query('SELECT category_id FROM photos WHERE id = ? FOR UPDATE', [$id])->fetchColumn();
+            $currentCategory = $current === null || $current === false ? null : (int) $current;
+            // Changement de catégorie : la photo va à la fin de sa nouvelle catégorie.
+            $position = $currentCategory !== $categoryId
+                ? (int) Database::query('SELECT COALESCE(MAX(position) + 1, 0) FROM photos WHERE category_id <=> ?', [$categoryId])->fetchColumn()
+                : null;
+            Database::query(
+                'UPDATE photos SET category_id = ?, is_visible = ?, position = COALESCE(?, position) WHERE id = ?',
+                [$categoryId, (int) $visible, $position, $id],
+            );
+            foreach ($translations as $lang => $fields) {
+                Translation::save(self::TABLE_TR, 'photo_id', $id, $lang, $fields);
+            }
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    /** Nombre d'endroits où la photo est utilisée (affiché avant suppression). */
+    public static function usage(int $id): int
+    {
+        return (int) Database::query(
+            'SELECT (SELECT COUNT(*) FROM project_photos WHERE photo_id = ?)
+                  + (SELECT COUNT(*) FROM sections WHERE photo_id = ?)
+                  + (SELECT COUNT(*) FROM projects WHERE cover_photo_id = ?)
+                  + (SELECT COUNT(*) FROM posts WHERE cover_photo_id = ?)
+                  + (SELECT COUNT(*) FROM categories WHERE cover_photo_id = ?)',
+            [$id, $id, $id, $id, $id],
+        )->fetchColumn();
+    }
+
+    /** Supprime la ligne (les clés étrangères détachent la photo partout). Renvoie sa clé de fichier. */
+    public static function delete(int $id): ?string
+    {
+        $key = Database::query('SELECT file_key FROM photos WHERE id = ?', [$id])->fetchColumn();
+        if ($key === false) {
+            return null;
+        }
+        Database::query('DELETE FROM photos WHERE id = ?', [$id]);
+
+        return (string) $key;
+    }
+
+    /** URL publique d'une variante. */
+    public static function url(string $fileKey, int $width, string $ext = 'webp'): string
+    {
+        return '/uploads/photos/' . substr($fileKey, 0, 2) . '/' . $fileKey . '-' . $width . '.' . $ext;
+    }
+
+    /**
+     * srcset avec les largeurs RÉELLES : une photo de 1000 px n'a pas de vraie variante
+     * 2400 (on ne l'agrandit pas), donc on annonce 1000w.
+     *
+     * @param array<string, mixed> $photo
+     */
+    public static function srcset(array $photo, string $ext = 'webp'): string
+    {
+        $parts = [];
+        $seen = [];
+        foreach (self::WIDTHS as $w) {
+            $real = min($w, (int) $photo['width']);
+            if (isset($seen[$real])) {
+                continue;
+            }
+            $seen[$real] = true;
+            $parts[] = self::url((string) $photo['file_key'], $w, $ext) . ' ' . $real . 'w';
+        }
+
+        return implode(', ', $parts);
+    }
+}
