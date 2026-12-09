@@ -4,6 +4,50 @@
 
 ---
 
+## 2026-12-09 — Phase 2 : back office
+
+### Fait
+- **Auth** : Argon2id (repli bcrypt si absent), verrou de 15 min après 5 échecs, limite par IP hachée (20 essais / 15 min), message d'erreur unique, temps de réponse constant, session régénérée, expiration 2 h d'inactivité / 12 h au total, cookie `__Host-` HttpOnly Secure SameSite=Lax en HTTPS.
+- **CSRF** : jeton de session sur tous les POST du BO (champ caché ou en-tête `X-CSRF-Token`) + contrôle de l'en-tête `Origin`.
+- **Écrans** : tableau de bord (fréquentation, messages non lus, traductions manquantes, état technique), textes des pages (onglets FR/EN/ES, aperçu, verrou optimiste), photos (glisser-déposer, tri, description), catégories, projets (série ordonnée), blog (Editor.js, tags, programmation), messages, statistiques (graphique SVG + tableau), réglages, mot de passe.
+- **Images** : `ImageProcessor` (finfo, ré-encodage WebP + AVIF en 640/1280/2400, orientation EXIF, couleur moyenne, master sans EXIF hors du web, écriture atomique).
+- **Stats** : visites mesurées côté serveur, clic Patreon par `sendBeacon`, maintenance quotidienne en pseudo-cron (`GET_LOCK`, après envoi de la page).
+- **Seeds** rejouables + `bin/create-user.php` ; versions `--export` pour phpMyAdmin.
+
+### Vérifications (critères de la phase)
+| Critère | Résultat |
+|---|---|
+| Requêtes 100 % préparées | ✅ Valeurs toujours en paramètres. Seuls des noms de table/colonne fixés dans le code sont interpolés (Translation, Ordering, Stats), contrôlés par regex ou liste fixe. |
+| CSRF partout | ✅ Toutes les routes POST du BO ont `VerifyCsrf`. POST sans jeton ou avec `Origin` étrangère : refusé, rien d'enregistré. Exception assumée : `/api/beacon/donate` (public, sans session, contrôle de même origine + limite 60/h). |
+| Fichier non-image refusé | ✅ Faux JPEG contenant du PHP refusé (test unitaire + import réel via le BO). |
+| EXIF supprimé (exiftool) | ✅ JPEG avec GPS + marque/modèle importé : `exiftool -GPS:all -Make -Model` ne trouve rien sur les 7 fichiers produits (test unitaire + import réel). |
+| Citation et lien Patreon modifiables | ✅ Citation modifiée et enregistrée dans le navigateur ; lien `http://` refusé, lien `https://` enregistré. |
+| Verrou optimiste | ✅ Envoi avec une version périmée → 409, rien d'écrasé. |
+| Maintenance | ✅ Agrégation correcte et rejouable, sels de la veille supprimés. |
+| Tests unitaires | ✅ 31 tests (Router, I18n, Env, ImageProcessor, RichText). |
+
+### Décisions
+- **CSP du BO** : `style-src 'unsafe-inline'` sur les pages d'administration uniquement (Editor.js et ses outils injectent leurs styles). Le site public garde `style-src 'self'` strict.
+- **Sections adressées par id** dans les URL du BO (`/admin/sections/6`) : le routeur n'accepte que `[a-z0-9-]` en paramètre, les codes `home.hero` n'y passent pas.
+- **Couleurs du BO** : uniquement les tokens + des mélanges `color-mix()` de ces tokens (surface, survol, teinte d'erreur). Aucune couleur nouvelle.
+- **Photos importées sans description** : signalées « Description à écrire » dans la médiathèque (rien n'est inventé).
+- **Performance** : `Translation::missing()` réécrit en une jointure externe par type (il y avait une requête par contenu et par langue).
+- Pas de PRODUCT.md (skill impeccable) : le BO suit le prompt + `design-system.md` en mode « Operate » sobre. Détecteur impeccable : 0 défaut.
+
+### Reste à faire par Yann
+- [ ] **Test d'utilisabilité avec Anaé** (protocole dans `CADRAGE.md` §2) : 5 tâches sans aide, < 3 min chacune. Noter chaque hésitation : ce sont les corrections à faire avant la phase 3.
+- [ ] Créer les deux vrais comptes : `php bin/create-user.php` (local) ou `--export` (production).
+
+### Commandes utiles
+```bash
+php bin/seed.php                 # contenu de départ (rejouable)
+php bin/seed.php --export        # même chose en SQL pour phpMyAdmin
+php bin/create-user.php          # créer un compte du BO
+php bin/create-user.php --export # INSERT à coller dans phpMyAdmin (ne pas sauvegarder)
+```
+
+---
+
 ## 2026-12-09 — Phase 1 : socle
 
 ### Réponses de Yann aux questions de la phase 0 (appliquées)

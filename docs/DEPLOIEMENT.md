@@ -85,6 +85,28 @@ Mises à jour suivantes : n'exporter que les nouvelles migrations. Exemple à pa
 php bin/migrate.php --export 009 > deploy/migrations-009.sql
 ```
 
+### Contenu de départ (premier déploiement seulement)
+
+Le script ne remplace jamais un texte déjà modifié, on peut donc le rejouer sans risque.
+
+```bash
+php bin/seed.php --export > deploy/seed.sql
+```
+
+Dans phpMyAdmin → **Importer** → `deploy/seed.sql`.
+
+### Comptes de Yann et d'Anaé
+
+En local, une fois par personne :
+
+```bash
+php bin/create-user.php --export
+```
+
+Le script demande l'e-mail, le prénom et le mot de passe (saisie masquée), puis affiche une ligne `INSERT INTO users …`. La copier dans phpMyAdmin → onglet **SQL** → **Exécuter**. **Ne pas enregistrer cette ligne dans un fichier** : elle contient le hash du mot de passe.
+
+⚠️ Le hash est en Argon2id si le PHP local le propose. Vérifier que le PHP de Hostinger sait le lire (`sodium` ou Argon2 dans les extensions, §1). Sinon : se connecter une première fois en local avec un PHP en bcrypt, ou recréer le compte quand le BO sera en ligne.
+
 ---
 
 ## 4. Préparer le paquet
@@ -158,7 +180,18 @@ Checklist après chaque mise en ligne :
 
 ## 8. Tâches planifiées sans cron
 
-Pas de cron (décision de Yann). Les tâches quotidiennes (rotation du sel des statistiques, agrégation, purge des données de plus de 13 mois, purge des messages de plus de 12 mois) se déclenchent par **« pseudo-cron »** : la première visite de la journée les lance, une seule fois par jour, avec un verrou en base. Mise en place en phase 2.
+Pas de cron (décision de Yann). Les tâches quotidiennes se déclenchent par **« pseudo-cron »** (`App\Core\Maintenance`) : la première visite du jour (site ou BO) les lance, une seule fois par jour, avec un verrou en base (`GET_LOCK`). Elles tournent après l'envoi de la page, donc le visiteur n'attend pas (`litespeed_finish_request` sur Hostinger). Au programme :
+- suppression du sel de la veille ;
+- agrégation des statistiques ;
+- purge des visites de plus de 13 mois ;
+- purge des messages de plus de 12 mois ;
+- purge des fichiers temporaires.
+
+Le tableau de bord du BO affiche la date du dernier passage (« État technique du site »).
+
+## 8 bis. Taille des photos envoyées
+
+Le BO envoie les photos une par une : seule la limite **par fichier** compte. Réglez `upload_max_filesize` à au moins **32M** et `post_max_size` un peu au-dessus (§1). Le BO affiche la limite en vigueur sous la zone d'import.
 
 ---
 
