@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Core\Config;
+use App\Core\Database;
+
+/** Articles du blog. Visible si publié ET date de publication passée. */
+final class Post
+{
+    public const TABLE_TR = 'post_translations';
+
+    /** @return list<array<string, mixed>> */
+    public static function all(): array
+    {
+        return Database::query(
+            'SELECT p.id, p.status, p.published_at, p.updated_at, t.title,
+                    (SELECT GROUP_CONCAT(lang) FROM post_translations x WHERE x.post_id = p.id) AS langs
+             FROM posts p
+             LEFT JOIN post_translations t ON t.post_id = p.id AND t.lang = ?
+             ORDER BY p.status = \'draft\' DESC, p.published_at DESC, p.id DESC',
+            [Config::get('default_lang')],
+        )->fetchAll();
+    }
+
+    /** @return array<string, mixed>|null */
+    public static function find(int $id): ?array
+    {
+        $row = Database::query('SELECT * FROM posts WHERE id = ?', [$id])->fetch();
+        if (!$row) {
+            return null;
+        }
+        $row['translations'] = Translation::forEntity(self::TABLE_TR, 'post_id', $id);
+        $row['tag_ids'] = array_map('intval', Database::query('SELECT tag_id FROM post_tags WHERE post_id = ?', [$id])->fetchAll(\PDO::FETCH_COLUMN));
+
+        return $row;
+    }
+
+    /**
+     * @param array<string, array<string, string|null>> $translations
+     * @param list<int>                                  $tagIds
+     * @return int|null id, ou null si conflit de version
+     */
+    public static function save(?int $id, int $version, string $status, ?string $publishedAt, ?int $coverId, array $translations, array $tagIds, int $userId): ?int
+    {
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            if ($id === null) {
+                Database::query(
+                    'INSERT INTO posts (status, published_at, cover_photo_id, author_id) VALUES (?, ?, ?, ?)',
+                    [$status, $publishedAt, $coverId, $userId],
+                );
+                $id = (int) $pdo->lastInsertId();
+            } else {
+                $updated = Database::query(
+                    'UPDATE posts SET status = ?, published_at = ?, cover_photo_id = ?, version = version + 1 WHERE id = ? AND version = ?',
+                    [$status, $publishedAt, $coverId, $id, $version],
+                )->rowCount();
+                if ($updated === 0) {
+                    $pdo->rollBack();
+
+                    return null;
+                }
+            }
+            foreach ($translations as $lang => $fields) {
+                Translation::save(self::TABLE_TR, 'post_id', $id, $lang, $fields);
+            }
+            Database::query('DELETE FROM post_tags WHERE post_id = ?', [$id]);
+            foreach (array_unique($tagIds) as $tagId) {
+                Database::query('INSERT INTO post_tags (post_id, tag_id) SELECT ?, id FROM tags WHERE id = ?', [$id, $tagId]);
+            }
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+
+        return $id;
+    }
+
+    public static function delete(int $id): void
+    {
+        Database::query('DELETE FROM posts WHERE id = ?', [$id]);
+    }
+}
