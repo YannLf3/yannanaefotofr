@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Core\Database;
+
+/** Comptes du back office (Yann, Anaé). */
+final class User
+{
+    public const LOCK_AFTER = 5;          // échecs consécutifs avant verrouillage
+    public const LOCK_MINUTES = 15;
+
+    /** Algorithme de hachage : Argon2id si le PHP du serveur le propose, sinon bcrypt. */
+    public static function algo(): string
+    {
+        return defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_BCRYPT;
+    }
+
+    /** @return array<string, mixed>|null */
+    public static function findByEmail(string $email): ?array
+    {
+        $row = Database::query('SELECT * FROM users WHERE email = ?', [self::normalizeEmail($email)])->fetch();
+
+        return $row ?: null;
+    }
+
+    /** @return array<string, mixed>|null */
+    public static function find(int $id): ?array
+    {
+        $row = Database::query('SELECT id, email, display_name, password_hash FROM users WHERE id = ?', [$id])->fetch();
+
+        return $row ?: null;
+    }
+
+    public static function normalizeEmail(string $email): string
+    {
+        return mb_strtolower(trim($email));
+    }
+
+    public static function create(string $email, string $name, string $password): int
+    {
+        Database::query(
+            'INSERT INTO users (email, display_name, password_hash) VALUES (?, ?, ?)',
+            [self::normalizeEmail($email), $name, password_hash($password, self::algo())],
+        );
+
+        return (int) Database::pdo()->lastInsertId();
+    }
+
+    public static function isLocked(array $user): bool
+    {
+        return $user['locked_until'] !== null && strtotime((string) $user['locked_until']) > time();
+    }
+
+    /** Échec de connexion : +1 ; au 5e, verrou de 15 minutes et remise à zéro du compteur. */
+    public static function recordFailure(int $id): void
+    {
+        Database::query(
+            'UPDATE users SET
+               locked_until  = IF(failed_logins + 1 >= ?, NOW() + INTERVAL ? MINUTE, locked_until),
+               failed_logins = IF(failed_logins + 1 >= ?, 0, failed_logins + 1)
+             WHERE id = ?',
+            [self::LOCK_AFTER, self::LOCK_MINUTES, self::LOCK_AFTER, $id],
+        );
+    }
+
+    public static function recordSuccess(int $id, ?string $newHash): void
+    {
+        Database::query(
+            'UPDATE users SET failed_logins = 0, locked_until = NULL, last_login_at = NOW(),
+               password_hash = COALESCE(?, password_hash) WHERE id = ?',
+            [$newHash, $id],
+        );
+    }
+
+    public static function updatePassword(int $id, string $password): void
+    {
+        Database::query('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($password, self::algo()), $id]);
+    }
+}

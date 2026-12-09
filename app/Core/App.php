@@ -85,10 +85,17 @@ final class App
             $request->routeName = $route['name'];
             $this->shareRouteContext($route['name'], $match['params'], $route['lang'] !== null);
 
+            foreach ($route['middleware'] as $middleware) {
+                $response = (new $middleware())->handle($request, $this);
+                if ($response !== null) {
+                    return $this->privateHeaders($response, $route);
+                }
+            }
+
             [$class, $method] = $route['handler'];
             $controller = new $class($this);
 
-            return $controller->{$method}($request);
+            return $this->privateHeaders($controller->{$method}($request), $route);
         } catch (RedirectException $e) {
             return Response::redirect($e->location, 301);
         } catch (HttpException $e) {
@@ -122,6 +129,20 @@ final class App
         $this->view->share('routeName', $name);
         $this->view->share('alternates', $alternates);
         $this->view->share('lang', $this->i18n->current());
+    }
+
+    /**
+     * Pages du BO : jamais en cache (navigateur ni proxy) et jamais indexées.
+     *
+     * @param array<string, mixed> $route
+     */
+    private function privateHeaders(Response $response, array $route): Response
+    {
+        if (in_array(\App\Middleware\StartSession::class, $route['middleware'], true)) {
+            $response->withHeader('Cache-Control', 'no-store')->withHeader('X-Robots-Tag', 'noindex, nofollow');
+        }
+
+        return $response;
     }
 
     /** @param array<string, string> $headers */

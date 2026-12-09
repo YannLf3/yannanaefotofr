@@ -20,7 +20,7 @@ final class Router
 {
     private const PARAM_REGEX = '[a-z0-9]+(?:-[a-z0-9]+)*';
 
-    /** @var list<array{methods: list<string>, name: string, lang: ?string, path: string, regex: string, handler: array{0: class-string, 1: string}}> */
+    /** @var list<array{methods: list<string>, name: string, lang: ?string, path: string, regex: string, handler: array{0: class-string, 1: string}, middleware: list<class-string>}> */
     private array $routes = [];
 
     public function __construct(private readonly I18n $i18n)
@@ -31,7 +31,7 @@ final class Router
      * @param string|list<string>          $methods
      * @param array{0: class-string, 1: string} $handler
      */
-    public function localized(string|array $methods, string $path, string $name, array $handler): void
+    public function localized(string|array $methods, string $path, string $name, array $handler, array $middleware = []): void
     {
         foreach ($this->i18n->codes() as $lang) {
             $translated = preg_replace_callback(
@@ -41,7 +41,7 @@ final class Router
             );
             // L'accueil d'une langue est « /fr/ » (avec slash) ; les autres pages n'en ont pas.
             $full = '/' . $lang . ($translated === '/' ? '/' : $translated);
-            $this->add((array) $methods, $name, $lang, $full, $handler);
+            $this->add((array) $methods, $name, $lang, $full, $handler, $middleware);
         }
     }
 
@@ -51,15 +51,15 @@ final class Router
      * @param string|list<string>          $methods
      * @param array{0: class-string, 1: string} $handler
      */
-    public function global(string|array $methods, string $path, string $name, array $handler): void
+    public function global(string|array $methods, string $path, string $name, array $handler, array $middleware = []): void
     {
-        $this->add((array) $methods, $name, null, $path, $handler);
+        $this->add((array) $methods, $name, null, $path, $handler, $middleware);
     }
 
     /**
      * Trouve la route correspondant à la requête.
      *
-     * @return array{route: array{methods: list<string>, name: string, lang: ?string, path: string, regex: string, handler: array{0: class-string, 1: string}}, params: array<string, string>}
+     * @return array{route: array{methods: list<string>, name: string, lang: ?string, path: string, regex: string, handler: array{0: class-string, 1: string}, middleware: list<class-string>}, params: array<string, string>}
      * @throws HttpException 404 (aucune route) ou 405 (mauvaise méthode)
      * @throws RedirectException quand l'URL doit être normalisée (slash final)
      */
@@ -141,7 +141,7 @@ final class Router
      * @param list<string>                 $methods
      * @param array{0: class-string, 1: string} $handler
      */
-    private function add(array $methods, string $name, ?string $lang, string $path, array $handler): void
+    private function add(array $methods, string $name, ?string $lang, string $path, array $handler, array $middleware = []): void
     {
         // Les parties fixes sont échappées ; seuls les {param} deviennent des groupes nommés.
         $regex = preg_replace_callback(
@@ -157,6 +157,7 @@ final class Router
             'path'    => $path,
             'regex'   => '#^' . $regex . '$#',
             'handler' => $handler,
+            'middleware' => $middleware, // filtres (App\Middleware) exécutés avant le contrôleur
         ];
     }
 
