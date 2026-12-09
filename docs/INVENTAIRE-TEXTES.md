@@ -99,7 +99,7 @@ Stockage : `project_translations` (`category_label`, `title`, `summary`). Les ca
 | ~~Montants~~ | ~~5 € · 10 € · 25 € · 100 €~~ | supprimé |
 | ~~Champ libre~~ | ~~OU ENTREZ UN MONTANT PERSONNALISÉ / Montant en €~~ | supprimé |
 | Avantage 1 | Accès aux tirages numériques haute qualité | `home.donate` → `perk_1` |
-| Avantage 2 | Continuez à vivre du contenu de qualité ⚠️ Q10 | `home.donate` → `perk_2` |
+| Avantage 2 | Permettez-nous de continuer à créer du contenu de qualité (Q10 ; maquette : « Continuez à vivre du contenu de qualité ») | `home.donate` → `perk_2` |
 | Avantage 3 | Suivez nos aventures photographiques en temps réel | `home.donate` → `perk_3` |
 | Bouton | ~~Soutenir notre projet~~ → **Soutenir sur Patreon** | `home.donate` → `button_label` |
 | Mention lien externe | (s'ouvre dans un nouvel onglet) | interface `a11y.external_link` + icône ↗ |

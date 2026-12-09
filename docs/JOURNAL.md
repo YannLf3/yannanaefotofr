@@ -4,6 +4,66 @@
 
 ---
 
+## 2026-12-09 — Phase 1 : socle
+
+### Réponses de Yann aux questions de la phase 0 (appliquées)
+| # | Décision |
+|---|---|
+| Q1 | Maquettes renommées en `V4.png` et `menu-lang.png` |
+| Q2 | Outils installés via Homebrew : `mariadb`, `composer`, `exiftool`, `php@8.3` |
+| Q3 | Hostinger a SSH et cron, mais **on ne s'en sert pas** → déploiement par hPanel/Gestionnaire de fichiers/phpMyAdmin, tâches quotidiennes en « pseudo-cron » |
+| Q3 bis | Dépôt GitHub : `https://github.com/YannLf3/yannanaefotofr` |
+| Q4 | « Blog » ajouté dans la nav (5 entrées) + page `/projets` |
+| Q5 | Pas de logo pour l'instant : nom seul, sans icône |
+| Q6 | Seeds : pas de lignes EN/ES (repli FR + signalement BO), sauf la citation |
+| Q7 | Éditeur riche : Editor.js + `symfony/html-sanitizer` (phase 2) |
+| Q8 | **Aucun e-mail** : les messages ne sont visibles que dans le BO → colonne `notified_at` supprimée, pas de Mailer |
+| Q9 | Page Nous : grille du nom, texte commun, bloc Yann, bloc Anaé, lien contact |
+| Q10 | Avantage 2 : « Permettez-nous de continuer à créer du contenu de qualité » |
+| Q11 | Éditeur : **EI Yann LE FLOHIC** (freelance) ; messages conservés **12 mois** |
+| Q12 | Slugs du §6.1 du cadrage validés |
+
+### Fait
+- Outillage : Composer (autoload PSR-4, PHPUnit en dev seulement), Vite 7, `.env.example`, `.editorconfig`.
+- Core : `Env`, `Config`, `Logger` (JSON, clés sensibles masquées), `ErrorHandler`, `Request`, `Response` (redirection interne seulement, en-têtes sans CRLF), `Router` (préfixe de langue, segments traduits, 404/405, normalisation du slash final), `I18n` (négociation `Accept-Language`, repli FR), `Database` (PDO strict, vraies requêtes préparées), `View` (gabarits PHP, `e()`), `Vite` (dev/manifest, préchargement des polices), `App` (cycle de requête, pages d'erreur, CSP avec nonce).
+- Migrations `001` à `008` appliquées sur MariaDB 13 : 24 tables, contraintes CHECK vérifiées (couleur, format de langue).
+- UI : tokens du design system, Cormorant + Satoshi auto-hébergées, en-tête avec navigation mesurée (en ligne / repliée), menu des langues en popover natif, footer (réseaux masqués si vides, liens légaux, © dynamique), pages 404/500/503.
+- `DEPLOIEMENT.md` + `bin/package.sh` (zip prêt pour Hostinger).
+
+### Décisions techniques
+- **Satoshi n'est pas versionné** : la licence ITF FFL autorise l'auto-hébergement mais interdit la redistribution via un dépôt public. → `bin/fetch-fonts.sh` le télécharge depuis Fontshare. Cormorant (OFL) est versionné.
+- **Menu des langues et navigation en popover natif** (`popovertarget`) : fonctionnent sans JS (Échap, clic extérieur, état exposé aux lecteurs d'écran). Polyfill `@oddbird/popover-polyfill` chargé seulement si l'API manque.
+- **Pages en attente** (`about`, `gallery`, `projects`, `blog`, `contact`, `legal`, `privacy`) : routes et URL traduites déjà actives, contenu en phase 3, balise `noindex` en attendant.
+- **Échelle d'espacement** : le design system ne donne que `--s-1` (.25rem) et `--s-10` (10rem). Valeurs intermédiaires choisies : .5 / .75 / 1 / 1.5 / 2 / 3 / 4 / 6 rem.
+- **Défense en profondeur sur Hostinger** : `.htaccess` racine `Require all denied`, rouvert seulement par `public/.htaccess` ; fichiers cachés (`.env`, `.vite/`) interdits ; aucune exécution PHP dans `public/uploads/`.
+- Le nom et les baselines sont pour l'instant dans les fichiers de langue. Ils passeront dans la section éditable `global.brand` en phase 2.
+
+### Incident outillage
+- `brew install` a mis à jour `simdjson` et cassé Node 26.4 (`libsimdjson.33.dylib` introuvable) → réparé par `brew upgrade node` (26.15). Composer tourne sur le PHP 8.6 de Homebrew ; l'application est lancée et testée avec `php@8.3` (même version que la prod). `config.platform.php = 8.3.0` dans `composer.json`.
+
+### Commandes utiles
+```bash
+# Serveur PHP local (même version que la prod)
+/opt/homebrew/opt/php@8.3/bin/php -S 127.0.0.1:8000 -t public public/index.php
+# Assets en développement (puis VITE_DEV_SERVER=http://localhost:5173 dans config/.env)
+npm run dev
+# Tests unitaires
+/opt/homebrew/opt/php@8.3/bin/php vendor/bin/phpunit
+# Migrations
+php bin/migrate.php            # appliquer
+php bin/migrate.php --status   # état
+php bin/migrate.php --export   # SQL pour phpMyAdmin
+# Paquet de déploiement
+npm run package
+```
+
+### Points à vérifier
+- [ ] Relever la configuration PHP de Hostinger (tableau du §1 de `DEPLOIEMENT.md`) : c'est à Yann de le faire dans hPanel, puisque je n'ai pas accès au serveur.
+- [ ] `FilesMatch` et `mod_headers` du `.htaccess` sur LiteSpeed : vérifier les en-têtes de cache des assets au premier déploiement.
+- [ ] Hostinger : confirmer que le sous-domaine accepte le dossier personnalisé `photo-app/public`.
+
+---
+
 ## 2026-12-09 — Phase 0 : cadrage
 
 ### Fait

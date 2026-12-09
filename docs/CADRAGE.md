@@ -63,7 +63,7 @@ Critère : chaque tâche réussie sans aide en moins de 3 minutes. Chaque blocag
 | Fichier non-image, ou image piégée (polyglotte) | `finfo` (type MIME réel) + `getimagesize` + ré-encodage complet |
 | Disque plein, échec au milieu du traitement | écriture en dossier temporaire, nettoyage, aucune ligne en base, message d'erreur |
 | Même photo importée deux fois | `source_sha256` unique → « déjà importée » |
-| SMTP en panne | message enregistré quand même ; `notified_at` reste NULL ; le cron retente ; le BO l'affiche |
+| Message de contact | aucun e-mail envoyé (Q8) : enregistré en base, compteur « non lus » sur le tableau de bord |
 | Spam sur le formulaire | honeypot + délai minimal de saisie + limite de débit par IP hachée ; même réponse visible que pour un vrai envoi |
 | Force brute sur la connexion | après 5 échecs : verrou de 15 min sur le compte + limite par IP hachée ; message d'erreur générique |
 | Cron jamais exécuté | « pseudo-cron » lancé au premier passage dans le BO du jour ; le tableau de bord affiche la date du dernier passage |
@@ -317,7 +317,7 @@ Skills : `backend-design:security-discipline`, `backend-design:design`, `backend
 7. `feat(admin)` : médiathèque, import glisser-déposer, tri, catégories
 8. `feat(admin)` : projets + série photo ordonnée
 9. `feat(admin)` : blog, tags, éditeur riche **[Q7]**
-10. `feat(admin)` : messages + notification e-mail **[Q8]**
+10. `feat(admin)` : messages (lecture dans le BO uniquement, pas d'e-mail — Q8)
 11. `feat(stats)` : enregistrement des visites, beacon, `bin/cron-daily.php`, écran statistiques
 12. `feat(seed)` : seeds FR des maquettes + citation traduite **[Q6]**
 13. `test(admin)` : test d'utilisabilité avec Anaé (§2), corrections
@@ -379,5 +379,18 @@ Audit complet, corrections, checklist de mise en ligne.
 - **E15 Footer** : la maquette n'a pas de liens légaux → « Mentions légales » et « Confidentialité » ajoutés (prompt).
 - **E16 BO en français uniquement** (seuls les contenus sont trilingues).
 
-### Questions ouvertes
-Voir le message de fin de phase 0 (liste numérotée Q1 à Q12). Elles seront recopiées ici avec les réponses de Yann.
+### Questions — réponses de Yann (09/12/2026)
+| # | Question | Réponse |
+|---|---|---|
+| Q1 | Renommer les maquettes | Oui → `V4.png`, `menu-lang.png` |
+| Q2 | Outillage local | Homebrew (`mariadb`, `composer`, `exiftool`, `php@8.3`) |
+| Q3 | Hostinger | SSH et cron disponibles mais **non utilisés** ; SQL compatible MySQL/MariaDB ; dépôt GitHub `YannLf3/yannanaefotofr` |
+| Q4 | Blog et projets | « Blog » dans la nav ; page `/projets` |
+| Q5 | Logo | Nom seul, logo plus tard |
+| Q6 | Seeds EN/ES | Aucune ligne EN/ES sauf la citation (repli FR) |
+| Q7 | Éditeur riche | Editor.js + `symfony/html-sanitizer` (le plus simple pour Anaé) |
+| Q8 | E-mail de notification | **Aucun e-mail** : messages lus dans le BO uniquement |
+| Q9 | Page Nous | Structure proposée validée |
+| Q10 | Avantage 2 du bloc dons | « Permettez-nous de continuer à créer du contenu de qualité » |
+| Q11 | Mentions légales | Éditeur : **EI Yann LE FLOHIC** ; conservation des messages : 12 mois |
+| Q12 | Slugs | Validés (§6.1) |
