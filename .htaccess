@@ -1,0 +1,7 @@
+# Racine du projet : RIEN ne doit être servi d'ici.
+#
+# Sur Hostinger, le projet est placé dans public_html/… et seul public/ sert de
+# document root au sous-domaine. Mais le domaine principal pourrait atteindre ce
+# dossier par une autre URL (yannleflohic.fr/photo-app/config/.env !).
+# Ce verrou interdit tout accès ; public/.htaccess le rouvre pour public/ seulement.
+Require all denied

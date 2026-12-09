@@ -1,0 +1,43 @@
+# Document root du sous-domaine photo.yannleflohic.fr
+# (Hostinger = LiteSpeed, compatible avec ces directives Apache)
+
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+# Annule le « Require all denied » posé à la racine du projet (défense en profondeur).
+Require all granted
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # HTTPS forcé (sauf en local)
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Fichiers cachés (.env, .git…) interdits, sauf .well-known (certificat SSL)
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # Un fichier réel (CSS, image…) est servi tel quel ; tout le reste passe par index.php
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    # En-têtes pour les fichiers statiques (les pages PHP envoient les leurs via App::send)
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Assets Vite : nom avec hash (ex. front-3f9a1c2b.css) → cache d'un an sans risque
+    <FilesMatch "-[A-Za-z0-9_-]{8}\.(css|js|woff2)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType font/woff2 .woff2
+    AddType image/avif .avif
+    AddType image/webp .webp
+</IfModule>
