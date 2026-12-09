@@ -21,3 +21,10 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Polices sous licence ITF FFL : auto-hébergement autorisé, dépôt public interdit
+# (récupérées par bin/fetch-fonts.sh)
+/resources/fonts/satoshi/
+
+# Paquets de déploiement générés par bin/package.sh
+/deploy/

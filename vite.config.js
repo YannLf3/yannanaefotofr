@@ -1,0 +1,29 @@
+import { defineConfig } from 'vite';
+
+// Vite ne sert qu'à compiler les assets : le HTML est rendu par PHP.
+// - En dev (`npm run dev`), PHP charge les modules depuis http://localhost:5173
+//   (variable VITE_DEV_SERVER dans config/.env).
+// - En build, tout part dans public/build/ avec un manifest.json que le helper
+//   PHP App\Core\Vite lit pour écrire les balises <script>/<link> avec hash.
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? '/build/' : '/',
+  publicDir: false, // public/ est le document root PHP, pas un dossier Vite
+  build: {
+    outDir: 'public/build',
+    emptyOutDir: true,
+    manifest: true,
+    assetsInlineLimit: 0, // polices toujours en fichiers (préchargeables)
+    rollupOptions: {
+      input: [
+        'resources/css/front.css', // CSS séparé : la page est stylée même sans JS
+        'resources/js/front.js',
+      ],
+    },
+  },
+  server: {
+    port: 5173,
+    strictPort: true,
+    origin: 'http://localhost:5173',
+    cors: { origin: 'http://localhost:8000' },
+  },
+}));

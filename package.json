@@ -1,0 +1,16 @@
+{
+  "name": "a-travers-nos-yeux",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "package": "bash bin/package.sh"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  },
+  "dependencies": {
+    "@oddbird/popover-polyfill": "^0.6.0"
+  }
+}
