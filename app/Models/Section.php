@@ -128,12 +128,14 @@ final class Section
         $default = (string) Config::get('default_lang');
         // 'translated' : faux dès qu'un champ rempli en français manque dans la langue
         // demandée (la page affiche alors du français : lang="fr" sur le contenu).
-        $content = ['photo_id' => $photoId, 'translated' => true];
+        // 'fallback' : liste des champs affichés en français faute de traduction.
+        $content = ['photo_id' => $photoId, 'translated' => true, 'fallback' => []];
         foreach ($fields as $field) {
             $value = $byLang[$lang][$field] ?? '';
             $fallback = $byLang[$default][$field] ?? '';
             if ($value === '' && $fallback !== '' && $lang !== $default) {
                 $content['translated'] = false;
+                $content['fallback'][] = $field;
             }
             $content[$field] = $value !== '' ? $value : $fallback;
         }

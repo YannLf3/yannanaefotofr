@@ -49,6 +49,8 @@ return [
         'copyright' => '© :year :name. All rights reserved.',
         'legal'     => 'Legal notice',
         'privacy'   => 'Privacy',
+        'legal_description'   => 'Legal notice for :name: site publisher, hosting provider, photo copyright and credits.',
+        'privacy_description' => 'Privacy on :name: contact form data, audience measurement without cookies or IP addresses, and your rights.',
         'social'    => 'Social media',
         'legal_nav' => 'Legal information',
     ],
@@ -70,6 +72,7 @@ return [
         'back_home' => 'Back to home page',
     ],
     'home' => [
+        'description'    => 'Photos by Anaé and Yann, two amateur photographers: mountains, nature, cities, monuments, animals and coastline, plus our projects and blog.',
         'gallery_intro'  => 'Six themes, six strips: hover over them or browse them with the keyboard.',
         'photo_count'    => ':count photo|:count photos',
         'projects_all'   => 'All our projects',
@@ -83,6 +86,7 @@ return [
         'others'      => 'Other categories',
         'open'        => 'Enlarge photo',
         'description' => 'Photos by Anaé and Yann in six themes: mountains, nature, cities, monuments, animals and coastline.',
+        'category_description' => ':name: a selection of photos by Anaé and Yann, amateur photographers. Click any picture to see it full size.',
     ],
 
     'lightbox' => [
@@ -95,6 +99,7 @@ return [
 
     'projects' => [
         'title'   => 'Our projects',
+        'description' => 'Long-form photo series by Anaé and Yann: the story behind each project and its pictures, from reportage to landscapes.',
         'empty'   => 'No projects published yet.',
         'series'  => 'The series',
         'all'     => 'All projects',
@@ -104,6 +109,7 @@ return [
     'blog' => [
         'title'      => 'Blog',
         'intro'      => 'Field notes, behind-the-scenes stories and gear.',
+        'description' => 'The blog of Anaé and Yann, amateur photographers: field notes, behind-the-scenes stories and photo gear.',
         'empty'      => 'No articles published yet.',
         'empty_tag'  => 'No articles with this tag yet.',
         'tag_title'  => 'Articles: :tag',
@@ -123,7 +129,7 @@ return [
     ],
 
     'contact' => [
-        'description'  => 'Write to Anaé and Yann: the site’s contact form.',
+        'description'  => 'Write to Anaé and Yann, amateur photographers: a question about a photo, a project or the site? Use the contact form.',
         'name'         => 'Your name',
         'email'        => 'Your email address',
         'email_help'   => 'Only used to reply to you.',

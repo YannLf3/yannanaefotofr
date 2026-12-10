@@ -58,7 +58,7 @@ final class GalleryController extends FrontController
 
         return $this->render('front/gallery/category', [
             'title'       => (string) $current['name'],
-            'description' => mb_strimwidth((string) ($current['meta_description'] ?: $current['intro'] ?: t('gallery.description')), 0, 160, '…'),
+            'description' => mb_strimwidth((string) ($current['meta_description'] ?: $current['intro'] ?: t('gallery.category_description', ['name' => (string) $current['name']])), 0, 160, '…'),
             'ogImage'     => $photos[0] ?? null,
             'jsonLd'      => [[
                 '@context' => 'https://schema.org',

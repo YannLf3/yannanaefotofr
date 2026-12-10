@@ -23,7 +23,9 @@ final class PageController extends FrontController
 
         return $this->render('front/pages/about', [
             'title'       => t('about.title'),
-            'description' => mb_strimwidth((string) $s['intro']['body'], 0, 160, '…') ?: t('about.description'),
+            'description' => in_array('body', $s['intro']['fallback'], true)
+                ? t('about.description')
+                : (mb_strimwidth((string) $s['intro']['body'], 0, 160, '…') ?: t('about.description')),
             'ogImage'     => $photos[(int) ($s['intro']['photo_id'] ?? 0)] ?? null,
             's'           => $s,
             'photos'      => $photos,
@@ -33,21 +35,22 @@ final class PageController extends FrontController
 
     public function legal(Request $request): Response
     {
-        return $this->legalPage('legal.notice', t('footer.legal'));
+        return $this->legalPage('legal.notice', t('footer.legal'), t('footer.legal_description', ['name' => brand('name')]));
     }
 
     public function privacy(Request $request): Response
     {
-        return $this->legalPage('legal.privacy', t('footer.privacy'));
+        return $this->legalPage('legal.privacy', t('footer.privacy'), t('footer.privacy_description', ['name' => brand('name')]));
     }
 
-    private function legalPage(string $code, string $title): Response
+    /** La description est fixe : le début du texte légal (adresse, SIRET) ferait un mauvais extrait de recherche. */
+    private function legalPage(string $code, string $title, string $description): Response
     {
         $section = Section::content($code, $this->app->i18n->current());
 
         return $this->render('front/pages/legal', [
             'title'       => $title,
-            'description' => mb_strimwidth(trim(preg_replace('/^##\s.*$/m', '', (string) $section['body']) ?? ''), 0, 160, '…') ?: null,
+            'description' => $description,
             'section'     => $section,
             'contentLang' => $section['translated'] ? null : $this->app->i18n->default(),
         ]);

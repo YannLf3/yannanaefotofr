@@ -8,6 +8,9 @@ use App\Controllers\Controller;
 use App\Core\HttpException;
 use App\Core\RedirectException;
 use App\Core\Request;
+use App\Core\Response;
+use App\Models\Photo;
+use App\Models\Section;
 
 /**
  * Base des pages publiques dont l'URL contient un slug traduit (catégorie, projet,
@@ -19,6 +22,31 @@ use App\Core\Request;
  */
 abstract class FrontController extends Controller
 {
+    /**
+     * Page sans photo à elle (blog, contact, pages légales) : on partage la photo
+     * du bloc « nom » de l'accueil, pour qu'un lien collé dans une messagerie ou un
+     * réseau social affiche une image plutôt qu'une carte vide.
+     *
+     * @param array<string, mixed> $data
+     */
+    protected function render(string $template, array $data = [], int $status = 200, ?string $layout = 'layouts/front'): Response
+    {
+        if ($layout === 'layouts/front' && $status === 200 && empty($data['ogImage'])) {
+            $data['ogImage'] = $this->defaultShareImage();
+        }
+
+        return parent::render($template, $data, $status, $layout);
+    }
+
+    /** @return array<string, mixed>|null */
+    private function defaultShareImage(): ?array
+    {
+        $lang = $this->app->i18n->current();
+        $photoId = (int) (Section::content('home.name_grid', $lang)['photo_id'] ?? 0);
+
+        return $photoId > 0 ? (Photo::byIds([$photoId], $lang)[$photoId] ?? null) : null;
+    }
+
     /**
      * @param array<string, string> $slugs  lang => slug (langues traduites, FR inclus)
      * @param array<string, string> $params autres paramètres de la route

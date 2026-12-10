@@ -114,7 +114,7 @@ final class BlogController extends FrontController
         return $this->render('front/blog/index', [
             'title'       => $page > 1 ? $title . ' — ' . t('pagination.page', ['n' => $page, 'total' => $pages]) : $title,
             'heading'     => $title,
-            'description' => t('blog.intro'),
+            'description' => t('blog.description'),
             // Pages 2 et suivantes, pages de tag : utiles à la navigation, pas à l'index des moteurs
             'noindex'     => $page > 1 || $tag !== null,
             'posts'       => $posts,

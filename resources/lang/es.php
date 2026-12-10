@@ -49,6 +49,8 @@ return [
         'copyright' => '© :year :name. Todos los derechos reservados.',
         'legal'     => 'Aviso legal',
         'privacy'   => 'Privacidad',
+        'legal_description'   => 'Aviso legal de :name: editor del sitio, alojamiento, derechos sobre las fotografías y créditos.',
+        'privacy_description' => 'Privacidad en :name: datos del formulario de contacto, medición de audiencia sin cookies ni direcciones IP, y tus derechos.',
         'social'    => 'Redes sociales',
         'legal_nav' => 'Información legal',
     ],
@@ -70,6 +72,7 @@ return [
         'back_home' => 'Volver al inicio',
     ],
     'home' => [
+        'description'    => 'Las fotos de Anaé y Yann, dos fotógrafos aficionados: montaña, naturaleza, ciudad, monumentos, animales y litoral, nuestros proyectos y nuestro blog.',
         'gallery_intro'  => 'Seis temas, seis franjas: páselas con el ratón o recórralas con el teclado.',
         'photo_count'    => ':count foto|:count fotos',
         'projects_all'   => 'Todos nuestros proyectos',
@@ -83,6 +86,7 @@ return [
         'others'      => 'Las demás categorías',
         'open'        => 'Ampliar la foto',
         'description' => 'Las fotos de Anaé y Yann en seis temas: montaña, naturaleza, ciudad, monumentos, animales y litoral.',
+        'category_description' => ':name: una selección de fotos de Anaé y Yann, fotógrafos aficionados. Haz clic en una imagen para verla en grande.',
     ],
 
     'lightbox' => [
@@ -95,6 +99,7 @@ return [
 
     'projects' => [
         'title'   => 'Nuestros proyectos',
+        'description' => 'Series fotográficas de largo recorrido de Anaé y Yann: la historia de cada proyecto y sus imágenes, del reportaje al paisaje.',
         'empty'   => 'Todavía no hay proyectos publicados.',
         'series'  => 'La serie',
         'all'     => 'Todos los proyectos',
@@ -104,6 +109,7 @@ return [
     'blog' => [
         'title'      => 'Blog',
         'intro'      => 'Cuadernos de salidas, entresijos de las tomas y material.',
+        'description' => 'El blog de Anaé y Yann, fotógrafos aficionados: cuadernos de salidas, entresijos de las tomas y material fotográfico.',
         'empty'      => 'Todavía no hay artículos publicados.',
         'empty_tag'  => 'Todavía no hay artículos con esta etiqueta.',
         'tag_title'  => 'Artículos: :tag',
@@ -123,7 +129,7 @@ return [
     ],
 
     'contact' => [
-        'description'  => 'Escribir a Anaé y Yann: el formulario de contacto del sitio.',
+        'description'  => 'Escribe a Anaé y Yann, fotógrafos aficionados: ¿una pregunta sobre una foto, un proyecto o el sitio? Usa el formulario de contacto.',
         'name'         => 'Su nombre',
         'email'        => 'Su correo electrónico',
         'email_help'   => 'Solo para responderle.',

@@ -99,8 +99,11 @@ if (!function_exists('brand')) {
             }
         }
         $value = trim((string) ($content[$key] ?? ''));
+        // Slogan non traduit dans le BO : la phrase des fichiers de langue vaut mieux
+        // que du français dans le <title> d'une page anglaise. Le nom, lui, ne se traduit pas.
+        $untranslated = $key !== 'name' && in_array($key, $content['fallback'] ?? [], true);
 
-        return $value !== '' ? $value : t('brand.' . $key);
+        return $value !== '' && !$untranslated ? $value : t('brand.' . $key);
     }
 }
 

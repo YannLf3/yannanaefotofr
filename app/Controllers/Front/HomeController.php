@@ -43,7 +43,8 @@ final class HomeController extends Controller
 
         return $this->render('front/home', [
             'title'       => null, // accueil : « Nom du site — sous-titre »
-            'description' => $s['about']['lead'] ?: null,
+            // Texte du BO non traduit : description fixe dans la langue de la page
+            'description' => in_array('lead', $s['about']['fallback'], true) ? t('home.description') : ($s['about']['lead'] ?: t('home.description')),
             'ogImage'     => $photos[$s['name_grid']['photo_id'] ?? 0] ?? null,
             'jsonLd'      => [[
                 '@context'   => 'https://schema.org',

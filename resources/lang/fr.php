@@ -55,6 +55,8 @@ return [
         'copyright' => '© :year :name. Tous droits réservés.',
         'legal'     => 'Mentions légales',
         'privacy'   => 'Confidentialité',
+        'legal_description'   => 'Mentions légales de :name : éditeur du site, hébergeur, droits sur les photographies et crédits.',
+        'privacy_description' => 'Confidentialité sur :name : données du formulaire de contact, mesure d’audience sans cookie ni adresse IP, et vos droits.',
         'social'    => 'Réseaux sociaux',
         'legal_nav' => 'Informations légales',
     ],
@@ -76,6 +78,7 @@ return [
         'back_home' => 'Retour à l’accueil',
     ],
     'home' => [
+        'description'    => 'Les photos d’Anaé et Yann, deux photographes amateurs : montagne, nature, ville, monuments, animaux et littoral, nos projets et notre blog.',
         'gallery_intro'  => 'Six thèmes, six bandes : survolez ou parcourez-les au clavier.',
         'photo_count'    => ':count photo|:count photos',
         'projects_all'   => 'Tous nos projets',
@@ -89,6 +92,7 @@ return [
         'others'      => 'Les autres catégories',
         'open'        => 'Agrandir la photo',
         'description' => 'Les photos d’Anaé et Yann, classées en six thèmes : montagne, nature, ville, monuments, animaux et littoral.',
+        'category_description' => ':name : une sélection de photos d’Anaé et Yann, photographes amateurs. Cliquez sur une image pour la voir en grand.',
     ],
 
     'lightbox' => [
@@ -101,6 +105,7 @@ return [
 
     'projects' => [
         'title'   => 'Nos projets',
+        'description' => 'Nos séries photo au long cours, par Anaé et Yann : le récit de chaque projet et ses images, du reportage aux paysages.',
         'empty'   => 'Aucun projet publié pour le moment.',
         'series'  => 'La série',
         'all'     => 'Tous les projets',
@@ -110,6 +115,7 @@ return [
     'blog' => [
         'title'      => 'Blog',
         'intro'      => 'Carnets de sorties, coulisses des prises de vue et matériel.',
+        'description' => 'Le blog d’Anaé et Yann, photographes amateurs : carnets de sorties, coulisses des prises de vue et matériel photo.',
         'empty'      => 'Aucun article publié pour le moment.',
         'empty_tag'  => 'Aucun article avec ce tag pour le moment.',
         'tag_title'  => 'Articles : :tag',
@@ -129,7 +135,7 @@ return [
     ],
 
     'contact' => [
-        'description'  => 'Écrire à Anaé et Yann : le formulaire de contact du site.',
+        'description'  => 'Écrire à Anaé et Yann, photographes amateurs : une question sur une photo, un projet ou le site ? Le formulaire de contact est ici.',
         'name'         => 'Votre nom',
         'email'        => 'Votre adresse e-mail',
         'email_help'   => 'Pour vous répondre, rien d’autre.',

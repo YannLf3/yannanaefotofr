@@ -23,7 +23,7 @@ final class ProjectController extends FrontController
 
         return $this->render('front/projects/index', [
             'title'       => t('projects.title'),
-            'description' => mb_strimwidth(implode(' ', array_column($projects, 'title')), 0, 160, '…') ?: null,
+            'description' => t('projects.description'),
             'ogImage'     => $photos[(int) ($projects[0]['cover_photo_id'] ?? 0)] ?? null,
             'projects'    => $projects,
             'photos'      => $photos,
