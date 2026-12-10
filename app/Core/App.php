@@ -207,6 +207,19 @@ final class App
         foreach ($this->securityHeaders($request) + $response->headers as $name => $value) {
             header($name . ': ' . $value);
         }
+        if ($response->file !== null) {
+            if ($request->method !== 'HEAD') {
+                while (ob_get_level() > 0) {
+                    ob_end_clean(); // envoi direct, sans tamponner tout le fichier
+                }
+                readfile($response->file);
+            }
+            if ($response->deleteFile) {
+                @unlink($response->file);
+            }
+
+            return;
+        }
         if ($request->method !== 'HEAD') {
             echo $response->body;
         }

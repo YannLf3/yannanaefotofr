@@ -113,6 +113,9 @@ return static function (Router $router): void {
     $router->global('GET', '/admin/statistiques', 'admin.stats', [Admin\StatsController::class, 'index'], $admin);
     $router->global('GET', '/admin/reglages', 'admin.settings', [Admin\SettingsController::class, 'edit'], $admin);
     $router->global('POST', '/admin/reglages', 'admin.settings.update', [Admin\SettingsController::class, 'update'], $admin);
+    $router->global('GET', '/admin/sauvegarde', 'admin.backup', [Admin\BackupController::class, 'index'], $admin);
+    $router->global('POST', '/admin/sauvegarde/base', 'admin.backup.database', [Admin\BackupController::class, 'database'], $admin);
+    $router->global('POST', '/admin/sauvegarde/photos', 'admin.backup.photos', [Admin\BackupController::class, 'photos'], $admin);
     $router->global('GET', '/admin/comptes', 'admin.users', [Admin\UserController::class, 'index'], $admin);
     $router->global('POST', '/admin/comptes/nouveau', 'admin.users.store', [Admin\UserController::class, 'store'], $admin);
     $router->global('POST', '/admin/comptes/{id}/mot-de-passe', 'admin.users.password', [Admin\UserController::class, 'resetPassword'], $admin);
