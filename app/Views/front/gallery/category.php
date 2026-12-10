@@ -20,7 +20,7 @@ $langAttr = $contentLang !== null ? ' lang="' . e($contentLang) . '"' : '';
     </a>
     <h1 data-reveal="lines" class="page-head__title"><?= e($category['name']) ?></h1>
 <?php if ((string) $category['intro'] !== ''): ?>
-    <div data-reveal="up" class="page-head__intro prose"><?= paragraphs((string) $category['intro']) ?></div>
+    <div data-reveal="up" class="page-head__intro prose"><?= richtext((string) $category['intro']) ?></div>
 <?php endif; ?>
 </header>
 

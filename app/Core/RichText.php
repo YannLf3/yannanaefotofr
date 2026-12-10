@@ -8,7 +8,8 @@ use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
 /**
- * Texte riche des projets et articles (éditeur Editor.js → JSON de blocs).
+ * Texte riche du BO (éditeur Editor.js → JSON de blocs) : récit des projets, corps
+ * des articles, textes longs des pages (config/sections.php) et intro des catégories.
  *
  * Aucun HTML libre n'est stocké : on garde une liste de blocs typés
  * (paragraphe, intertitre, liste, citation, séparateur). Seul le texte À L'INTÉRIEUR
@@ -16,6 +17,11 @@ use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
  * par symfony/html-sanitizer (liste blanche : b, strong, i, em, a[href], br ;
  * liens http/https/mailto seulement → pas de « javascript: »).
  * Nettoyé à l'enregistrement ET au rendu (défense en profondeur).
+ *
+ * Ancien format : avant le 10/12/2026, les textes des pages étaient saisis en texte brut
+ * (ligne vide = paragraphe, « ## » = intertitre, *mot* = italique). normalize() les
+ * convertit en blocs à la lecture : rien à migrer en base, le premier enregistrement
+ * depuis le BO les réécrit au nouveau format.
  */
 final class RichText
 {
@@ -39,10 +45,48 @@ final class RichText
         return $clean === [] ? '' : (string) json_encode(['blocks' => $clean], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
+    /** Valeur stockée (JSON de blocs, ou texte brut de l'ancien format) → JSON de blocs. */
+    public static function normalize(?string $value): string
+    {
+        $value = trim((string) $value);
+        if ($value === '') {
+            return '';
+        }
+        $data = json_decode($value, true);
+
+        return is_array($data) && is_array($data['blocks'] ?? null) ? $value : self::fromPlainText($value);
+    }
+
+    /** Texte brut de l'ancien format → JSON de blocs nettoyé. */
+    public static function fromPlainText(string $text): string
+    {
+        $blocks = [];
+        foreach (preg_split('/\n\s*\n/', trim(str_replace("\r\n", "\n", $text))) ?: [] as $block) {
+            $block = trim($block);
+            if (str_starts_with($block, '## ')) {
+                // Seule la première ligne est l'intertitre, la suite reste un paragraphe.
+                [$heading, $block] = array_pad(explode("\n", $block, 2), 2, '');
+                $blocks[] = ['type' => 'header', 'data' => ['text' => self::plainInline(substr($heading, 3)), 'level' => 2]];
+                $block = trim($block);
+            }
+            if ($block !== '') {
+                $blocks[] = ['type' => 'paragraph', 'data' => ['text' => str_replace("\n", '<br>', self::plainInline($block))]];
+            }
+        }
+
+        return self::sanitize((string) json_encode(['blocks' => $blocks], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    }
+
+    /** Nombre de caractères du texte, sans la mise en forme (limites de longueur du BO). */
+    public static function length(?string $value): int
+    {
+        return mb_strlen(self::text($value));
+    }
+
     /** HTML prêt à afficher sur le site. */
     public static function toHtml(?string $json): string
     {
-        $data = json_decode((string) $json, true);
+        $data = json_decode(self::normalize($json), true);
         $html = '';
         foreach (is_array($data['blocks'] ?? null) ? $data['blocks'] : [] as $block) {
             $block = self::cleanBlock(is_array($block) ? $block : []);
@@ -66,9 +110,24 @@ final class RichText
     /** Texte brut (extrait, meta description). */
     public static function plainText(?string $json, int $max = 160): string
     {
-        $text = trim((string) preg_replace('/\s+/', ' ', strip_tags(str_replace('<', ' <', self::toHtml($json)))));
+        $text = self::text($json);
 
         return mb_strlen($text) > $max ? rtrim(mb_substr($text, 0, $max - 1)) . '…' : $text;
+    }
+
+    private static function text(?string $json): string
+    {
+        $text = strip_tags(str_replace('<', ' <', self::toHtml($json)));
+
+        return trim((string) preg_replace('/\s+/u', ' ', html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+    }
+
+    /** Ligne de l'ancien format : échappée, *mot* → italique. */
+    private static function plainInline(string $text): string
+    {
+        $html = htmlspecialchars(trim($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return (string) preg_replace('/\*([^*\n]{1,80})\*/u', '<i>$1</i>', $html);
     }
 
     /** @param array<string, mixed> $block @return array{type: string, data: array<string, mixed>}|null */

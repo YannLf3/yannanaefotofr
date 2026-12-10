@@ -113,9 +113,7 @@ abstract class AdminController extends Controller
                 if ($type === 'slug') {
                     $validator->slug($key, $values[$name], $required, $label);
                 } elseif ($type === 'richtext') {
-                    if ($required && $values[$name] === '') {
-                        $validator->addError($key, "« {$label} » est obligatoire.");
-                    }
+                    $validator->richText($key, $values[$name], (int) ($def['max'] ?? 0), $required, $label);
                 } else {
                     $validator->text($key, $values[$name], (int) ($def['max'] ?? 255), $required, $label);
                 }

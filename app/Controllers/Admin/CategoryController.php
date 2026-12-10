@@ -19,7 +19,7 @@ final class CategoryController extends AdminController
         'name'             => ['label' => 'Nom', 'type' => 'text', 'max' => 80, 'required' => true],
         'slug'             => ['label' => 'Adresse de la page', 'type' => 'slug', 'from' => 'name', 'required' => true,
                                'help' => 'Remplie automatiquement à partir du nom si vous la laissez vide.'],
-        'intro'            => ['label' => 'Texte d’introduction', 'type' => 'textarea', 'max' => 1000, 'required' => false],
+        'intro'            => ['label' => 'Texte d’introduction', 'type' => 'richtext', 'max' => 1000, 'required' => false],
         'meta_description' => ['label' => 'Description pour Google', 'type' => 'text', 'max' => 160, 'required' => false,
                                'help' => '160 caractères maximum. Résume la page dans les résultats de recherche.'],
     ];

@@ -6,6 +6,7 @@ namespace App\Controllers\Front;
 
 use App\Core\Request;
 use App\Core\Response;
+use App\Core\RichText;
 use App\Models\Photo;
 use App\Models\Section;
 
@@ -25,7 +26,7 @@ final class PageController extends FrontController
             'title'       => t('about.title'),
             'description' => in_array('body', $s['intro']['fallback'], true)
                 ? t('about.description')
-                : (mb_strimwidth((string) $s['intro']['body'], 0, 160, '…') ?: t('about.description')),
+                : (RichText::plainText((string) $s['intro']['body']) ?: t('about.description')),
             'ogImage'     => $photos[(int) ($s['intro']['photo_id'] ?? 0)] ?? null,
             's'           => $s,
             'photos'      => $photos,

@@ -21,7 +21,11 @@ $view->share('title', $title);
 <?php foreach ($def['fields'] as $name => $field): if (($c[$name] ?? '') === '') { continue; } ?>
     <div class="preview__field">
         <p class="preview__label"><?= e($field['label']) ?></p>
-        <div class="preview__value"><?= ($field['type'] ?? 'text') === 'textarea' ? paragraphs($c[$name], true) : '<p>' . em($c[$name]) . '</p>' ?></div>
+        <div class="preview__value"><?= match ($field['type'] ?? 'text') {
+            'richtext' => richtext($c[$name]),
+            'textarea' => paragraphs($c[$name], true),
+            default    => '<p>' . em($c[$name]) . '</p>',
+        } ?></div>
     </div>
 <?php endforeach; ?>
 <?php endif; ?>

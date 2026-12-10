@@ -28,6 +28,8 @@ $attrs = ' id="' . e($id) . '" name="' . e($name) . '"'
 <?php if ($type === 'textarea'): ?>
     <textarea<?= $attrs ?> rows="<?= (int) ($def['max'] ?? 0) > 1000 ? 10 : 4 ?>" maxlength="<?= (int) $def['max'] ?>" data-count><?= e($value) ?></textarea>
 <?php elseif ($type === 'richtext'): ?>
+    <?php // Ancien format texte brut → blocs, sinon l'éditeur l'afficherait vide (voir RichText::normalize). ?>
+    <?php $value = \App\Core\RichText::normalize($value); ?>
     <?php // Pas de « required » ici : ce champ est caché et rempli par l'éditeur au moment de l'envoi ; le serveur vérifie. ?>
     <textarea<?= str_replace(' required', '', $attrs) ?> class="field__richtext-source" data-editor hidden><?= e($value) ?></textarea>
     <div class="editor" data-editor-for="<?= e($id) ?>"></div>

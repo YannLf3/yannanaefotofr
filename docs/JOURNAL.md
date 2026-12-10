@@ -4,6 +4,24 @@
 
 ---
 
+## 2026-12-10 — Editor.js sur tous les textes longs du BO
+
+Constat (demande de Yann de vérifier) : Editor.js n'était branché que sur le récit des projets et le corps des articles. Les autres textes longs étaient des `<textarea>` en texte brut avec des conventions à connaître (ligne vide, « ## », `*italique*`).
+
+### Fait
+
+- Passés en texte riche (`'type' => 'richtext'`) : À propos (accueil), Soutenez notre travail, Nous (intro, Yann, Anaé), intro de la galerie, intro de la page Contact, mentions légales, confidentialité (`config/sections.php`) et intro des catégories.
+- `RichText::normalize()` / `fromPlainText()` : un texte encore à l'ancien format est converti en blocs à la lecture (BO et site). Aucune migration de données : le premier enregistrement depuis le BO le réécrit en JSON. Vérifié : HTML des 8 pages concernées identique au caractère près avant/après, et après enregistrement des mentions légales.
+- Limites de longueur conservées, comptées sur le texte sans mise en forme (`Validator::richText`, `RichText::length`). Méta descriptions tirées du texte brut (`RichText::plainText`).
+- Aperçu des textes de pages : rendu du texte riche.
+- Tests : conversion de l'ancien format, longueur (33 tests OK).
+
+### Restent en texte simple, volontairement
+
+Champs d'une phrase affichés dans un cadre fixe ou repris en méta description : chapô d'article, résumé de projet (cartes), phrase d'accroche de l'accueil, citation, petit texte du pied de page. Les titres et les descriptions de photos (texte alternatif) restent des champs d'une ligne.
+
+---
+
 ## 2026-12-10 — README et guide de déploiement
 
 - `README.md` (nouveau) : choix techniques, installation locale, commandes, arborescence commentée, cycle d'une requête, rôle de chaque fichier de `app/`, configuration, migrations et tables, front (CSS, modules JS, 3D), langues et URL, BO, traitement des photos, sécurité, SEO, statistiques, logo, tests, documentation, règles du projet.

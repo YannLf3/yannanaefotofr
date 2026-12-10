@@ -60,7 +60,7 @@ $donatePhoto = $photo($donate['photo_id']);
         <div class="about-home__text">
             <h2 data-reveal="lines" class="section-title" id="about-title"><?= em($about['title']) ?></h2>
             <p data-reveal="up" class="about-home__lead"><?= e($about['lead']) ?></p>
-            <div class="prose" data-reveal="up"><?= paragraphs($about['body']) ?></div>
+            <div class="prose" data-reveal="up"><?= richtext($about['body']) ?></div>
             <a data-reveal="up" class="link-cta" href="<?= e(route('gallery')) ?>">
                 <span><?= e($about['link_label']) ?></span>
                 <?= $view->partial('partials/icon', ['name' => 'arrow']) ?>
@@ -126,7 +126,7 @@ $donatePhoto = $photo($donate['photo_id']);
     <div data-reveal="up" class="donate__card">
         <span class="donate__icon"><?= $view->partial('partials/icon', ['name' => 'heart']) ?></span>
         <h2 class="donate__title" id="donate-title"><?= e($donate['title']) ?></h2>
-        <div class="donate__body"><?= paragraphs($donate['body']) ?></div>
+        <div class="donate__body"><?= richtext($donate['body']) ?></div>
         <ul class="donate__perks" role="list">
 <?php foreach (['perk_1', 'perk_2', 'perk_3'] as $perk): if ($donate[$perk] !== ''): ?>
             <li><?= $view->partial('partials/icon', ['name' => 'check']) ?><span><?= e($donate[$perk]) ?></span></li>

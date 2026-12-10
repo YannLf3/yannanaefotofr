@@ -59,6 +59,17 @@ if (!function_exists('paragraphs')) {
     }
 }
 
+if (!function_exists('richtext')) {
+    /**
+     * Texte riche saisi avec l'éditeur du BO (JSON de blocs, ou ancien texte brut)
+     * → HTML en liste blanche. Voir App\Core\RichText.
+     */
+    function richtext(?string $value): string
+    {
+        return \App\Core\RichText::toHtml($value);
+    }
+}
+
 if (!function_exists('config')) {
     function config(string $key, mixed $default = null): mixed
     {

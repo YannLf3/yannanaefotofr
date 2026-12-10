@@ -29,7 +29,7 @@ $required = ' <span class="field__required">(' . e(t('contact.required')) . ')</
 <header class="page-head container"<?= $langAttr ?>>
     <h1 data-reveal="lines" class="page-head__title"><?= em($section['title'] ?: t('nav.contact')) ?></h1>
 <?php if ((string) $section['body'] !== ''): ?>
-    <div data-reveal="up" class="page-head__intro prose"><?= paragraphs((string) $section['body']) ?></div>
+    <div data-reveal="up" class="page-head__intro prose"><?= richtext((string) $section['body']) ?></div>
 <?php endif; ?>
 </header>
 

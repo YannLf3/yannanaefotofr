@@ -42,4 +42,31 @@ final class RichTextTest extends TestCase
 
         self::assertLessThanOrEqual(160, mb_strlen(RichText::plainText($json)));
     }
+
+    public function testLegacyPlainTextBecomesBlocks(): void
+    {
+        $legacy = "## Éditeur du site\nYann & Anaé\n\nUn *sommet* <script>alert(1)</script>\nà l’aube.";
+
+        $html = RichText::toHtml($legacy);
+
+        self::assertStringContainsString('<h2>Éditeur du site</h2>', $html);
+        self::assertStringContainsString('<p>Yann &amp; Anaé</p>', $html);
+        self::assertStringContainsString('<i>sommet</i>', $html);
+        self::assertStringContainsString('<br', $html, 'retour à la ligne simple conservé');
+        self::assertStringNotContainsString('<script', $html);
+
+        $json = RichText::normalize($legacy);
+        self::assertIsArray(json_decode($json, true)['blocks'] ?? null, 'format lisible par l’éditeur');
+        self::assertSame($json, RichText::normalize($json), 'un JSON de blocs reste tel quel');
+    }
+
+    public function testLengthIgnoresFormatting(): void
+    {
+        $json = RichText::sanitize((string) json_encode(['blocks' => [
+            ['type' => 'paragraph', 'data' => ['text' => '<b>Bonjour</b> &amp; merci']],
+        ]]));
+
+        self::assertSame(15, RichText::length($json)); // « Bonjour & merci »
+        self::assertSame(0, RichText::length(''));
+    }
 }

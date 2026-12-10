@@ -8,6 +8,7 @@ use App\Core\Config;
 use App\Core\RateLimiter;
 use App\Core\Request;
 use App\Core\Response;
+use App\Core\RichText;
 use App\Models\Message;
 use App\Models\Section;
 use App\Models\Setting;
@@ -97,7 +98,7 @@ final class ContactController extends FrontController
         return $this->render('front/contact', [
             'title'       => ($errors !== [] ? t('contact.errors_title') . ' — ' : '') . t('nav.contact'),
             // Texte d'intro du BO s'il existe, sinon une description fixe (jamais de page sans)
-            'description' => mb_strimwidth(trim(strip_tags((string) $section['body'])), 0, 160, '…') ?: t('contact.description'),
+            'description' => RichText::plainText((string) $section['body']) ?: t('contact.description'),
             // La page « message envoyé » n'a rien à faire dans les moteurs
             'noindex'     => $sent,
             'section'     => $section,

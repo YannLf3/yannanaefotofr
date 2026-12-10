@@ -41,7 +41,7 @@ Site photo de Yann et Anaé, couple de photographes amateurs : galerie par caté
 | Assets | **Vite 7** | Compile CSS et JS en fichiers avec hash (cache d'un an). Pas de Node en production. |
 | Animation | **GSAP**, **Lenis** (défilement doux) | Chargés seulement si le visiteur accepte le mouvement (`prefers-reduced-motion`). |
 | 3D | **three.js** | Hero de l'accueil : une photo de la Brenta découpée en calques de profondeur. |
-| Éditeur du BO | **Editor.js** | Texte riche des articles et projets, stocké en JSON de blocs. |
+| Éditeur du BO | **Editor.js** | Tous les textes longs (articles, projets, textes des pages, intros des catégories), stockés en JSON de blocs. |
 | Polices | Cormorant Garamond (titres, SIL OFL, versionnée) et Satoshi (texte, licence ITF, **non versionnée**) | Voir §2 pour Satoshi. |
 
 Pas de cookie sur le site public, pas de service tiers (ni Google Fonts, ni outil d'audience externe, ni CDN), pas d'envoi d'e-mail : les messages du formulaire arrivent dans le BO.
@@ -216,7 +216,7 @@ Une erreur attendue (`HttpException` : 404, 405…) affiche la page d'erreur dan
 | `Csrf.php` | Jeton CSRF en session, vérifié sur tout POST |
 | `RateLimiter.php` | Limite de débit par IP **sans stocker l'IP** (HMAC avec sel quotidien) |
 | `Validator.php` | Validation en liste blanche des saisies du BO |
-| `RichText.php` | Blocs Editor.js → HTML nettoyé (`symfony/html-sanitizer`) |
+| `RichText.php` | Blocs Editor.js → HTML nettoyé (`symfony/html-sanitizer`) ; convertit aussi l'ancien format texte brut |
 | `Slug.php` | « Paysages des Dolomites » → `paysages-des-dolomites` |
 | `ImageProcessor.php` | Traitement des photos importées (§12) |
 | `Picture.php` | Balise `<picture>` responsive (AVIF/WebP, `srcset`, couleur d'attente, point focal) |
@@ -400,7 +400,7 @@ Adresse : `/admin` (connexion `/admin/connexion`).
 | Écran | Ce qu'on y fait |
 |---|---|
 | Tableau de bord | Messages non lus, traductions manquantes, état technique du site (dernier passage de la maintenance) |
-| Textes des pages | Tous les blocs de texte, par page et par langue, avec aperçu |
+| Textes des pages | Tous les blocs de texte, par page et par langue, avec aperçu ; les textes longs avec Editor.js (intertitres, listes, gras, italique, liens) |
 | Catégories | Nom, description, photo de couverture des 6 catégories |
 | Photos | Import, description par langue (obligatoire en français pour être visible), lieu, date, point focal, tri |
 | Projets | Récit (Editor.js), série de photos ordonnée, publication, aperçu |

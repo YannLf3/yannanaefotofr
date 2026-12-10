@@ -16,6 +16,6 @@ $langAttr = $contentLang !== null ? ' lang="' . e($contentLang) . '"' : '';
 <?php if (trim((string) $section['body']) === ''): ?>
     <p class="empty-state">[À REMPLIR]</p>
 <?php else: ?>
-    <div class="prose" data-reveal="up"><?= paragraphs((string) $section['body'], true) ?></div>
+    <div class="prose" data-reveal="up"><?= richtext((string) $section['body']) ?></div>
 <?php endif; ?>
 </div>

@@ -11,7 +11,7 @@ use App\Core\Picture;
 <header class="page-head container">
     <h1 data-reveal="lines" class="page-head__title"><?= em($section['title'] ?: t('gallery.title')) ?></h1>
 <?php if ($section['intro'] !== ''): ?>
-    <div data-reveal="up" class="page-head__intro prose"><?= paragraphs($section['intro']) ?></div>
+    <div data-reveal="up" class="page-head__intro prose"><?= richtext($section['intro']) ?></div>
 <?php endif; ?>
 </header>
 

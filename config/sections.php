@@ -62,8 +62,7 @@ return [
             'fields' => [
                 'title'      => ['label' => 'Titre', 'type' => 'text', 'max' => 80, 'required' => true, 'em' => true],
                 'lead'       => ['label' => 'Phrase d’accroche', 'type' => 'textarea', 'max' => 400, 'required' => true],
-                'body'       => ['label' => 'Texte', 'type' => 'textarea', 'max' => 2000, 'required' => true,
-                                 'help' => 'Laissez une ligne vide entre deux paragraphes.'],
+                'body'       => ['label' => 'Texte', 'type' => 'richtext', 'max' => 2000, 'required' => true],
                 'link_label' => ['label' => 'Texte du lien vers la galerie', 'type' => 'text', 'max' => 60, 'required' => true],
             ],
         ],
@@ -90,7 +89,7 @@ return [
             'page' => 'home', 'label' => 'Soutenez notre travail', 'photo' => true,
             'fields' => [
                 'title'        => ['label' => 'Titre', 'type' => 'text', 'max' => 80, 'required' => true],
-                'body'         => ['label' => 'Texte d’appel', 'type' => 'textarea', 'max' => 600, 'required' => true],
+                'body'         => ['label' => 'Texte d’appel', 'type' => 'richtext', 'max' => 600, 'required' => true],
                 'perk_1'       => ['label' => 'Avantage 1', 'type' => 'text', 'max' => 120, 'required' => true],
                 'perk_2'       => ['label' => 'Avantage 2', 'type' => 'text', 'max' => 120, 'required' => true],
                 'perk_3'       => ['label' => 'Avantage 3', 'type' => 'text', 'max' => 120, 'required' => true],
@@ -103,49 +102,49 @@ return [
             'page' => 'about', 'label' => 'Introduction', 'photo' => true,
             'fields' => [
                 'title' => ['label' => 'Titre', 'type' => 'text', 'max' => 80, 'required' => true, 'em' => true],
-                'body'  => ['label' => 'Texte commun', 'type' => 'textarea', 'max' => 3000, 'required' => true],
+                'body'  => ['label' => 'Texte commun', 'type' => 'richtext', 'max' => 3000, 'required' => true],
             ],
         ],
         'about.yann' => [
             'page' => 'about', 'label' => 'Présentation de Yann', 'photo' => true,
             'fields' => [
                 'name' => ['label' => 'Prénom', 'type' => 'text', 'max' => 60, 'required' => true],
-                'body' => ['label' => 'Présentation', 'type' => 'textarea', 'max' => 3000, 'required' => true],
+                'body' => ['label' => 'Présentation', 'type' => 'richtext', 'max' => 3000, 'required' => true],
             ],
         ],
         'about.anae' => [
             'page' => 'about', 'label' => 'Présentation d’Anaé', 'photo' => true,
             'fields' => [
                 'name' => ['label' => 'Prénom', 'type' => 'text', 'max' => 60, 'required' => true],
-                'body' => ['label' => 'Présentation', 'type' => 'textarea', 'max' => 3000, 'required' => true],
+                'body' => ['label' => 'Présentation', 'type' => 'richtext', 'max' => 3000, 'required' => true],
             ],
         ],
         'gallery.index' => [
             'page' => 'gallery', 'label' => 'Page d’accueil de la galerie', 'photo' => false,
             'fields' => [
                 'title' => ['label' => 'Titre', 'type' => 'text', 'max' => 80, 'required' => true, 'em' => true],
-                'intro' => ['label' => 'Introduction', 'type' => 'textarea', 'max' => 1000, 'required' => false],
+                'intro' => ['label' => 'Introduction', 'type' => 'richtext', 'max' => 1000, 'required' => false],
             ],
         ],
         'contact.intro' => [
             'page' => 'contact', 'label' => 'Page Contact', 'photo' => false,
             'fields' => [
                 'title' => ['label' => 'Titre', 'type' => 'text', 'max' => 80, 'required' => true, 'em' => true],
-                'body'  => ['label' => 'Texte d’introduction', 'type' => 'textarea', 'max' => 1000, 'required' => false],
+                'body'  => ['label' => 'Texte d’introduction', 'type' => 'richtext', 'max' => 1000, 'required' => false],
             ],
         ],
         'legal.notice' => [
             'page' => 'legal', 'label' => 'Mentions légales', 'photo' => false,
             'fields' => [
-                'body' => ['label' => 'Texte', 'type' => 'textarea', 'max' => 20000, 'required' => true,
-                           'help' => 'Une ligne vide entre deux paragraphes. Une ligne commençant par « ## » devient un intertitre.'],
+                'body' => ['label' => 'Texte', 'type' => 'richtext', 'max' => 20000, 'required' => true,
+                           'help' => 'Utilisez « Intertitre » (bouton +) pour chaque rubrique.'],
             ],
         ],
         'legal.privacy' => [
             'page' => 'legal', 'label' => 'Politique de confidentialité', 'photo' => false,
             'fields' => [
-                'body' => ['label' => 'Texte', 'type' => 'textarea', 'max' => 20000, 'required' => true,
-                           'help' => 'Une ligne vide entre deux paragraphes. Une ligne commençant par « ## » devient un intertitre.'],
+                'body' => ['label' => 'Texte', 'type' => 'richtext', 'max' => 20000, 'required' => true,
+                           'help' => 'Utilisez « Intertitre » (bouton +) pour chaque rubrique.'],
             ],
         ],
     ],

@@ -8,6 +8,7 @@ use App\Core\Auth;
 use App\Core\HttpException;
 use App\Core\Request;
 use App\Core\Response;
+use App\Core\RichText;
 use App\Core\Validator;
 use App\Models\Photo;
 use App\Models\Section;
@@ -78,12 +79,18 @@ final class SectionController extends AdminController
             $data = is_array($raw[$lang] ?? null) ? $raw[$lang] : [];
             $values = [];
             foreach ($def['fields'] as $name => $field) {
-                $values[$name] = Validator::scalar($data[$name] ?? '');
+                $value = Validator::scalar($data[$name] ?? '');
+                $values[$name] = ($field['type'] ?? 'text') === 'richtext' ? RichText::sanitize($value) : $value;
             }
             $started = array_filter($values, fn ($v) => $v !== '') !== [];
             foreach ($def['fields'] as $name => $field) {
                 $required = !empty($field['required']) && ($lang === $this->app->i18n->default() || $started);
-                $validator->text("{$lang}.{$name}", $values[$name], (int) $field['max'], $required, $field['label'] . ' (' . strtoupper($lang) . ')');
+                $label = $field['label'] . ' (' . strtoupper($lang) . ')';
+                if (($field['type'] ?? 'text') === 'richtext') {
+                    $validator->richText("{$lang}.{$name}", $values[$name], (int) $field['max'], $required, $label);
+                } else {
+                    $validator->text("{$lang}.{$name}", $values[$name], (int) $field['max'], $required, $label);
+                }
             }
             $contents[$lang] = $values;
         }

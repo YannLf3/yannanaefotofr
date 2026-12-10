@@ -16,7 +16,7 @@ $introPhoto = $photo($intro['photo_id']);
 ?>
 <header class="page-head container"<?= $langOf($intro) ?>>
     <h1 data-reveal="lines" class="page-head__title"><?= em($intro['title'] ?: t('about.title')) ?></h1>
-    <div data-reveal="up" class="page-head__intro prose"><?= paragraphs((string) $intro['body']) ?></div>
+    <div data-reveal="up" class="page-head__intro prose"><?= richtext((string) $intro['body']) ?></div>
 </header>
 
 <?php if ($introPhoto !== null): ?>
@@ -30,7 +30,7 @@ $introPhoto = $photo($intro['photo_id']);
     <div class="container person__grid">
         <div class="person__text">
             <h2 data-reveal="lines" class="section-title" id="person-<?= $key ?>"><?= e($person['name']) ?></h2>
-            <div class="prose" data-reveal="up"><?= paragraphs((string) $person['body']) ?></div>
+            <div class="prose" data-reveal="up"><?= richtext((string) $person['body']) ?></div>
         </div>
 <?php if ($personPhoto !== null): ?>
         <div class="person__media">

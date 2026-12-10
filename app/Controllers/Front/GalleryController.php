@@ -7,6 +7,7 @@ namespace App\Controllers\Front;
 use App\Core\Picture;
 use App\Core\Request;
 use App\Core\Response;
+use App\Core\RichText;
 use App\Models\Category;
 use App\Models\Photo;
 use App\Models\Section;
@@ -25,7 +26,7 @@ final class GalleryController extends FrontController
 
         return $this->render('front/gallery/index', [
             'title'       => $title,
-            'description' => $section['intro'] !== '' ? mb_strimwidth((string) $section['intro'], 0, 160, '…') : t('gallery.description'),
+            'description' => RichText::plainText((string) $section['intro']) ?: t('gallery.description'),
             'ogImage'     => $covers[(int) ($categories[0]['cover_id'] ?? 0)] ?? null,
             'section'     => $section,
             'categories'  => $categories,
@@ -58,7 +59,7 @@ final class GalleryController extends FrontController
 
         return $this->render('front/gallery/category', [
             'title'       => (string) $current['name'],
-            'description' => mb_strimwidth((string) ($current['meta_description'] ?: $current['intro'] ?: t('gallery.category_description', ['name' => (string) $current['name']])), 0, 160, '…'),
+            'description' => mb_strimwidth((string) ($current['meta_description'] ?: RichText::plainText((string) $current['intro']) ?: t('gallery.category_description', ['name' => (string) $current['name']])), 0, 160, '…'),
             'ogImage'     => $photos[0] ?? null,
             'jsonLd'      => [[
                 '@context' => 'https://schema.org',

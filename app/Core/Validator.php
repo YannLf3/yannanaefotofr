@@ -33,6 +33,18 @@ final class Validator
         return $value;
     }
 
+    /** Texte riche déjà nettoyé par RichText::sanitize ; la limite porte sur le texte, pas sur le JSON. */
+    public function richText(string $field, string $value, int $max, bool $required, string $label): string
+    {
+        if ($required && $value === '') {
+            $this->errors[$field] = "« {$label} » est obligatoire.";
+        } elseif ($max > 0 && RichText::length($value) > $max) {
+            $this->errors[$field] = "« {$label} » est trop long ({$max} caractères maximum, mise en forme non comptée).";
+        }
+
+        return $value;
+    }
+
     public function slug(string $field, string $value, bool $required, string $label = 'Adresse de la page'): string
     {
         if ($value === '' && !$required) {
