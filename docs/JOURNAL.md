@@ -4,6 +4,43 @@
 
 ---
 
+## 2026-12-10 — Hero : photo de la Brenta projetée sur un relief
+
+### Fait
+- **Nouveau modèle** `resources/3d/montagne.glb` (474 Ko, 42 236 triangles, Draco + texture WebP 2560 px) : la photo `XII-apostoli_9.jpg` de Yann (FZ300, 128 mm équivalent), ciel détouré, projetée depuis sa propre caméra sur une géométrie construite pour elle. Il remplace le relief procédural et le lac (fichiers retirés, récupérables dans l'historique, commit `25b4d02`).
+- **Géométrie tirée de la photo**, choix de Yann : le MNT TouchTerrain fourni (maille de 68 m sur 17 × 37 km) était trop grossier pour une photo qui montre quelques centaines de mètres de paroi. Trois plans de profondeur (massif, aiguilles de droite plus loin, paroi de premier plan à droite plus proche), recul vers le haut, bombé au centre, micro-relief tiré des clairs et des ombres. Ce n'est pas le terrain réel : c'est juste depuis le point de vue de la photo et tient avec de petits mouvements.
+- **`hero-3d.js` réécrit** : même épinglage (120 %, `scrub: 1`) et même fondu du titre. Au défilement, la caméra avance de 3 unités vers la paroi et monte de 0,5. À la souris (pointeur fin seulement), décalage de ±0,6 / ±0,3. Matériau du GLB remplacé par un `MeshBasicMaterial` (photo affichée telle quelle), fond transparent sur `--c-ink`, cadrage « cover » 8 % plus serré que la photo.
+- **Images de repli** régénérées depuis la photo détourée posée sur `--c-ink`, avec le même cadrage que la caméra au repos : `montagne-fallback.webp` (1920 × 1080, 132 Ko), `montagne-fallback-portrait.webp` (720 × 1280, 71 Ko).
+- **Pipeline dans `resources/3d/pipeline/`** : `sky.py` (détourage), `bleed.py` (couleur de roche sous le ciel transparent, sinon liseré bleu au filtrage), `depth.py` (carte de profondeur), `build_blender.py` (caméra, maillage, UV, matériau, export), `fallback.py` (images de repli).
+
+### Vérifications
+| Critère | Résultat |
+|---|---|
+| Alignement | ✅ Rendu Blender depuis la caméra de projection identique à la photo. |
+| Bords du maillage | ✅ Hors champ dans toutes les positions extrêmes (fin du défilement + souris dans chaque coin), en 1440 × 680 : marge minimale 3,8 %. |
+| Fondu image → canvas | ✅ Captures identiques canvas masqué / affiché (1440 × 900). |
+| LCP < 2,5 s en 4G | ✅ 2,02 s (Slow 4G, CPU ×4, mobile 412 × 915), CLS 0,00. Premier essai à 2,61 s avec un repli portrait de 121 Ko, d'où le passage à 720 × 1280. Serveur local : à refaire sur Hostinger. |
+| Mouvement réduit | ✅ Pas de canvas, repli portrait affiché, aucun fichier three / GLB / Draco. |
+| Dev Vite | ✅ Décodeur Draco trouvé (voir décisions). |
+| Tests unitaires | ✅ 31 tests passent. |
+
+### Décisions
+- **CSP : `blob:` ajouté à `connect-src`.** GLTFLoader lit les textures embarquées dans le GLB par `fetch()` sur une URL `blob:` créée par la page. Sans ça, la scène échouait en production (l'image de repli restait affichée).
+- **`optimizeDeps.exclude: ['three']`** dans `vite.config.js` : pré-bundlé dans `.vite/deps`, `DRACOLoader` ne trouvait plus son décodeur en dev (réponse HTML à la place du JS). Le build n'était pas concerné.
+- **Sources hors dépôt** : la photo détourée pleine définition (10,8 Mo) et `montagne-projection.blend` restent dans `~/Downloads`. Le GLB public contient déjà la photo à 2560 px.
+
+### Écarts
+- **Contraste du mot en terracotta** du titre : sur la roche, même avec le voile d'encre, environ 2:1 (mesuré au 90e centile de luminance du fond), sous le seuil de 3:1 pour un grand texte. Il était de 3,2:1 sur l'encre pure. À trancher : voile plus dense sous le titre, ou autre couleur pour le mot en italique.
+
+### Commandes utiles
+- Refaire le modèle depuis une photo (dossier de travail au choix) :
+  `uv run --with numpy --with pillow --with scipy python -I resources/3d/pipeline/sky.py photo.jpg montagne-detouree.png`
+  puis `bleed.py montagne-detouree.png`, `depth.py montagne-detouree.png depth.npz` (les masques de plans sont tracés pour cette photo),
+  puis `blender --background --factory-startup --python resources/3d/pipeline/build_blender.py -- montagne-detouree.png depth.npz resources/3d/montagne.glb`
+  et `fallback.py montagne-detouree.png public/3d`.
+
+---
+
 ## 2026-12-10 — Phase 5 : 3D
 
 ### Fait
