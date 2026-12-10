@@ -4,6 +4,39 @@
 
 ---
 
+## 2026-12-10 — Audit de sécurité et de SEO
+
+Demandé par Yann (« assure-toi qu'il est parfaitement sécurisé… et parfait niveau SEO »).
+
+### Sécurité
+
+- **Revue du code complet** (auth, sessions, CSRF, Comptes, Sauvegarde, Aperçu, envoi de photos, formulaire de contact, statistiques, éditeur riche, en-têtes) : **aucune faille haute ou moyenne**.
+- Corrigé, deux points mineurs :
+  - un téléchargement de sauvegarde interrompu pouvait laisser le fichier dans `storage/tmp` (non accessible depuis le web) ; `ignore_user_abort(true)` garantit maintenant la suppression ;
+  - la page Comptes répondait 500 à un mot de passe envoyé sous forme de tableau.
+- **AgentShield** (`npx ecc-agentshield scan`) : note B, 82 alertes « critiques », toutes de fausses alertes. Ce sont les empreintes `sha512` du `package-lock.json`, prises pour des clés Azure. Aucun secret dans le dépôt ni dans son historique, `config/.env` jamais commité, la police Satoshi jamais poussée.
+- En-têtes vérifiés en direct : CSP à nonce, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY`, COOP ; `no-store` et `noindex` sur le BO. HSTS et cookie `__Host-` en production seulement (HTTPS). `/config/.env`, `/storage`, `/vendor`, `/.git` répondent 404.
+- Restent connus et acceptés : un compte se verrouille 15 min après 5 échecs (quelqu'un qui connaît l'e-mail peut le bloquer) ; pas de rôles, les deux comptes ont les mêmes droits.
+
+### SEO
+
+Contrôle des 35 adresses du sitemap (titre, description, H1, canonique, hreflang, image de partage, JSON-LD) :
+
+| Problème | Correction |
+|---|---|
+| Les 6 catégories de galerie avaient la même description | description propre à chaque catégorie |
+| Description de `/projets` = titres des projets collés | phrase rédigée, 3 langues |
+| Description des pages légales = début du texte (adresse) | phrase fixe, 3 langues |
+| Blog et contact : descriptions trop courtes (48 à 60 caractères) | 104 à 131 caractères |
+| Pas d'image de partage sur blog, contact, pages légales | photo du bloc « nom » de l'accueil par défaut |
+| Pages EN/ES : slogan et description de l'accueil en français | repli sur les fichiers de langue tant que le BO n'est pas traduit |
+
+Déjà en place et vérifié : une seule balise H1 par page, canonique cohérente, hreflang et x-default, pages non traduites pointées vers le français, sitemap multilingue, `robots.txt` qui bloque `/admin`, JSON-LD (WebSite, ImageGallery, CreativeWork, BlogPosting), 404 en `noindex`.
+
+**Reste à faire par Yann et Anaé (contenu, pas code)** : traduire les textes du BO en anglais et en espagnol (sinon ces pages restent du français, signalé à Google par la balise canonique) ; écrire un résumé (extrait) pour chaque article ; ajouter un logo et un favicon (Q5).
+
+---
+
 ## 2026-12-10 — Contenus, corrections d'affichage et nouveautés du BO
 
 Demande de Yann après l'audit : remplir la page Nous et les mentions légales, corriger les défauts d'affichage relevés, légendes des photos, pied de page modifiable, dernière ligne de la galerie centrée, procédure RSS, et tout ce qui manquait au BO.
