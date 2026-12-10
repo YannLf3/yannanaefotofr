@@ -42,11 +42,18 @@ final class PhotoController extends AdminController
             default  => ctype_digit($filter) ? (int) $filter : false,
         };
 
+        // « À décrire » : photos sans description, toutes catégories (le tri n'a pas de sens ici)
+        $missingOnly = $filter === 'a-decrire';
+        if ($missingOnly) {
+            $categoryId = false;
+        }
+
         return $this->view('photos/index', [
-            'photos'     => Photo::list($categoryId),
+            'photos'     => Photo::list($categoryId, $missingOnly),
             'categories' => Category::options(),
             'filter'     => $filter,
-            'sortable'   => is_int($categoryId) || $categoryId === null,
+            'missing'    => Photo::countMissingAlt(),
+            'sortable'   => !$missingOnly && (is_int($categoryId) || $categoryId === null),
             'maxSize'    => ini_get('upload_max_filesize'),
             'maxFiles'   => (int) ini_get('max_file_uploads'),
         ]);

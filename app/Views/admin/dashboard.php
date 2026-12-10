@@ -4,6 +4,7 @@
  * @var list<array<string, mixed>> $messages
  * @var list<array{type: string, label: string, lang: string, url: string}> $missing
  * @var array<string, string> $health
+ * @var int $noAlt photos sans description (absentes du site)
  * @var array<string, mixed> $user
  */
 $title = 'Tableau de bord';
@@ -21,6 +22,14 @@ $view->share('title', $title);
        <strong><?= e($clicks30) ?></strong> clic<?= $clicks30 > 1 ? 's' : '' ?> sur « Soutenir sur Patreon » en 30 jours.
        <a href="/admin/statistiques">Voir les statistiques</a></p>
 </section>
+
+<?php if ($noAlt > 0): ?>
+<div class="notice notice--error" role="status">
+    <?= $view->partial('admin/partials/icon', ['name' => 'alert']) ?>
+    <p><strong><?= $noAlt ?> photo<?= $noAlt > 1 ? 's' : '' ?> sans description</strong> : <?= $noAlt > 1 ? 'elles ne sont pas affichées' : 'elle n’est pas affichée' ?> sur le site.
+       <a href="/admin/photos?categorie=a-decrire">Écrire les descriptions</a></p>
+</div>
+<?php endif; ?>
 
 <div class="columns">
     <section class="panel">

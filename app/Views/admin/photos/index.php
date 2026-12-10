@@ -5,6 +5,7 @@
  *
  * @var list<array<string, mixed>> $photos @var array<int, string> $categories
  * @var string $filter @var bool $sortable @var string $maxSize @var int $maxFiles
+ * @var int $missing nombre de photos sans description (filtre « À décrire »)
  */
 use App\Core\Csrf;
 use App\Models\Photo;
@@ -42,14 +43,22 @@ $currentCategory = ctype_digit($filter) ? (int) $filter : null;
     <a href="/admin/photos?categorie=<?= (int) $id ?>"<?= $filter === (string) $id ? ' aria-current="page"' : '' ?>><?= e($name) ?></a>
 <?php endforeach; ?>
     <a href="/admin/photos?categorie=sans"<?= $filter === 'sans' ? ' aria-current="page"' : '' ?>>Sans catégorie</a>
+<?php if ($missing > 0 || $filter === 'a-decrire'): ?>
+    <a href="/admin/photos?categorie=a-decrire"<?= $filter === 'a-decrire' ? ' aria-current="page"' : '' ?>>À décrire (<?= (int) $missing ?>)</a>
+<?php endif; ?>
 </nav>
+<?php if ($filter === 'a-decrire'): ?>
+<p class="panel__help">Une photo sans description n’apparaît pas sur le site : les personnes aveugles ne sauraient pas ce qu’elle montre. Ouvrez chaque photo pour l’écrire.</p>
+<?php endif; ?>
 
-<?php if ($photos === []): ?>
+<?php if ($photos === [] && $filter === 'a-decrire'): ?>
+<p class="empty">Toutes les photos ont une description.</p>
+<?php elseif ($photos === []): ?>
 <p class="empty">Aucune photo ici pour l’instant. Glissez-en dans la zone ci-dessus.</p>
 <?php else: ?>
 <?php if ($sortable): ?>
 <p class="panel__help">Pour changer l’ordre d’affichage sur le site, faites glisser les photos ou utilisez les flèches.</p>
-<?php else: ?>
+<?php elseif ($filter !== 'a-decrire'): ?>
 <p class="panel__help">Choisissez une catégorie pour changer l’ordre des photos.</p>
 <?php endif; ?>
 <ul class="photo-grid"<?= $sortable ? ' data-sortable data-sort-url="/admin/photos/ordre" data-sort-scope="' . e((string) ($currentCategory ?? 'null')) . '"' : '' ?>>

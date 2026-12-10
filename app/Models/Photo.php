@@ -15,19 +15,24 @@ final class Photo
     public const WIDTHS = [640, 1280, 2400];
 
     /**
-     * @param int|null|false $categoryId false = toutes ; null = sans catégorie ; int = une catégorie
+     * @param int|null|false $categoryId  false = toutes ; null = sans catégorie ; int = une catégorie
+     * @param bool           $missingOnly seulement les photos sans description française
      * @return list<array<string, mixed>>
      */
-    public static function list(int|null|false $categoryId = false): array
+    public static function list(int|null|false $categoryId = false, bool $missingOnly = false): array
     {
-        $where = '';
+        $conditions = [];
         $params = [Config::get('default_lang')];
         if ($categoryId === null) {
-            $where = 'WHERE p.category_id IS NULL';
+            $conditions[] = 'p.category_id IS NULL';
         } elseif ($categoryId !== false) {
-            $where = 'WHERE p.category_id = ?';
+            $conditions[] = 'p.category_id = ?';
             $params[] = $categoryId;
         }
+        if ($missingOnly) {
+            $conditions[] = "COALESCE(t.alt, '') = ''";
+        }
+        $where = $conditions !== [] ? 'WHERE ' . implode(' AND ', $conditions) : '';
 
         return Database::query(
             "SELECT p.*, t.alt FROM photos p
@@ -47,6 +52,17 @@ final class Photo
         $row['translations'] = Translation::forEntity(self::TABLE_TR, 'photo_id', $id);
 
         return $row;
+    }
+
+    /** Photos sans description française : absentes du site (voir visibleInCategory). */
+    public static function countMissingAlt(): int
+    {
+        return (int) Database::query(
+            "SELECT COUNT(*) FROM photos p
+             LEFT JOIN photo_translations t ON t.photo_id = p.id AND t.lang = ?
+             WHERE COALESCE(t.alt, '') = ''",
+            [Config::get('default_lang')],
+        )->fetchColumn();
     }
 
     public static function existsBySource(string $sha256Binary): ?int
