@@ -26,11 +26,40 @@
   color: var(--c-cream);
 }
 
-/* Emplacement de la scène 3D (phase 5) : derrière le texte */
+/* Scène 3D derrière le texte : image fixe du relief, puis le canvas three.js en fondu */
 .hero__scene {
   position: absolute;
   inset: 0;
   z-index: -1;
+}
+
+.hero__still,
+.hero__canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.hero__still {
+  object-fit: cover;
+}
+
+.hero__canvas {
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+.hero__canvas.is-ready {
+  opacity: 1;
+}
+
+/* Voile d'encre à gauche, sous le titre : garde le terracotta lisible sur la roche claire */
+.hero__scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgb(33 29 32 / .6), rgb(33 29 32 / 0) 65%);
 }
 
 .hero__content {

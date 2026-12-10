@@ -224,7 +224,11 @@ final class App
 
         $csp = [
             "default-src 'self'",
-            "script-src 'self' 'nonce-{$this->nonce}'" . ($dev ? " {$dev}" : ''),
+            // 'wasm-unsafe-eval' : autorise seulement la compilation de WebAssembly (le décodeur
+            // Draco du relief 3D), pas eval() ni new Function() en JavaScript.
+            "script-src 'self' 'nonce-{$this->nonce}' 'wasm-unsafe-eval'" . ($dev ? " {$dev}" : ''),
+            // Le décodeur Draco tourne dans un worker créé depuis un blob: (three.js DRACOLoader)
+            "worker-src 'self' blob:",
             // 'unsafe-inline' pour les styles, toléré seulement :
             // - en dev (Vite injecte le CSS via <style>) ;
             // - sur le BO : l'éditeur Editor.js injecte ses propres <style>. Pages authentifiées,

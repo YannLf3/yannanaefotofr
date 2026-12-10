@@ -26,10 +26,21 @@ if (document.documentElement.classList.contains('motion')) {
 
   // three.js n'est téléchargé que sur les pages qui ont une scène (accueil, catégories)
   // et seulement si le navigateur sait faire du WebGL 2.
+  const hero = document.querySelector('.hero:has([data-hero-scene])');
   const galleryGrid = document.querySelector('[data-gallery-webgl]');
-  if (galleryGrid && supportsWebGL2()) {
-    const { initGalleryWebGL } = await import('./modules/gallery-webgl.js');
-    initGalleryWebGL(galleryGrid, lenis);
+  if ((hero || galleryGrid) && supportsWebGL2()) {
+    if (hero) {
+      const { initHero3D } = await import('./modules/hero-3d.js');
+      initHero3D(hero).catch((error) => {
+        // Échec (réseau, décodeur) : on retire le canvas, l'image fixe reste affichée
+        hero.querySelector('.hero__canvas')?.remove();
+        console.warn('Scène 3D indisponible :', error);
+      });
+    }
+    if (galleryGrid) {
+      const { initGalleryWebGL } = await import('./modules/gallery-webgl.js');
+      initGalleryWebGL(galleryGrid, lenis);
+    }
   }
 }
 

@@ -1,8 +1,11 @@
 <?php
 /**
  * Accueil (maquette V4). Ordre : hero, grille du nom, À propos, galerie en bandes,
- * citation, projets, soutien. Version statique : les animations arrivent en phase 4,
- * la scène 3D du hero en phase 5 (elle se montera dans [data-hero-scene]).
+ * citation, projets, soutien.
+ *
+ * Hero : l'image fixe du relief (public/3d/) est dans le HTML. C'est elle que voient les
+ * visiteurs qui refusent les animations, et c'est l'élément LCP (fetchpriority="high",
+ * jamais loading="lazy"). La scène three.js (hero-3d.js) vient en fondu par-dessus.
  *
  * Un bloc sans contenu indispensable (photo absente, aucun projet) n'est pas affiché :
  * pas de cadre vide sur le site.
@@ -25,7 +28,12 @@ $aboutPhoto = $photo($about['photo_id']);
 $donatePhoto = $photo($donate['photo_id']);
 ?>
 <section class="hero" aria-labelledby="hero-title">
-    <div class="hero__scene" data-hero-scene></div>
+    <div class="hero__scene" data-hero-scene>
+        <picture>
+            <source media="(orientation: portrait)" srcset="/3d/relief-fallback-portrait.webp" width="900" height="1600">
+            <img class="hero__still" src="/3d/relief-fallback.webp" width="1920" height="1080" alt="" fetchpriority="high">
+        </picture>
+    </div>
     <div class="hero__content container">
         <p data-reveal="up" class="hero__kicker"><?= e($hero['kicker']) ?></p>
         <h1 data-reveal="lines" class="hero__title" id="hero-title"><?= em($hero['title']) ?></h1>
