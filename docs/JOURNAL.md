@@ -4,6 +4,51 @@
 
 ---
 
+## 2026-12-10 — Phase 3 : structure et contenu du site public
+
+### Fait
+- **Socle** : `FrontController` (redirection 301 si le slug ne correspond pas, hreflang des seules langues traduites, 404), `Picture` (`<picture>` AVIF + WebP, srcset 640/1280/2400, `sizes`, largeur/hauteur fixes, couleur de fond pendant le chargement), layout avec canonical, hreflang + x-default, Open Graph, Twitter card, JSON-LD.
+- **Pages** : accueil (7 sections de V4, version statique des effets), Nous, galerie (index + 6 catégories en grille justifiée + visionneuse `<dialog>`), projets (liste + récit + série), blog (liste paginée par 9, filtre par tag, article), contact, mentions légales, confidentialité.
+- **SEO** : `/sitemap.xml` dynamique (35 URL en local, alternates par langue), `/robots.txt`, JSON-LD `WebSite`, `ImageGallery`, `CreativeWork`, `BlogPosting`.
+- **Contenu non traduit** : le texte français s'affiche (repli) avec `lang="fr"` sur le bloc, pour que les lecteurs d'écran le prononcent correctement. `Section::content()` renvoie maintenant `translated`.
+
+### Vérifications
+| Critère | Résultat |
+|---|---|
+| Toutes les URL du sitemap | ✅ 35/35 en 200. Slug inconnu → 404, `?page=99` → 404. |
+| Erreurs console | ✅ Aucune sur les 10 gabarits (seules erreurs vues : celles provoquées exprès pendant les tests). |
+| Débordement horizontal | ✅ Aucun à 1440 px, 800 px et 390 px. |
+| Clavier | ✅ Visionneuse : flèches, Échap, focus rendu à la vignette affichée en dernier. Bandes N&B : contour visible au focus, la bande s'élargit. Formulaire : résumé d'erreurs focalisé, liens vers les champs. |
+| Formulaire sans JS | ✅ Envoi valide → 303 vers `?sent=1`, message en base. Origine étrangère → 403. Jeton falsifié → « formulaire expiré ». Envoi en moins de 3 s ou pot de miel rempli → faux succès, rien enregistré. |
+| CSP | ✅ Couleurs d'attente des photos appliquées via le `<style nonce>` (aucun attribut `style=""`). |
+| Détecteur impeccable | ✅ 0 défaut (1 corrigé : bordure latérale épaisse sur les messages). |
+| Tests unitaires | ✅ 31 tests passent. |
+
+### Décisions (à valider)
+- **CSP du site public** : `style-src 'self' 'nonce-…'`. Les couleurs d'attente et les formats des photos sont écrits par PHP dans une seule balise `<style>` signée du nonce (les attributs `style=""` sont bloqués par la CSP).
+- **Contact sans cookie** : pas de jeton CSRF en session (le site public ne pose aucun cookie). À la place : jeton signé HMAC (APP_KEY) qui expire après 2 h, contrôle de l'en-tête `Origin`, pot de miel, délai minimal de 3 s, 5 messages par heure et par IP hachée. Limite : la page `?sent=1` s'affiche pour qui tape l'URL (sans conséquence, elle est en `noindex`).
+- **Photos sans description française** : jamais affichées sur le site public (règle d'accessibilité : pas d'image porteuse de sens sans `alt`).
+- **« Projets » dans la navigation** (réponse Q4) : 6 entrées au lieu de 5 sur la maquette.
+- **Pages de tag et pages 2+ du blog** en `noindex` : utiles pour naviguer, en double pour les moteurs.
+- **Hero** : fond encre uni en attendant la scène 3D (phase 5).
+
+### Écarts et conflits signalés
+- Les règles « maison » du skill `design-taste-frontend` (pas de petits libellés en capitales, pas de crème + terracotta, pas de mot en italique dans un titre) contredisent `design-system.md`. Le design system l'emporte (source n° 1). Son inspecteur automatique n'a pas été lancé pour cette raison ; vérification faite à l'œil dans le navigateur, aux trois largeurs.
+- Pas de PRODUCT.md : impeccable a travaillé à partir du prompt et du design system.
+- Une version plus récente d'impeccable (4.13.2) existe.
+
+### Reste à faire par Yann
+- [ ] Écrire dans le BO les textes marqués `[À REMPLIR]` (page Nous, mentions légales, confidentialité, contact).
+- [ ] Ajouter une description française à chaque photo importée, sinon elle reste invisible sur le site.
+
+### Commandes utiles
+```bash
+curl -s http://127.0.0.1:8000/sitemap.xml | grep -c '<loc>'   # nombre d'URL du sitemap
+vendor/bin/phpunit                                            # tests unitaires
+```
+
+---
+
 ## 2026-12-09 — Phase 2 : back office
 
 ### Fait
