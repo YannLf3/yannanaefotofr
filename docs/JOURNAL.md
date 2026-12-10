@@ -4,6 +4,44 @@
 
 ---
 
+## 2026-12-10 — Hero, version 2 (branche `hero-refuge`) : le refuge Brentei
+
+Proposition à comparer avec la version en ligne. Rien n'est fusionné dans `main`.
+
+### Fait
+- **Photo** : `~/Desktop/Italie/2007/retouched/brentei_10.jpg` (3994 × 2493, FZ300, focale réelle 13 mm, soit 6,161 mm de capteur en largeur). Photo pleine : pas de ciel à détourer, toutes les cellules de la grille sont gardées.
+- **Profondeur** (`pipeline/depth_refuge.py`) : prairie et éboulis en sol qui fuit (0,70 en bas), refuge vertical (0,90), falaise de gauche (1,25, le haut recule), grand sommet de droite (1,85), aiguilles, vallon et brouillard au fond (2,3). Plans fondus entre eux, micro-relief tiré de la luminance.
+- **Modèle** `resources/3d/refuge.glb` : 888 Ko, 81 920 triangles, texture WebP 2560 × 1598.
+- **Images de repli** : `refuge-fallback.webp` (1920 × 1198, au format de la photo, 293 Ko) et `refuge-fallback-portrait.webp` (720 × 1280, 81 Ko).
+- **`hero-3d.js`** : seules les constantes de caméra changent (rapport 3994/2493, demi-champ 6,161/13/2). Mêmes mouvements, même cadrage (`OVERSCAN` 1,08).
+- **Calque d'encre uniforme à 50 %** sur toute la photo, sous le voile de gauche (`home.css`) : la photo est claire, sans lui le mot en terracotta clair tombe à 2,5:1.
+- **Scripts généralisés** : `build_blender.py` prend la focale et la largeur de capteur en arguments ; `fallback.py` prend un nom de sortie et fait l'image paysage au format de la photo (avant : 16:9, faux de 2 % pour une photo en 1,6:1).
+
+### Corrigé
+- **`build_blender.py` produisait des UV faux** (jusqu'à ±5000) en `--background` : la matrice monde de la caméra n'était pas à jour au moment du calcul. Ajout de `view_layer.update()`. Le `montagne.glb` en ligne n'était pas concerné (construit via le MCP Blender) ; reconstruit avec le script corrigé, il redonne le même fichier (473 920 octets).
+
+### Vérifications
+| Critère | Résultat |
+|---|---|
+| Bords du maillage | ✅ Calculés pour 5 tailles d'écran × fin du défilement × souris dans chaque coin : marge minimale 3 % (même calcul sur `montagne.glb` : redonne les marges mesurées dans le navigateur). Rien de visible au défilement. |
+| Image fixe / canvas | ✅ Écart moyen 2,4 sur 255 à 1440 × 900. |
+| Titre crème | ✅ 9:1 en médiane, 100 % à 3:1 ou plus (desktop et mobile). |
+| Mot en terracotta clair | ✅ Desktop 4,3:1, 100 % à 3:1 ou plus ; mobile 3,9:1, 98 %. |
+| Surtitre taupe (petit texte, 4,5:1 requis) | ⚠️ Desktop : 77 % du texte au-dessus de 4,5:1 (passe sur les nuages du haut) ; mobile 97 %. |
+| LCP mobile, 4G lente, CPU ×4 | ✅ 2,03 s, CLS 0,00 (serveur local). |
+
+### Écarts
+- **Le titre recouvre le refuge sur desktop** : le refuge est au centre de la photo (47 % de la largeur) et le titre occupe 4 à 74 % de l'écran. La photo étant plus étroite que l'écran (1,6:1), on ne peut pas la décaler.
+- **Mobile** : le recadrage portrait tombe sur la colonne de brouillard ; les deux massifs sont hors champ, le refuge est sous le titre.
+- **La photo est assombrie de moitié** : condition de lisibilité du titre, mais elle perd sa lumière d'origine.
+
+### Commandes
+- `uv run --with numpy --with pillow --with scipy python -I resources/3d/pipeline/depth_refuge.py brentei_10.jpg depth_refuge.npz`
+- `blender --background --factory-startup --python resources/3d/pipeline/build_blender.py -- brentei_10.jpg depth_refuge.npz resources/3d/refuge.glb 13.0 6.161`
+- `uv run --with pillow python -I resources/3d/pipeline/fallback.py brentei_10.jpg public/3d refuge`
+
+---
+
 ## 2026-12-10 — Hero : terracotta clair pour le mot en italique
 
 ### Fait
