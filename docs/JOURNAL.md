@@ -4,6 +4,14 @@
 
 ---
 
+## 2026-12-10 — README et guide de déploiement
+
+- `README.md` (nouveau) : choix techniques, installation locale, commandes, arborescence commentée, cycle d'une requête, rôle de chaque fichier de `app/`, configuration, migrations et tables, front (CSS, modules JS, 3D), langues et URL, BO, traitement des photos, sécurité, SEO, statistiques, logo, tests, documentation, règles du projet.
+- `docs/DEPLOIEMENT.md` complété : vue d'ensemble, sous-domaine `photo.yannleflohic.fr` (vérifier s'il existe, le créer, cas d'un sous-domaine déjà pointé ailleurs, fichier d'accueil par défaut, DNS chez Hostinger ou ailleurs, version PHP partagée), SSL, checklist (robots, favicon, BO, Instagram), procédure de mise à jour (migrations via `schema_migrations`, retour arrière) et Google Search Console.
+- URL citées dans les deux fichiers vérifiées sur le serveur local (200).
+
+---
+
 ## 2026-12-10 — Logo et favicon
 
 Yann a répondu aux questions : nom seul, typographique ; idée de montagne ; encre + terracotta ; voir trois pistes d'abord. Trois pistes montrées (accent-sommet, ligne d'horizon, A-montagne) : **piste B retenue**, « À Travers » / ligne de crête / « Nos Yeux » en italique.
