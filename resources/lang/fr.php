@@ -25,7 +25,7 @@ return [
         'name'           => 'À Travers Nos Yeux',
         'tagline'        => 'Photographes amateurs',
         'footer_tagline' => 'Photographes amateurs — France',
-        'home_link'      => 'À Travers Nos Yeux, retour à l’accueil',
+        'home_link'      => ':name, retour à l’accueil',
     ],
 
     'nav' => [
@@ -64,9 +64,6 @@ return [
         'instagram' => 'Instagram',
     ],
 
-    'placeholder' => [
-        'soon' => 'Cette page arrive bientôt.',
-    ],
 
     'errors' => [
         '404_title' => 'Page introuvable',
@@ -76,5 +73,84 @@ return [
         '503_title' => 'Site momentanément indisponible',
         '503_text'  => 'Nous revenons très vite. Réessayez dans quelques minutes.',
         'back_home' => 'Retour à l’accueil',
+    ],
+    'home' => [
+        'gallery_intro'  => 'Six thèmes, six bandes : survolez ou parcourez-les au clavier.',
+        'photo_count'    => ':count photo|:count photos',
+        'projects_all'   => 'Tous nos projets',
+        'donate_icon'    => 'Soutien',
+    ],
+
+    'gallery' => [
+        'title'       => 'Galerie',
+        'empty'       => 'Les photos de cette catégorie arrivent bientôt.',
+        'all'         => 'Toutes les catégories',
+        'others'      => 'Les autres catégories',
+        'open'        => 'Agrandir la photo',
+        'description' => 'Les photos d’Anaé et Yann, classées en six thèmes : montagne, nature, ville, monuments, animaux et littoral.',
+    ],
+
+    'lightbox' => [
+        'label'    => 'Visionneuse de photos',
+        'close'    => 'Fermer la visionneuse',
+        'prev'     => 'Photo précédente',
+        'next'     => 'Photo suivante',
+        'position' => 'Photo :n sur :total',
+    ],
+
+    'projects' => [
+        'title'   => 'Nos projets',
+        'empty'   => 'Aucun projet publié pour le moment.',
+        'series'  => 'La série',
+        'all'     => 'Tous les projets',
+        'next'    => 'Projet suivant',
+        'story_soon' => 'Le récit de ce projet arrive bientôt.',
+    ],
+
+    'blog' => [
+        'title'      => 'Blog',
+        'intro'      => 'Carnets de sorties, coulisses des prises de vue et matériel.',
+        'empty'      => 'Aucun article publié pour le moment.',
+        'empty_tag'  => 'Aucun article avec ce tag pour le moment.',
+        'tag_title'  => 'Articles : :tag',
+        'all'        => 'Tous les articles',
+        'filter'     => 'Filtrer par tag',
+        'read'       => 'Lire l’article',
+        'published'  => 'Publié le :date',
+        'back'       => 'Retour au blog',
+        'tags'       => 'Tags de l’article',
+    ],
+
+    'pagination' => [
+        'label' => 'Pages',
+        'prev'  => 'Page précédente',
+        'next'  => 'Page suivante',
+        'page'  => 'Page :n sur :total',
+    ],
+
+    'contact' => [
+        'name'         => 'Votre nom',
+        'email'        => 'Votre adresse e-mail',
+        'email_help'   => 'Pour vous répondre, rien d’autre.',
+        'message'      => 'Votre message',
+        'required'     => 'obligatoire',
+        'send'         => 'Envoyer le message',
+        'honeypot'     => 'Laissez ce champ vide',
+        'sent_title'   => 'Message envoyé',
+        'sent'         => 'Merci, nous avons bien reçu votre message. Nous vous répondrons par e-mail.',
+        'errors_title' => 'Le message n’est pas parti. Corrigez ce qui suit :',
+        'error_name'   => 'Indiquez votre nom (120 caractères au maximum).',
+        'error_email'  => 'Indiquez une adresse e-mail complète, par exemple nom@exemple.fr.',
+        'error_message' => 'Écrivez un message de 10 à 5 000 caractères.',
+        'error_expired' => 'Le formulaire a expiré. Vérifiez votre message, puis envoyez-le à nouveau.',
+        'error_rate'   => 'Trop de messages sont partis depuis votre connexion. Réessayez dans une heure.',
+        'privacy'      => 'Vos coordonnées servent seulement à vous répondre et sont effacées après 12 mois.',
+        'privacy_link' => 'Lire la politique de confidentialité',
+        'direct'       => 'Vous préférez écrire directement ?',
+    ],
+
+    'about' => [
+        'title'       => 'Nous',
+        'description' => 'Anaé et Yann, deux photographes amateurs : qui nous sommes et comment nous photographions.',
     ],
 ];

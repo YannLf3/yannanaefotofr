@@ -1,12 +1,138 @@
 <?php
 /**
- * Accueil — squelette de phase 1. Les sections de V4 (hero 3D, grille du nom,
- * À propos, bandes N&B, citation, projets, dons) sont branchées en phase 3.
+ * Accueil (maquette V4). Ordre : hero, grille du nom, À propos, galerie en bandes,
+ * citation, projets, soutien. Version statique : les animations arrivent en phase 4,
+ * la scène 3D du hero en phase 5 (elle se montera dans [data-hero-scene]).
+ *
+ * Un bloc sans contenu indispensable (photo absente, aucun projet) n'est pas affiché :
+ * pas de cadre vide sur le site.
+ *
+ * @var array<string, array<string, mixed>>  $s           contenus des sections home.*
+ * @var list<array<string, mixed>>           $categories
+ * @var list<array<string, mixed>>           $projects
+ * @var array<int, array<string, mixed>>     $photos      photos indexées par id
+ * @var string                               $donationUrl
  */
+use App\Core\Picture;
+
+$photo = fn (?int $id): ?array => $id !== null ? ($photos[$id] ?? null) : null;
+$hero = $s['hero'];
+$about = $s['about'];
+$quote = $s['quote'];
+$donate = $s['donate'];
+$gridPhoto = $photo($s['name_grid']['photo_id']);
+$aboutPhoto = $photo($about['photo_id']);
+$donatePhoto = $photo($donate['photo_id']);
 ?>
-<section class="page-intro page-intro--dark">
+<section class="hero" aria-labelledby="hero-title">
+    <div class="hero__scene" data-hero-scene></div>
+    <div class="hero__content container">
+        <p class="hero__kicker"><?= e($hero['kicker']) ?></p>
+        <h1 class="hero__title" id="hero-title"><?= em($hero['title']) ?></h1>
+        <a class="hero__hint" href="#a-propos">
+            <?= $view->partial('partials/icon', ['name' => 'down']) ?>
+            <span><?= e($hero['scroll_hint']) ?></span>
+        </a>
+    </div>
+</section>
+
+<?php if ($gridPhoto !== null): ?>
+<div class="name-grid">
+    <?= Picture::render($gridPhoto, '100vw', ['alt' => (string) $gridPhoto['alt'], 'class' => 'name-grid__photo']) ?>
+    <div class="name-grid__words" aria-hidden="true">
+<?php for ($i = 0; $i < 24; $i++): ?>
+        <span><?= e(brand('name')) ?></span>
+<?php endfor; ?>
+    </div>
+</div>
+<?php endif; ?>
+
+<section class="about-home section" id="a-propos" aria-labelledby="about-title">
+    <div class="container about-home__grid">
+        <div class="about-home__text">
+            <h2 class="section-title" id="about-title"><?= em($about['title']) ?></h2>
+            <p class="about-home__lead"><?= e($about['lead']) ?></p>
+            <div class="prose"><?= paragraphs($about['body']) ?></div>
+            <a class="link-cta" href="<?= e(route('gallery')) ?>">
+                <span><?= e($about['link_label']) ?></span>
+                <?= $view->partial('partials/icon', ['name' => 'arrow']) ?>
+            </a>
+        </div>
+<?php if ($aboutPhoto !== null): ?>
+        <div class="about-home__media">
+            <?= Picture::render($aboutPhoto, '(min-width: 64rem) 40vw, 100vw', ['alt' => (string) $aboutPhoto['alt']]) ?>
+        </div>
+<?php endif; ?>
+    </div>
+</section>
+
+<section class="bands-section section section--dark" aria-labelledby="gallery-title">
     <div class="container">
-        <h1 class="page-intro__title"><?= e(t('brand.name')) ?></h1>
-        <p class="page-intro__kicker"><?= e(t('brand.tagline')) ?></p>
+        <h2 class="section-title" id="gallery-title"><?= em($s['gallery']['title']) ?></h2>
+        <p class="bands-section__intro"><?= e(t('home.gallery_intro')) ?></p>
+    </div>
+    <ul class="bands" role="list">
+<?php foreach ($categories as $cat): $cover = $photo($cat['cover_id'] !== null ? (int) $cat['cover_id'] : null); ?>
+        <li class="band band--<?= e($cat['code']) ?>">
+            <a class="band__link" href="<?= e(route('gallery.category', ['slug' => (string) $cat['slug']])) ?>">
+<?php if ($cover !== null): ?>
+                <?= Picture::render($cover, '(min-width: 48rem) 34vw, 100vw', ['alt' => '', 'class' => 'band__media']) ?>
+<?php endif; ?>
+                <span class="band__name"><?= e($cat['name']) ?></span>
+            </a>
+        </li>
+<?php endforeach; ?>
+    </ul>
+</section>
+
+<?php if ($quote['text'] !== ''): ?>
+<section class="quote section">
+    <figure class="container quote__figure">
+        <blockquote class="quote__text"><p><?= e($quote['text']) ?></p></blockquote>
+        <figcaption class="quote__author">— <cite><?= e($quote['author']) ?></cite></figcaption>
+    </figure>
+</section>
+<?php endif; ?>
+
+<?php if ($projects !== []): ?>
+<section class="projects-home section" aria-labelledby="projects-title">
+    <div class="container">
+        <h2 class="section-title" id="projects-title"><?= em($s['projects']['title']) ?></h2>
+        <ul class="project-grid" role="list">
+<?php foreach ($projects as $project): ?>
+            <li><?= $view->partial('partials/project-card', ['project' => $project, 'photos' => $photos, 'headingTag' => 'h3']) ?></li>
+<?php endforeach; ?>
+        </ul>
+        <a class="link-cta projects-home__all" href="<?= e(route('projects')) ?>">
+            <span><?= e(t('home.projects_all')) ?></span>
+            <?= $view->partial('partials/icon', ['name' => 'arrow']) ?>
+        </a>
+    </div>
+</section>
+<?php endif; ?>
+
+<section class="donate" aria-labelledby="donate-title">
+<?php if ($donatePhoto !== null): ?>
+    <?= Picture::render($donatePhoto, '100vw', ['alt' => '', 'class' => 'donate__bg']) ?>
+<?php endif; ?>
+    <div class="donate__card">
+        <span class="donate__icon"><?= $view->partial('partials/icon', ['name' => 'heart']) ?></span>
+        <h2 class="donate__title" id="donate-title"><?= e($donate['title']) ?></h2>
+        <div class="donate__body"><?= paragraphs($donate['body']) ?></div>
+        <ul class="donate__perks" role="list">
+<?php foreach (['perk_1', 'perk_2', 'perk_3'] as $perk): if ($donate[$perk] !== ''): ?>
+            <li><?= $view->partial('partials/icon', ['name' => 'check']) ?><span><?= e($donate[$perk]) ?></span></li>
+<?php endif; endforeach; ?>
+        </ul>
+<?php if ($donationUrl !== ''): ?>
+        <a class="button button--light donate__button" href="<?= e($donationUrl) ?>" target="_blank" rel="noopener" data-donate-link>
+            <span><?= e($donate['button_label']) ?></span>
+            <?= $view->partial('partials/icon', ['name' => 'external']) ?>
+            <span class="visually-hidden"><?= e(t('a11y.external_link')) ?></span>
+        </a>
+<?php endif; ?>
+<?php if ($donate['footnote'] !== ''): ?>
+        <p class="donate__footnote"><?= e($donate['footnote']) ?></p>
+<?php endif; ?>
     </div>
 </section>

@@ -1,0 +1,179 @@
+/*
+ * Briques communes des pages publiques : rythme des sections, titres, texte courant,
+ * boutons. Uniquement des tokens (tokens.css).
+ */
+
+.section {
+  padding-block: var(--section-pad);
+}
+
+/* Sections sombres (design system §2 : galerie, grille du nom…) */
+.section--dark {
+  background: var(--c-ink);
+  color: var(--c-cream);
+}
+
+/* Titre de section de la maquette : Cormorant + petit trait terracotta dessous.
+   Le trait est décoratif (pseudo-élément), le mot mis en valeur passe en italique. */
+.section-title {
+  font-size: var(--fs-h2);
+  line-height: 1.05;
+}
+
+.section-title::after {
+  content: "";
+  display: block;
+  inline-size: 2.5rem;
+  block-size: 2px;
+  margin-block-start: var(--s-4);
+  background: var(--c-terra);
+}
+
+.section--dark .section-title::after {
+  background: var(--c-taupe);
+}
+
+h1 em,
+h2 em {
+  font-style: italic;
+}
+
+/* Texte courant : 65 caractères par ligne au maximum */
+.prose {
+  max-inline-size: 65ch;
+}
+
+.prose > * + * {
+  margin-block-start: var(--s-4);
+}
+
+.prose h2 {
+  margin-block-start: var(--s-7);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+}
+
+.prose h3 {
+  margin-block-start: var(--s-6);
+}
+
+.prose a {
+  color: var(--c-terra);
+  text-underline-offset: .2em;
+}
+
+.prose ul,
+.prose ol {
+  padding-inline-start: 1.25em;
+}
+
+.prose blockquote {
+  margin: var(--s-6) 0;
+  padding-inline-start: var(--s-5);
+  border-inline-start: 2px solid var(--c-terra);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.prose hr {
+  margin-block: var(--s-7);
+  border: 0;
+  text-align: center;
+}
+
+.prose hr::after {
+  content: "· · ·";
+  letter-spacing: .5em;
+  color: var(--c-muted);
+}
+
+/* Lien CTA (capitales espacées + flèche) : léger décalage de la flèche au survol */
+.link-cta .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  transition: translate var(--dur-fast) var(--ease-out);
+}
+
+.link-cta:hover .icon {
+  translate: .25rem 0;
+}
+
+.section--dark .link-cta {
+  color: var(--c-taupe); /* terra sur ink : 3,2:1, insuffisant en petit texte */
+}
+
+/* Bouton pilule (design system §4 : rayon 999px) */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-block-size: 3rem;
+  padding: var(--s-3) var(--s-6);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--c-terra);
+  color: var(--c-cream); /* 4,6:1 */
+  font-size: var(--fs-small);
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.button:hover {
+  background: var(--c-ink);
+}
+
+.button .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+/* Variante claire, sur fond --c-steel (bloc dons) */
+.button--light {
+  background: var(--c-cream);
+  color: var(--c-ink);
+}
+
+.button--light:hover {
+  background: var(--c-sand);
+}
+
+/* En-tête de page intérieure : titre + chapô */
+.page-head {
+  padding-block: var(--s-9) var(--s-8);
+}
+
+.page-head__title {
+  font-size: var(--fs-h1);
+  line-height: 1;
+}
+
+.page-head__intro {
+  margin-block-start: var(--s-5);
+  max-inline-size: 60ch;
+  font-size: 1.125rem;
+}
+
+.page-head__back {
+  margin-block-end: var(--s-6);
+}
+
+.page-head__back .icon {
+  rotate: 180deg;
+}
+
+/* Liste vide : une phrase, pas un cadre */
+.empty-state {
+  padding-block: var(--s-7);
+  color: var(--c-muted);
+}
+
+@media (forced-colors: active) {
+  .button {
+    border: 1px solid ButtonText;
+  }
+}

@@ -1,0 +1,283 @@
+/* Galerie : index des catégories, grille justifiée d'une catégorie, visionneuse. */
+
+/* ---- Index : une tuile par catégorie (photos en couleur ici) ------------- */
+.category-grid {
+  display: grid;
+  gap: var(--s-7) var(--gutter);
+  margin: 0 0 var(--section-pad);
+  padding: 0;
+  list-style: none;
+}
+
+.category-tile {
+  position: relative;
+}
+
+.category-tile__media img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.category-tile__name {
+  margin-block-start: var(--s-4);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+  font-weight: 400;
+}
+
+.category-tile__name a {
+  text-decoration: none;
+}
+
+/* Toute la tuile est cliquable via le lien du nom */
+.category-tile__name a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.category-tile__name a:focus-visible {
+  outline: none;
+}
+
+.category-tile:has(a:focus-visible) {
+  outline: 2px solid var(--c-terra);
+  outline-offset: 3px;
+}
+
+.category-tile:hover .category-tile__name a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .15em;
+}
+
+.category-tile__count {
+  font-size: var(--fs-small);
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--c-muted); /* 5,2:1 sur --c-cream */
+}
+
+@media (min-width: 40rem) {
+  .category-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 64rem) {
+  .category-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---- Grille justifiée d'une catégorie ------------------------------------
+ * Chaque vignette prend une largeur proportionnelle à son format (--ar, écrit par
+ * Picture::ratioClass) : sur une même ligne, toutes les photos ont la même hauteur
+ * et aucune n'est recadrée. Le pseudo-élément final absorbe la place restante de la
+ * dernière ligne, pour qu'elle ne s'étire pas. */
+.photo-grid {
+  --row: 16rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-grid::after {
+  content: "";
+  flex-grow: 1000;
+}
+
+.photo-grid__item {
+  flex: var(--ar, 1.5) 1 calc(var(--ar, 1.5) * var(--row));
+}
+
+.photo-grid__link {
+  display: block;
+  block-size: 100%;
+}
+
+.photo-grid__link .picture,
+.photo-grid__link img {
+  block-size: 100%;
+}
+
+.photo-grid__link img {
+  object-fit: cover;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.photo-grid__link:hover img {
+  opacity: .88;
+}
+
+.photo-grid__link:focus-visible {
+  outline-offset: 2px;
+}
+
+@media (min-width: 64rem) {
+  .photo-grid {
+    --row: 20rem;
+  }
+}
+
+/* Petit écran : une photo par ligne, format d'origine */
+@media (max-width: 30rem) {
+  .photo-grid__item {
+    flex-basis: 100%;
+  }
+}
+
+/* ---- Autres catégories --------------------------------------------------- */
+.other-categories {
+  padding-block: var(--s-9) var(--section-pad);
+}
+
+.other-categories__title {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+}
+
+.other-categories ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-6);
+  margin: var(--s-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.other-categories a {
+  display: inline-block;
+  padding-block: var(--s-2);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  text-decoration-color: var(--c-terra);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+}
+
+.other-categories a:hover {
+  color: var(--c-terra);
+}
+
+/* ---- Visionneuse --------------------------------------------------------- */
+.lightbox {
+  inline-size: 100vw;
+  max-inline-size: none;
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0;
+  padding: var(--s-8) var(--s-9) var(--s-6);
+  border: 0;
+  background: var(--c-ink);
+  color: var(--c-cream);
+}
+
+.lightbox::backdrop {
+  background: var(--c-ink);
+}
+
+.lightbox[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr); /* la figure occupe toute la hauteur */
+}
+
+.lightbox__figure {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--s-4);
+  min-block-size: 0;
+}
+
+/* L'image remplit la zone disponible et s'y inscrit entière (contain), quel que soit
+   son format : pas de défilement dans la visionneuse. */
+.lightbox__picture {
+  position: relative;
+  min-block-size: 0;
+}
+
+.lightbox__img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.lightbox__caption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-5);
+  font-size: var(--fs-small);
+  color: var(--c-taupe); /* 8,5:1 sur --c-ink */
+}
+
+.lightbox__position {
+  flex-shrink: 0;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.lightbox__button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border: 1px solid color-mix(in srgb, var(--c-cream) 30%, transparent);
+  border-radius: var(--radius-pill);
+  background: var(--c-ink);
+  color: var(--c-cream);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.lightbox__button:hover {
+  background: color-mix(in srgb, var(--c-cream) 12%, var(--c-ink));
+}
+
+.lightbox__button:focus-visible {
+  outline-color: var(--c-cream);
+}
+
+.lightbox__button--prev {
+  inset-inline-start: var(--s-5);
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+
+.lightbox__button--next {
+  inset-inline-end: var(--s-5);
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+
+.lightbox__button--close {
+  inset-block-start: var(--s-4);
+  inset-inline-end: var(--s-5);
+}
+
+/* Téléphone : boutons de navigation en bas, l'image prend toute la largeur */
+@media (max-width: 40rem) {
+  .lightbox {
+    padding: var(--s-8) var(--s-4) var(--s-9);
+  }
+
+  .lightbox__button--prev,
+  .lightbox__button--next {
+    inset-block-start: auto;
+    inset-block-end: var(--s-5);
+    translate: none;
+  }
+
+  .lightbox__button--prev {
+    inset-inline-start: calc(50% - 3.5rem);
+  }
+
+  .lightbox__button--next {
+    inset-inline-end: calc(50% - 3.5rem);
+  }
+}

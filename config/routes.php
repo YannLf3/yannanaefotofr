@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 use App\Controllers\Admin;
 use App\Controllers\Front\BeaconController;
+use App\Controllers\Front\BlogController;
+use App\Controllers\Front\ContactController;
+use App\Controllers\Front\GalleryController;
 use App\Controllers\Front\HomeController;
 use App\Controllers\Front\LocaleRedirectController;
 use App\Controllers\Front\PageController;
+use App\Controllers\Front\ProjectController;
+use App\Controllers\Front\SeoController;
 use App\Core\Router;
 use App\Middleware\RequireAuth;
 use App\Middleware\StartSession;
@@ -22,14 +27,23 @@ return static function (Router $router): void {
 
     $router->localized('GET', '/', 'home', [HomeController::class, 'index']);
 
-    // Pages dont le contenu arrive en phase 3 (squelette commun en attendant).
-    $router->localized('GET', '/{@about}', 'about', [PageController::class, 'placeholder']);
-    $router->localized('GET', '/{@gallery}', 'gallery', [PageController::class, 'placeholder']);
-    $router->localized('GET', '/{@projects}', 'projects', [PageController::class, 'placeholder']);
-    $router->localized('GET', '/{@blog}', 'blog', [PageController::class, 'placeholder']);
-    $router->localized('GET', '/{@contact}', 'contact', [PageController::class, 'placeholder']);
-    $router->localized('GET', '/{@legal}', 'legal', [PageController::class, 'placeholder']);
-    $router->localized('GET', '/{@privacy}', 'privacy', [PageController::class, 'placeholder']);
+    // Pages publiques. Les routes fixes précèdent celles à paramètre qui les recouvrent :
+    // /blog/tag/{slug} doit être testée avant /blog/{slug}.
+    $router->localized('GET', '/{@about}', 'about', [PageController::class, 'about']);
+    $router->localized('GET', '/{@gallery}', 'gallery', [GalleryController::class, 'index']);
+    $router->localized('GET', '/{@gallery}/{slug}', 'gallery.category', [GalleryController::class, 'category']);
+    $router->localized('GET', '/{@projects}', 'projects', [ProjectController::class, 'index']);
+    $router->localized('GET', '/{@projects}/{slug}', 'projects.show', [ProjectController::class, 'show']);
+    $router->localized('GET', '/{@blog}', 'blog', [BlogController::class, 'index']);
+    $router->localized('GET', '/{@blog}/{@tag}/{slug}', 'blog.tag', [BlogController::class, 'tag']);
+    $router->localized('GET', '/{@blog}/{slug}', 'blog.show', [BlogController::class, 'show']);
+    $router->localized('GET', '/{@contact}', 'contact', [ContactController::class, 'show']);
+    $router->localized('POST', '/{@contact}', 'contact.send', [ContactController::class, 'send']);
+    $router->localized('GET', '/{@legal}', 'legal', [PageController::class, 'legal']);
+    $router->localized('GET', '/{@privacy}', 'privacy', [PageController::class, 'privacy']);
+
+    $router->global('GET', '/sitemap.xml', 'sitemap', [SeoController::class, 'sitemap']);
+    $router->global('GET', '/robots.txt', 'robots', [SeoController::class, 'robots']);
 
     // Compteur de clics Patreon (sendBeacon, sans cookie)
     $router->global('POST', '/api/beacon/donate', 'beacon.donate', [BeaconController::class, 'donate']);

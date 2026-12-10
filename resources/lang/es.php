@@ -19,7 +19,7 @@ return [
         'name'           => 'À Travers Nos Yeux',
         'tagline'        => 'Fotógrafos aficionados',
         'footer_tagline' => 'Fotógrafos aficionados — Francia',
-        'home_link'      => 'À Travers Nos Yeux, volver al inicio',
+        'home_link'      => ':name, volver al inicio',
     ],
 
     'nav' => [
@@ -58,9 +58,6 @@ return [
         'instagram' => 'Instagram',
     ],
 
-    'placeholder' => [
-        'soon' => 'Esta página llegará pronto.',
-    ],
 
     'errors' => [
         '404_title' => 'Página no encontrada',
@@ -70,5 +67,84 @@ return [
         '503_title' => 'Sitio no disponible temporalmente',
         '503_text'  => 'Volvemos enseguida. Inténtelo de nuevo en unos minutos.',
         'back_home' => 'Volver al inicio',
+    ],
+    'home' => [
+        'gallery_intro'  => 'Seis temas, seis franjas: páselas con el ratón o recórralas con el teclado.',
+        'photo_count'    => ':count foto|:count fotos',
+        'projects_all'   => 'Todos nuestros proyectos',
+        'donate_icon'    => 'Apoyo',
+    ],
+
+    'gallery' => [
+        'title'       => 'Galería',
+        'empty'       => 'Las fotos de esta categoría llegarán pronto.',
+        'all'         => 'Todas las categorías',
+        'others'      => 'Las demás categorías',
+        'open'        => 'Ampliar la foto',
+        'description' => 'Las fotos de Anaé y Yann en seis temas: montaña, naturaleza, ciudad, monumentos, animales y litoral.',
+    ],
+
+    'lightbox' => [
+        'label'    => 'Visor de fotos',
+        'close'    => 'Cerrar el visor',
+        'prev'     => 'Foto anterior',
+        'next'     => 'Foto siguiente',
+        'position' => 'Foto :n de :total',
+    ],
+
+    'projects' => [
+        'title'   => 'Nuestros proyectos',
+        'empty'   => 'Todavía no hay proyectos publicados.',
+        'series'  => 'La serie',
+        'all'     => 'Todos los proyectos',
+        'next'    => 'Proyecto siguiente',
+        'story_soon' => 'El relato de este proyecto llegará pronto.',
+    ],
+
+    'blog' => [
+        'title'      => 'Blog',
+        'intro'      => 'Cuadernos de salidas, entresijos de las tomas y material.',
+        'empty'      => 'Todavía no hay artículos publicados.',
+        'empty_tag'  => 'Todavía no hay artículos con esta etiqueta.',
+        'tag_title'  => 'Artículos: :tag',
+        'all'        => 'Todos los artículos',
+        'filter'     => 'Filtrar por etiqueta',
+        'read'       => 'Leer el artículo',
+        'published'  => 'Publicado el :date',
+        'back'       => 'Volver al blog',
+        'tags'       => 'Etiquetas del artículo',
+    ],
+
+    'pagination' => [
+        'label' => 'Páginas',
+        'prev'  => 'Página anterior',
+        'next'  => 'Página siguiente',
+        'page'  => 'Página :n de :total',
+    ],
+
+    'contact' => [
+        'name'         => 'Su nombre',
+        'email'        => 'Su correo electrónico',
+        'email_help'   => 'Solo para responderle.',
+        'message'      => 'Su mensaje',
+        'required'     => 'obligatorio',
+        'send'         => 'Enviar el mensaje',
+        'honeypot'     => 'Deje este campo vacío',
+        'sent_title'   => 'Mensaje enviado',
+        'sent'         => 'Gracias, hemos recibido su mensaje. Le responderemos por correo electrónico.',
+        'errors_title' => 'El mensaje no se ha enviado. Corrija lo siguiente:',
+        'error_name'   => 'Indique su nombre (120 caracteres como máximo).',
+        'error_email'  => 'Indique un correo electrónico completo, por ejemplo nombre@ejemplo.es.',
+        'error_message' => 'Escriba un mensaje de 10 a 5000 caracteres.',
+        'error_expired' => 'El formulario ha caducado. Revise su mensaje y vuelva a enviarlo.',
+        'error_rate'   => 'Se han enviado demasiados mensajes desde su conexión. Inténtelo de nuevo dentro de una hora.',
+        'privacy'      => 'Sus datos solo sirven para responderle y se borran a los 12 meses.',
+        'privacy_link' => 'Leer la política de privacidad',
+        'direct'       => '¿Prefiere escribir directamente?',
+    ],
+
+    'about' => [
+        'title'       => 'Nosotros',
+        'description' => 'Anaé y Yann, dos fotógrafos aficionados: quiénes somos y cómo fotografiamos.',
     ],
 ];

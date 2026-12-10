@@ -19,7 +19,7 @@ return [
         'name'           => 'À Travers Nos Yeux',
         'tagline'        => 'Amateur photographers',
         'footer_tagline' => 'Amateur photographers — France',
-        'home_link'      => 'À Travers Nos Yeux, back to home page',
+        'home_link'      => ':name, back to home page',
     ],
 
     'nav' => [
@@ -58,9 +58,6 @@ return [
         'instagram' => 'Instagram',
     ],
 
-    'placeholder' => [
-        'soon' => 'This page is coming soon.',
-    ],
 
     'errors' => [
         '404_title' => 'Page not found',
@@ -70,5 +67,84 @@ return [
         '503_title' => 'Site temporarily unavailable',
         '503_text'  => 'We will be back very soon. Please try again in a few minutes.',
         'back_home' => 'Back to home page',
+    ],
+    'home' => [
+        'gallery_intro'  => 'Six themes, six strips: hover over them or browse them with the keyboard.',
+        'photo_count'    => ':count photo|:count photos',
+        'projects_all'   => 'All our projects',
+        'donate_icon'    => 'Support',
+    ],
+
+    'gallery' => [
+        'title'       => 'Gallery',
+        'empty'       => 'Photos for this category are coming soon.',
+        'all'         => 'All categories',
+        'others'      => 'Other categories',
+        'open'        => 'Enlarge photo',
+        'description' => 'Photos by Anaé and Yann in six themes: mountains, nature, cities, monuments, animals and coastline.',
+    ],
+
+    'lightbox' => [
+        'label'    => 'Photo viewer',
+        'close'    => 'Close the viewer',
+        'prev'     => 'Previous photo',
+        'next'     => 'Next photo',
+        'position' => 'Photo :n of :total',
+    ],
+
+    'projects' => [
+        'title'   => 'Our projects',
+        'empty'   => 'No projects published yet.',
+        'series'  => 'The series',
+        'all'     => 'All projects',
+        'next'    => 'Next project',
+        'story_soon' => 'The story of this project is coming soon.',
+    ],
+
+    'blog' => [
+        'title'      => 'Blog',
+        'intro'      => 'Field notes, behind-the-scenes stories and gear.',
+        'empty'      => 'No articles published yet.',
+        'empty_tag'  => 'No articles with this tag yet.',
+        'tag_title'  => 'Articles: :tag',
+        'all'        => 'All articles',
+        'filter'     => 'Filter by tag',
+        'read'       => 'Read the article',
+        'published'  => 'Published on :date',
+        'back'       => 'Back to the blog',
+        'tags'       => 'Article tags',
+    ],
+
+    'pagination' => [
+        'label' => 'Pages',
+        'prev'  => 'Previous page',
+        'next'  => 'Next page',
+        'page'  => 'Page :n of :total',
+    ],
+
+    'contact' => [
+        'name'         => 'Your name',
+        'email'        => 'Your email address',
+        'email_help'   => 'Only used to reply to you.',
+        'message'      => 'Your message',
+        'required'     => 'required',
+        'send'         => 'Send message',
+        'honeypot'     => 'Leave this field empty',
+        'sent_title'   => 'Message sent',
+        'sent'         => 'Thank you, we have received your message. We will reply by email.',
+        'errors_title' => 'Your message was not sent. Please fix the following:',
+        'error_name'   => 'Enter your name (120 characters maximum).',
+        'error_email'  => 'Enter a full email address, for example name@example.com.',
+        'error_message' => 'Write a message between 10 and 5,000 characters.',
+        'error_expired' => 'The form has expired. Check your message, then send it again.',
+        'error_rate'   => 'Too many messages were sent from your connection. Try again in an hour.',
+        'privacy'      => 'Your details are only used to reply to you and are deleted after 12 months.',
+        'privacy_link' => 'Read the privacy policy',
+        'direct'       => 'Prefer to write directly?',
+    ],
+
+    'about' => [
+        'title'       => 'About us',
+        'description' => 'Anaé and Yann, two amateur photographers: who we are and how we take photos.',
     ],
 ];
