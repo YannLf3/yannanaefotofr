@@ -8,7 +8,8 @@
 
 .site-footer__inner {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: start;
   gap: var(--s-6) var(--gutter);
   max-width: 90rem;
   margin-inline: auto;
@@ -24,7 +25,8 @@
 .site-footer__tagline,
 .site-footer__social a,
 .site-footer__legal a,
-.site-footer__copyright {
+.site-footer__copyright,
+.site-footer__credits {
   font-size: var(--fs-small);
   font-weight: 500;
   letter-spacing: .08em;
@@ -33,6 +35,40 @@
 .site-footer__tagline,
 .site-footer__social a {
   text-transform: uppercase;
+}
+
+.site-footer__text {
+  max-inline-size: 36ch;
+  margin-block-start: var(--s-4);
+  line-height: 1.6;
+}
+
+.site-footer__nav ul {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__nav a {
+  text-decoration: none;
+}
+
+.site-footer__nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.site-footer__donate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.site-footer__donate .icon {
+  inline-size: .875em;
+  block-size: .875em;
 }
 
 .site-footer__social {
@@ -50,20 +86,44 @@
   text-decoration: none;
 }
 
+/* Dernière rangée : liens légaux, copyright et crédits sur toute la largeur */
+.site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-6);
+  grid-column: 1 / -1;
+  padding-block-start: var(--s-5);
+  border-block-start: 1px solid var(--c-taupe);
+}
+
 .site-footer__legal {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-5);
-  grid-column: 1 / -1;
 }
 
-.site-footer__copyright {
-  grid-column: 1 / -1;
-  text-align: center;
+.site-footer__copyright,
+.site-footer__credits {
   letter-spacing: .02em;
 }
 
-@media (max-width: 40rem) {
+.site-footer__credits {
+  flex-basis: 100%;
+}
+
+@media (max-width: 52rem) {
+  .site-footer__inner {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .site-footer__brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 30rem) {
   .site-footer__inner {
     grid-template-columns: 1fr;
   }

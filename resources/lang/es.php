@@ -45,6 +45,7 @@ return [
     ],
 
     'footer' => [
+        'nav'       => 'Mapa del sitio',
         'copyright' => '© :year :name. Todos los derechos reservados.',
         'legal'     => 'Aviso legal',
         'privacy'   => 'Privacidad',

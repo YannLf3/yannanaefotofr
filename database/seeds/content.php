@@ -38,6 +38,11 @@ return [
             'tagline'        => 'Photographes amateurs',
             'footer_tagline' => 'Photographes amateurs — France',
         ]],
+        'global.footer' => ['fr' => [
+            'text'         => 'Nos voyages, nos montagnes et nos bords de mer, photographiés à deux.',
+            'donate_label' => 'Soutenir notre travail',
+            'credits'      => 'Photographies : Anaé et Yann. Site conçu et développé par Yann.',
+        ]],
         'home.hero' => ['fr' => [
             'kicker'      => 'Vercors — Dolomites — Mer',
             'title'       => 'Couple *photographe* amateur.',

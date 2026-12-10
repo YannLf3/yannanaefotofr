@@ -51,6 +51,7 @@ return [
     ],
 
     'footer' => [
+        'nav'       => 'Plan du site',
         'copyright' => '© :year :name. Tous droits réservés.',
         'legal'     => 'Mentions légales',
         'privacy'   => 'Confidentialité',

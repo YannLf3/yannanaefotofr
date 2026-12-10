@@ -33,6 +33,17 @@ return [
                 'footer_tagline' => ['label' => 'Sous-titre (pied de page)', 'type' => 'text', 'max' => 120, 'required' => true],
             ],
         ],
+        'global.footer' => [
+            'page' => 'global', 'label' => 'Pied de page', 'photo' => false,
+            'fields' => [
+                'text'         => ['label' => 'Petit texte sous le nom', 'type' => 'textarea', 'max' => 300, 'required' => false,
+                                   'help' => 'Une ou deux phrases. Laissez vide pour ne rien afficher.'],
+                'donate_label' => ['label' => 'Texte du lien de soutien', 'type' => 'text', 'max' => 60, 'required' => false,
+                                   'help' => 'Affiché seulement si l’adresse de la page de soutien est renseignée dans Réglages.'],
+                'credits'      => ['label' => 'Ligne sous le copyright', 'type' => 'text', 'max' => 160, 'required' => false,
+                                   'help' => 'Ex. : « Photographies et site : Anaé et Yann. » Laissez vide pour ne rien afficher.'],
+            ],
+        ],
         'home.hero' => [
             'page' => 'home', 'label' => 'Grand titre d’ouverture', 'photo' => false,
             'fields' => [
