@@ -4,6 +4,65 @@
 
 ---
 
+## 2026-12-10 — Phase 6 : QA et livraison
+
+Lancée à la demande de Yann (« Lance la phase 6 »). Audit sur le serveur local, avec la base de démonstration.
+
+### Mesures
+
+Lighthouse mobile sur 10 pages (accueil, Nous, galerie, catégorie, projets, projet, blog, article, contact, mentions légales) :
+
+| | Avant | Après |
+|---|---|---|
+| Accessibilité | 96 (accueil), 100 ailleurs | 100 |
+| Bonnes pratiques | 96 partout | 100 |
+| SEO | 92 (contact), 100 ailleurs | 100 |
+
+Performance de l'accueil (trace Chrome, 4G lente, processeur ralenti ×4, 412 × 915) : **LCP 2,17 s** (objectif < 2,5 s), **CLS 0,00**. L'élément LCP est l'image fixe du refuge ; la traversée 3D (874 Ko) se charge après.
+
+Requêtes SQL par page : 6 à 15, nombre fixe quelle que soit la quantité de photos ou d'articles (visite comptée comprise).
+
+### Corrigé
+
+- **Nom accessible du logo** : il ne reprenait pas le slogan affiché (WCAG 2.5.3). Il dit maintenant « À Travers Nos Yeux Photographes amateurs, retour à l'accueil ».
+- **Citation de l'accueil** : SplitText posait un `aria-label` sur le `<blockquote>`, ce qu'ARIA interdit. Il ne le pose plus que sur les titres ; la citation reste lue telle quelle.
+- **Description de la page contact** : absente quand le BO n'a pas de texte d'intro. Repli traduit dans les trois langues.
+- **`/favicon.ico` en 404** sur toutes les pages (erreur console). En attendant le logo (Q5), les gabarits déclarent une icône vide (`data:,`).
+- **Version de PHP annoncée** (`X-Powered-By`) : retirée avant l'envoi des en-têtes.
+- **Cache** : un an pour le GLB et le décodeur `.wasm` (noms hachés), une semaine pour les images fixes du hero. Types MIME du GLB et du `.wasm` déclarés.
+- **Sitemap** : une requête de slugs par entité, donc une croissance avec le blog. Regroupé en une requête par type (17 → 9), sortie identique.
+
+### Vérifié sans défaut
+
+- En-têtes : CSP avec nonce, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP, `X-Frame-Options`, HSTS en production.
+- Back office : toutes les routes POST passent par la connexion et le jeton CSRF ; aucune écriture en GET.
+- SQL : requêtes préparées. Les seuls noms de table ou de colonne insérés viennent du code et passent par `assertIdentifier` ou une liste fixe.
+- Sorties HTML : `e()`, `em()` et `paragraphs()` échappent ; le texte riche passe par `RichText` (sanitizer).
+- Limites de fréquence sur la connexion, le contact et le beacon, avec l'IP hachée (HMAC), jamais stockée en clair.
+- `public/uploads/` : aucun script exécutable, listing interdit.
+- `composer audit` et `npm audit` : 0 vulnérabilité. Aucun `.env` ni fichier Satoshi suivi par git.
+- PHPUnit : 31 tests OK (6 dépréciations déjà connues).
+
+### Pas mesuré
+
+- **INP** : demande une interaction réelle ; à relever en production (Chrome → Performance) une fois le site en ligne.
+- **Score Lighthouse « Performance »** : l'outil d'audit utilisé l'exclut ; remplacé par la trace ci-dessus. À refaire sur le vrai serveur, dont le temps de réponse diffère du serveur PHP local.
+- Pages du BO : pas passées dans Lighthouse.
+- Lecteur d'écran et navigation au clavier : non refaits dans cette phase (faits en phase 3).
+
+### Mise en ligne
+
+`DEPLOIEMENT.md` gagne une section « Avant la première mise en ligne » (comptes, textes `[À REMPLIR]`, descriptions des photos, test avec Anaé) et une checklist complétée (en-têtes, cache du GLB, hero sur téléphone, contact, sitemap, Lighthouse).
+
+### Reste à faire par Yann
+- [ ] Créer les deux vrais comptes.
+- [ ] Écrire les textes `[À REMPLIR]`, mentions légales en premier.
+- [ ] Décrire chaque photo importée.
+- [ ] Test d'utilisabilité du BO avec Anaé.
+- [ ] Envoyer le paquet sur Hostinger, puis dérouler la checklist du §7 de `DEPLOIEMENT.md`.
+
+---
+
 ## 2026-12-10 — Hero, version 3 (branche `hero-traversee`) : la traversée du vallon
 
 Demande de Yann : une animation au défilement « comme si on avancait vraiment presque jusqua en traverser les montagnes ». Choix de Yann pour l'essai : zones cachées comblées automatiquement (« Auto pour l'essai »), plutôt qu'à la main dans Photoshop. Proposée sur une branche, puis **fusionnée dans `main` à la demande de Yann** (« fusionne maintenant dans main »). `resources/3d/refuge.glb` (version 2, un seul maillage) est retiré ; il reste dans l'historique (commit `bdbceb0`). Les scripts `depth_refuge.py` et `build_blender.py` restent dans `pipeline/`.

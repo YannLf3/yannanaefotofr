@@ -175,6 +175,12 @@ Checklist après chaque mise en ligne :
 | `https://photo.yannleflohic.fr/.env` | 403 ou 404 |
 | `https://photo.yannleflohic.fr/build/.vite/manifest.json` | 403 |
 | En-têtes (outil de dev du navigateur → Réseau) | `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options` présents |
+| En-têtes de la page d'accueil | **pas** de `X-Powered-By` (la version de PHP ne doit pas apparaître) |
+| `https://photo.yannleflohic.fr/build/assets/traversee-….glb` (onglet Réseau) | `Cache-Control: public, max-age=31536000, immutable` ; type `model/gltf-binary` |
+| Accueil sur téléphone | l'image fixe du refuge s'affiche tout de suite, puis la scène 3D ; le défilement traverse le vallon |
+| Formulaire de contact (message d'essai) | « Message envoyé », puis le message apparaît dans le BO → Messages (aucun e-mail n'est envoyé) |
+| `https://photo.yannleflohic.fr/sitemap.xml` | liste les pages dans les trois langues |
+| Lighthouse mobile (Chrome → outils de dev → Lighthouse) | accessibilité, bonnes pratiques et SEO à 100 ; performance ≥ 90 (≥ 80 pour l'accueil) |
 
 ---
 
@@ -192,6 +198,18 @@ Le tableau de bord du BO affiche la date du dernier passage (« État technique 
 ## 8 bis. Taille des photos envoyées
 
 Le BO envoie les photos une par une : seule la limite **par fichier** compte. Réglez `upload_max_filesize` à au moins **32M** et `post_max_size` un peu au-dessus (§1). Le BO affiche la limite en vigueur sous la zone d'import.
+
+---
+
+## 8 ter. Avant la première mise en ligne
+
+Le code est prêt (phase 6 terminée). Restent les contenus et les comptes, à faire dans cet ordre :
+
+1. Créer les deux vrais comptes (§3, « Comptes de Yann et d'Anaé »).
+2. Écrire dans le BO les textes encore marqués `[À REMPLIR]` : page Nous, mentions légales, confidentialité, contact. Les mentions légales sont obligatoires avant l'ouverture au public.
+3. Donner une description française à chaque photo importée : sans elle, la photo reste invisible sur le site.
+4. Faire passer le test d'utilisabilité du BO à Anaé (`CADRAGE.md` §2) et corriger ce qui bloque.
+5. Envoyer le paquet (§4 et §5), puis dérouler la checklist du §7.
 
 ---
 
