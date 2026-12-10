@@ -4,6 +4,56 @@
 
 ---
 
+## 2026-12-10 — Contenus, corrections d'affichage et nouveautés du BO
+
+Demande de Yann après l'audit : remplir la page Nous et les mentions légales, corriger les défauts d'affichage relevés, légendes des photos, pied de page modifiable, dernière ligne de la galerie centrée, procédure RSS, et tout ce qui manquait au BO.
+
+### Contenus (premier jet, à relire)
+
+- **Page Nous** : intro, Yann, Anaé, rédigées à partir de ce que l'on sait (couple de photographes amateurs, Dolomites, Vercors, Venise ; Yann en BUT MMI et développeur du site).
+- **Mentions légales** : éditeur EI Yann LE FLOHIC, 89 route de Châteauroux, **36250** Saint-Maur (code postal déduit, à vérifier), SIRET 106 321 730 00017, e-mail et téléphone donnés par Yann ; hébergeur Hostinger International Ltd (Chypre).
+- **Confidentialité** : formulaire (12 mois), mesure d'audience sans cookie ni IP (13 mois, DNT/GPC respectés), cookie de session du BO seulement, droits et CNIL.
+- **Pied de page** : petit texte, lien de soutien, crédits.
+- `paragraphs()` : dans un bloc « ## Intertitre », seule la première ligne devient le `<h2>`, la suite redevient un paragraphe.
+- Contenus dans `database/seeds/content.php` (la production n'a pas encore de base : le seed suffit) ; base locale mise à jour sans écraser l'existant.
+
+### Défauts d'affichage corrigés
+
+| Défaut | Correction |
+|---|---|
+| Texte d'article décalé de 23 px à droite du titre | colonne du corps alignée sur l'en-tête (60 rem) |
+| Grand vide sous la couverture d'un article | espace régulier (`--s-8`) |
+| ~250 px vides sous le titre de Contact sans intro | la section qui suit un en-tête ne rajoute plus son haut |
+| « Le récit de ce projet arrive bientôt. » | bloc masqué quand le récit est vide ; la série garde son espacement |
+| « Soutenez Notre Travail » | « Soutenez notre travail » |
+| Dernière ligne de la galerie collée à gauche | centrée par `photo-grid.js` (ResizeObserver) ; sans JS, reste à gauche |
+
+### Nouveautés
+
+- **Légendes de la visionneuse** : sous la légende, « lieu · date ». Lieu traduisible (`photo_translations.place`), date à la précision voulue (`photos.taken_on` : 2025, 2025-08 ou 2025-08-14), formatée par langue (août 2025 / August 2025 / agosto de 2025). Migration 009.
+- **Point focal** (`photos.focal_x/focal_y`, migration 010) : clic sur l'aperçu dans le BO, ou deux champs en %. Rendu par `object-position` dans le `<style nonce>` de `Picture::styles()` (la CSP interdit `style=""`). Le hero 3D n'est pas concerné (scène fixe).
+- **Pied de page modifiable** : bloc `global.footer` (Textes des pages → Éléments communs) + plan du site.
+- **BO — Comptes** : liste, nouveau mot de passe pour l'autre compte (lève le verrou), création de compte ; mot de passe de la personne connectée redemandé. La session retient l'empreinte du hash : changer un mot de passe ferme les autres sessions de ce compte. **Effet de bord : toutes les sessions ouvertes avant cette version doivent se reconnecter une fois.**
+- **BO — Sauvegarde** : base en .sql (export PDO, réimportable dans phpMyAdmin ; vérifié par réimport dans une base vierge) et photos en .zip (originaux + variantes). Mot de passe redemandé, fichier temporaire supprimé après l'envoi.
+- **BO — Aperçu** d'un article ou d'un projet en brouillon, dans le vrai gabarit, avec bandeau et choix de la langue. Réservé aux comptes connectés, noindex, non compté dans les statistiques.
+- **BO — Photos « À décrire »** : filtre des photos sans description + rappel au tableau de bord.
+- **Flux RSS** : reporté ; procédure écrite dans `CADRAGE.md` §11.1.
+
+### Vérifications
+
+- Formulaires du BO testés en local avec un compte de test temporaire (supprimé ensuite) : date impossible refusée (31 février), point focal borné à 100, mauvais mot de passe refusé, session de l'autre compte fermée après réinitialisation, sa propre session conservée.
+- Pages contrôlées à 1280 px et 375 px : article, contact, galerie (dernière ligne : 215 px de chaque côté), visionneuse, pied de page, fiches du BO.
+
+### Production
+
+```bash
+php bin/migrate.php --export 009 > deploy/migrations-009.sql
+```
+
+Seulement si la base de production existait déjà avant ce jour ; sinon l'export complet suffit (`DEPLOIEMENT.md` §3).
+
+---
+
 ## 2026-12-10 — Phase 6 : QA et livraison
 
 Lancée à la demande de Yann (« Lance la phase 6 »). Audit sur le serveur local, avec la base de démonstration.

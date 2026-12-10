@@ -394,3 +394,50 @@ Audit complet, corrections, checklist de mise en ligne.
 | Q10 | Avantage 2 du bloc dons | « Permettez-nous de continuer à créer du contenu de qualité » |
 | Q11 | Mentions légales | Éditeur : **EI Yann LE FLOHIC** ; conservation des messages : 12 mois |
 | Q12 | Slugs | Validés (§6.1) |
+
+---
+
+## 11. Évolutions prévues
+
+### 11.1 Flux RSS du blog (reporté, demande de Yann du 10/12/2026)
+
+But : permettre de suivre les nouveaux articles dans un lecteur de flux (Feedly, NetNewsWire, Thunderbird). Un flux par langue, les 20 derniers articles en ligne. Environ une demi-journée de travail.
+
+**1. Route.** Dans `config/routes.php`, ajouter une route localisée **avant** `/{@blog}/{@tag}/{slug}` et `/{@blog}/{slug}`, sinon « flux.xml » serait pris pour un slug d'article :
+
+```php
+$router->localized('GET', '/{@blog}/flux.xml', 'blog.feed', [BlogController::class, 'feed']);
+```
+
+Adresses obtenues : `/fr/blog/flux.xml`, `/en/blog/flux.xml`, `/es/blog/flux.xml` (le segment `{@blog}` est déjà traduit). Vérifier qu'aucun article ne peut avoir le slug `flux.xml` : le point est refusé par `Validator::slug`, donc c'est sûr.
+
+**2. Données.** Réutiliser `Post::onlinePage($lang, 1)` (articles publiés dont la date est passée, textes dans la langue avec repli français) en passant la taille de page à 20, ou ajouter `Post::latestOnline(string $lang, int $limit = 20)` sur le même modèle de requête. Une seule requête, plus `Photo::byIds()` pour les couvertures.
+
+**3. Contrôleur.** `BlogController::feed()` renvoie une `Response` (pas de layout) avec :
+- `Content-Type: application/rss+xml; charset=UTF-8` ;
+- `Cache-Control: public, max-age=3600` (les lecteurs interrogent souvent).
+
+La visite ne doit pas être comptée dans les statistiques : `App::handle()` compte les GET localisés en 200. Ajouter une exception pour la route `blog.feed` (ou un drapeau sur la réponse).
+
+**4. Contenu XML (RSS 2.0).** Construire avec `XMLWriter` (échappement automatique, pas de concaténation de chaînes) :
+- `<channel>` : `title` = « Blog — À Travers Nos Yeux » (`t('blog.title')` + `brand('name')`), `link` = URL absolue du blog, `description` = `t('blog.intro')`, `language` = `fr-FR` / `en` / `es`, `lastBuildDate` = date du plus récent article ;
+- `<atom:link href="…/flux.xml" rel="self" type="application/rss+xml">` (espace de noms `http://www.w3.org/2005/Atom`) ;
+- un `<item>` par article : `title`, `link` et `guid isPermaLink="true"` (URL absolue de l'article, `config('app.url')` + `route('blog.show', …)`), `pubDate` au format `DATE_RSS`, `description` = extrait (`excerpt`, sinon `RichText::plainText($body)` coupé à 300 caractères) ;
+- couverture facultative : `<enclosure url="…-1280.webp" type="image/webp" length="…">` (`length` = `filesize()` du fichier).
+
+Ne pas mettre le corps HTML complet : l'extrait suffit et évite de dupliquer le contenu.
+
+**5. Découverte.** Dans `layouts/front.php`, dans le `<head>` des pages du blog (`$routeName` commence par `blog`) :
+
+```php
+<link rel="alternate" type="application/rss+xml" title="<?= e(t('blog.title') . ' — ' . brand('name')) ?>" href="<?= e(route('blog.feed')) ?>">
+```
+
+Optionnel : un lien « S'abonner (RSS) » discret en bas de la liste des articles, avec les traductions `blog.feed` dans `resources/lang/{fr,en,es}.php`.
+
+**6. Vérifications.**
+- Le flux passe le validateur du W3C (validator.w3.org/feed) dans les trois langues.
+- Un article en brouillon ou programmé dans le futur n'apparaît pas.
+- Un article non traduit apparaît avec son texte français dans les flux EN et ES (même règle que le site) ; ou bien on le retire de ces flux, au choix de Yann.
+- La CSP ne gêne pas (pas de script ni de style dans un flux).
+- Ajouter un test PHPUnit sur la construction du XML (échappement d'un titre contenant `&` et `<`).

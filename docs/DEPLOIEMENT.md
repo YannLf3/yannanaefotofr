@@ -85,6 +85,8 @@ Mises à jour suivantes : n'exporter que les nouvelles migrations. Exemple à pa
 php bin/migrate.php --export 009 > deploy/migrations-009.sql
 ```
 
+Au premier déploiement, l'export complet ci-dessus contient déjà tout (001 à 010). La commande « à partir de la 009 » ne sert que si la base de production a été créée avant le 10/12/2026 : elle ajoute le lieu et la date des photos (009) et le point focal (010).
+
 ### Contenu de départ (premier déploiement seulement)
 
 Le script ne remplace jamais un texte déjà modifié, on peut donc le rejouer sans risque.
@@ -180,6 +182,8 @@ Checklist après chaque mise en ligne :
 | Accueil sur téléphone | l'image fixe du refuge s'affiche tout de suite, puis la scène 3D ; le défilement traverse le vallon |
 | Formulaire de contact (message d'essai) | « Message envoyé », puis le message apparaît dans le BO → Messages (aucun e-mail n'est envoyé) |
 | `https://photo.yannleflohic.fr/sitemap.xml` | liste les pages dans les trois langues |
+| BO → **Sauvegarde** → « Télécharger la base » | un fichier `atny-base-AAAA-MM-JJ.sql` se télécharge (si l'archive des photos échoue : activer l'extension `zip` dans hPanel → Avancé → Configuration PHP) |
+| BO → fiche d'un article en brouillon → **Aperçu sur le site** | la page s'affiche avec le bandeau « Aperçu » ; la même adresse publique répond 404 |
 | Lighthouse mobile (Chrome → outils de dev → Lighthouse) | accessibilité, bonnes pratiques et SEO à 100 ; performance ≥ 90 (≥ 80 pour l'accueil) |
 
 ---
@@ -205,11 +209,12 @@ Le BO envoie les photos une par une : seule la limite **par fichier** compte. R�
 
 Le code est prêt (phase 6 terminée). Restent les contenus et les comptes, à faire dans cet ordre :
 
-1. Créer les deux vrais comptes (§3, « Comptes de Yann et d'Anaé »).
-2. Écrire dans le BO les textes encore marqués `[À REMPLIR]` : page Nous, mentions légales, confidentialité, contact. Les mentions légales sont obligatoires avant l'ouverture au public.
+1. Créer le premier compte (§3, « Comptes de Yann et d'Anaé »). Le second peut ensuite se créer depuis le BO, page **Comptes**.
+2. Relire dans le BO les textes rédigés en premier jet le 10/12/2026 : page Nous, pied de page, mentions légales et confidentialité (vérifier en particulier le code postal 36250 de Saint-Maur et l'adresse e-mail). Écrire l'intro de la page Contact. Les mentions légales sont obligatoires avant l'ouverture au public.
 3. Donner une description française à chaque photo importée : sans elle, la photo reste invisible sur le site.
 4. Faire passer le test d'utilisabilité du BO à Anaé (`CADRAGE.md` §2) et corriger ce qui bloque.
 5. Envoyer le paquet (§4 et §5), puis dérouler la checklist du §7.
+6. Faire une première sauvegarde depuis le BO (page **Sauvegarde** : base en .sql et photos en .zip), puis une fois par mois. Ranger les fichiers hors du dépôt et hors de tout service public : le .sql contient les messages reçus et les hash des mots de passe.
 
 ---
 
