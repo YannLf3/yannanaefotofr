@@ -4,6 +4,25 @@
 
 ---
 
+## 2026-12-10 — Hero : terracotta clair pour le mot en italique
+
+### Fait
+- **Nouveau token `--c-terra-light: #EB8F73`** (`tokens.css` et `docs/design-system.md` §2), choisi par Yann : même teinte que `--c-terra` (OKLCH h 37,7°), plus clair (L 0,74 au lieu de 0,545). Utilisé seulement pour « photographe » dans le titre du hero.
+- Essayés puis écartés par Yann (jugés laids) : voile d'encre elliptique dense sous le titre, contour d'encre autour des lettres. Autres couleurs proposées : `--c-taupe` et `--c-sand`.
+
+### Vérifications
+| Critère | Résultat |
+|---|---|
+| Contraste sur la photo, 1440 × 900 | ✅ 5,8:1 en médiane, 98 % des pixels sous le mot à 3:1 ou plus (`--c-terra` : 2,7:1, 30 %). |
+| Contraste sur la photo, mobile 412 × 915 | ✅ 5,9:1 en médiane, 99,8 % à 3:1 ou plus. |
+| Sur `--c-ink` pur | ✅ 6,9:1. |
+
+### Décisions
+- Réservé au gros texte sur fond sombre : sur `--c-cream`, il ne fait que 2,1:1.
+- Mesure : fond capturé lettres transparentes, masque des tracés capturé en vert pur, contraste calculé pixel par pixel sur les tracés élargis de 2 px.
+
+---
+
 ## 2026-12-10 — Hero : photo de la Brenta projetée sur un relief
 
 ### Fait
@@ -30,7 +49,7 @@
 - **Sources hors dépôt** : la photo détourée pleine définition (10,8 Mo) et `montagne-projection.blend` restent dans `~/Downloads`. Le GLB public contient déjà la photo à 2560 px.
 
 ### Écarts
-- **Contraste du mot en terracotta** du titre : sur la roche, même avec le voile d'encre, environ 2:1 (mesuré au 90e centile de luminance du fond), sous le seuil de 3:1 pour un grand texte. Il était de 3,2:1 sur l'encre pure. À trancher : voile plus dense sous le titre, ou autre couleur pour le mot en italique.
+- ~~**Contraste du mot en terracotta**~~ : réglé le jour même, voir l'entrée « Hero : terracotta clair pour le mot en italique ».
 
 ### Commandes utiles
 - Refaire le modèle depuis une photo (dossier de travail au choix) :
