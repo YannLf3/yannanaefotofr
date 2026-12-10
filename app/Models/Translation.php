@@ -152,6 +152,29 @@ final class Translation
     }
 
     /**
+     * Même chose pour plusieurs entités en une requête (sitemap) : id => [lang => slug].
+     * Une entité sans aucune traduction n'apparaît pas dans le résultat.
+     *
+     * @param list<int> $ids
+     * @return array<int, array<string, string>>
+     */
+    public static function slugsMany(string $table, string $fk, array $ids): array
+    {
+        self::assertIdentifier($table);
+        self::assertIdentifier($fk);
+        if ($ids === []) {
+            return [];
+        }
+        $placeholders = implode(', ', array_fill(0, count($ids), '?'));
+        $slugs = [];
+        foreach (Database::query("SELECT {$fk} AS id, lang, slug FROM {$table} WHERE {$fk} IN ({$placeholders})", array_values($ids))->fetchAll() as $row) {
+            $slugs[(int) $row['id']][$row['lang']] = $row['slug'];
+        }
+
+        return $slugs;
+    }
+
+    /**
      * Retrouve l'entité qui porte ce slug, dans n'importe quelle langue (la langue
      * demandée d'abord). Le contrôleur redirige ensuite vers le bon slug si besoin :
      * /en/gallery/montagne → 301 → /en/gallery/mountains quand l'anglais existe.

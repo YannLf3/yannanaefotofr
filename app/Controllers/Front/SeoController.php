@@ -41,15 +41,26 @@ final class SeoController extends Controller
             $groups[] = ['urls' => $urls, 'lastmod' => null];
         }
 
-        foreach (Category::all() as $cat) {
-            $groups[] = ['urls' => $this->slugUrls('gallery.category', Translation::slugs(Category::TABLE_TR, 'category_id', (int) $cat['id'])), 'lastmod' => null];
+        // Slugs lus en une requête par type (et non une par catégorie, projet ou article)
+        $ids = static fn (array $rows): array => array_map(static fn (array $r): int => (int) $r['id'], $rows);
+
+        $categories = Category::all();
+        $slugs = Translation::slugsMany(Category::TABLE_TR, 'category_id', $ids($categories));
+        foreach ($categories as $cat) {
+            $groups[] = ['urls' => $this->slugUrls('gallery.category', $slugs[(int) $cat['id']] ?? []), 'lastmod' => null];
         }
-        foreach (Project::published($this->app->i18n->default()) as $project) {
-            $groups[] = ['urls' => $this->slugUrls('projects.show', Translation::slugs(Project::TABLE_TR, 'project_id', (int) $project['id'])), 'lastmod' => null];
+
+        $projects = Project::published($this->app->i18n->default());
+        $slugs = Translation::slugsMany(Project::TABLE_TR, 'project_id', $ids($projects));
+        foreach ($projects as $project) {
+            $groups[] = ['urls' => $this->slugUrls('projects.show', $slugs[(int) $project['id']] ?? []), 'lastmod' => null];
         }
-        foreach (Post::onlineIds() as $post) {
+
+        $posts = Post::onlineIds();
+        $slugs = Translation::slugsMany(Post::TABLE_TR, 'post_id', $ids($posts));
+        foreach ($posts as $post) {
             $groups[] = [
-                'urls'    => $this->slugUrls('blog.show', Translation::slugs(Post::TABLE_TR, 'post_id', (int) $post['id'])),
+                'urls'    => $this->slugUrls('blog.show', $slugs[(int) $post['id']] ?? []),
                 'lastmod' => substr((string) $post['updated_at'], 0, 10),
             ];
         }
