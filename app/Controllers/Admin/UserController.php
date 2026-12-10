@@ -98,7 +98,7 @@ final class UserController extends AdminController
             return;
         }
         $me = User::find(Auth::id());
-        $current = (string) ($request->post['current'] ?? '');
+        $current = is_string($request->post['current'] ?? null) ? $request->post['current'] : '';
         if ($me === null || !password_verify($current, (string) $me['password_hash'])) {
             $validator->addError($prefix . '.current', 'Votre mot de passe est incorrect.');
         }
@@ -106,8 +106,8 @@ final class UserController extends AdminController
 
     private function newPassword(Request $request, Validator $validator, string $prefix): string
     {
-        $new = (string) ($request->post['password'] ?? '');
-        $confirm = (string) ($request->post['confirm'] ?? '');
+        $new = is_string($request->post['password'] ?? null) ? $request->post['password'] : '';
+        $confirm = is_string($request->post['confirm'] ?? null) ? $request->post['confirm'] : '';
         if (mb_strlen($new) < self::MIN_LENGTH) {
             $validator->addError($prefix . '.password', 'Le mot de passe doit faire au moins ' . self::MIN_LENGTH . ' caractères. Une phrase de quatre mots fonctionne très bien.');
         } elseif (mb_strlen($new) > 200) {

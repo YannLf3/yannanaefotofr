@@ -208,6 +208,11 @@ final class App
             header($name . ': ' . $value);
         }
         if ($response->file !== null) {
+            if ($response->deleteFile) {
+                // Téléchargement interrompu par le navigateur : PHP doit quand même
+                // aller jusqu'à la suppression (une sauvegarde contient des données privées)
+                ignore_user_abort(true);
+            }
             if ($request->method !== 'HEAD') {
                 while (ob_get_level() > 0) {
                     ob_end_clean(); // envoi direct, sans tamponner tout le fichier
