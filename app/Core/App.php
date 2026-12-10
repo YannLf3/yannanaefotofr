@@ -202,6 +202,8 @@ final class App
     private function send(Response $response, Request $request): void
     {
         http_response_code($response->status);
+        // expose_php est souvent actif chez l'hébergeur : ne pas annoncer la version de PHP
+        header_remove('X-Powered-By');
         foreach ($this->securityHeaders($request) + $response->headers as $name => $value) {
             header($name . ': ' . $value);
         }

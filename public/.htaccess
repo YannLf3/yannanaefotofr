@@ -35,11 +35,6 @@ Require all granted
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
 
-    # Photos importées : nom tiré au hasard à chaque import, jamais réécrit → même règle
-    <FilesMatch "^[0-9a-f]{32}-[0-9]+\.(webp|avif)$">
-        Header set Cache-Control "public, max-age=31536000, immutable"
-    </FilesMatch>
-
     # Images fixes du hero (public/3d/) : nom stable, cache d'une semaine
     <FilesMatch "^refuge-fallback.*\.webp$">
         Header set Cache-Control "public, max-age=604800"
