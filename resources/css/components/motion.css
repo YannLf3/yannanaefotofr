@@ -182,3 +182,23 @@ a:focus-visible .roll__char > span {
     transition-duration: var(--dur-fast);
   }
 }
+
+/* ---- Galerie WebGL (pages catégories, gallery-webgl.js) -------------------
+ * Le canvas couvre l'écran, sous l'en-tête, et laisse passer les clics. Une photo
+ * dessinée en WebGL masque sa version HTML, qui reste dans la page (lien, alt). */
+.gallery-webgl {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.photo-grid__item.is-webgl img {
+  opacity: 0;
+}
+
+.photo-grid__item.is-webgl .picture {
+  background-color: transparent;
+}

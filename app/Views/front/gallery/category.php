@@ -29,7 +29,7 @@ $langAttr = $contentLang !== null ? ' lang="' . e($contentLang) . '"' : '';
 <?php if ($photos === []): ?>
     <p class="empty-state"><?= e(t('gallery.empty')) ?></p>
 <?php else: ?>
-    <?= $view->partial('partials/photo-grid', ['photos' => $photos]) ?>
+    <?= $view->partial('partials/photo-grid', ['photos' => $photos, 'webgl' => true]) ?>
 <?php endif; ?>
 </section>
 

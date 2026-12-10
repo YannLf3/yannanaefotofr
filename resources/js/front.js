@@ -21,8 +21,26 @@ if (document.documentElement.classList.contains('motion')) {
     import('./modules/cursor.js'),
   ]);
   initLetterRoll(); // avant les apparitions : les liens découpés ont leur taille finale
-  initMotion();
+  const lenis = initMotion();
   initCursor();
+
+  // three.js n'est téléchargé que sur les pages qui ont une scène (accueil, catégories)
+  // et seulement si le navigateur sait faire du WebGL 2.
+  const galleryGrid = document.querySelector('[data-gallery-webgl]');
+  if (galleryGrid && supportsWebGL2()) {
+    const { initGalleryWebGL } = await import('./modules/gallery-webgl.js');
+    initGalleryWebGL(galleryGrid, lenis);
+  }
+}
+
+function supportsWebGL2() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext(); // on libère ce contexte de test
+    return Boolean(gl);
+  } catch {
+    return false;
+  }
 }
 
 // Résumé d'erreurs / confirmation du formulaire de contact : focus au chargement,
