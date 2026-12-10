@@ -15,7 +15,9 @@ use App\Models\User;
  *   est le même dans les deux cas (pas de fuite par chronométrage) ;
  * - verrouillage du compte 15 min après 5 échecs + limite par IP (20 essais / 15 min) ;
  * - nouvel identifiant de session à la connexion ; expiration après 2 h d'inactivité
- *   ou 12 h au total.
+ *   ou 12 h au total ;
+ * - la session retient l'empreinte du hash du mot de passe : quand il change (page
+ *   « Comptes », « Mon compte »), les autres sessions de ce compte sont fermées.
  */
 final class Auth
 {
@@ -54,6 +56,7 @@ final class Auth
         Session::regenerate();
         Csrf::rotate();
         Session::set('user_id', (int) $user['id']);
+        Session::set('pw', self::fingerprint($newHash ?? (string) $user['password_hash']));
         Session::set('login_at', time());
         Session::set('seen_at', time());
         self::$user = false;
@@ -76,11 +79,31 @@ final class Auth
             return self::$user = null;
         }
 
-        Session::set('seen_at', $now);
         $user = User::find($id);
+        // Mot de passe changé depuis la connexion (ou compte supprimé) : session refusée
+        if ($user === null || !hash_equals((string) Session::get('pw', ''), self::fingerprint((string) $user['password_hash']))) {
+            return self::$user = null;
+        }
+        Session::set('seen_at', $now);
         unset($user['password_hash']);
 
-        return self::$user = $user ?: null;
+        return self::$user = $user;
+    }
+
+    /** Après un changement de son propre mot de passe : la session en cours reste ouverte. */
+    public static function refreshFingerprint(): void
+    {
+        $user = User::find((int) Session::get('user_id'));
+        if ($user !== null) {
+            Session::set('pw', self::fingerprint((string) $user['password_hash']));
+        }
+        self::$user = false;
+    }
+
+    /** Empreinte du hash (jamais le hash lui-même) gardée en session. */
+    private static function fingerprint(string $hash): string
+    {
+        return hash('sha256', $hash);
     }
 
     public static function id(): int

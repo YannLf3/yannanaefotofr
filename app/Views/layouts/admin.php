@@ -24,6 +24,7 @@ $menu = [
     ['messages', '/admin/messages', 'Messages', 'mail'],
     ['stats', '/admin/statistiques', 'Statistiques', 'chart'],
     ['settings', '/admin/reglages', 'Réglages', 'settings'],
+    ['users', '/admin/comptes', 'Comptes', 'user'],
 ];
 ?>
 <!doctype html>

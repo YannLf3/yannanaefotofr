@@ -79,4 +79,25 @@ final class User
     {
         Database::query('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($password, self::algo()), $id]);
     }
+
+    /** Nouveau mot de passe donné par l'autre compte : le verrou éventuel est levé aussi. */
+    public static function resetPassword(int $id, string $password): void
+    {
+        Database::query(
+            'UPDATE users SET password_hash = ?, failed_logins = 0, locked_until = NULL WHERE id = ?',
+            [password_hash($password, self::algo()), $id],
+        );
+    }
+
+    /**
+     * Comptes du back office pour la page « Comptes » (jamais le hash).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function all(): array
+    {
+        return Database::query(
+            'SELECT id, email, display_name, last_login_at, locked_until, created_at FROM users ORDER BY id',
+        )->fetchAll();
+    }
 }

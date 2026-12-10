@@ -48,6 +48,7 @@ final class AccountController extends AdminController
         User::updatePassword(Auth::id(), $new);
         Session::regenerate();
         Csrf::rotate();
+        Auth::refreshFingerprint(); // les autres sessions de ce compte sont fermées, pas celle-ci
 
         return $this->redirectWith('/admin/compte', 'success', 'Mot de passe modifié.');
     }
