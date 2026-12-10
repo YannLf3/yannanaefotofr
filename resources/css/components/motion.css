@@ -57,11 +57,14 @@
   opacity: 0;
 }
 
-/* Masque d'une ligne de titre : un peu de marge sous la ligne pour ne pas couper
- * les jambages (g, p, q), compensée pour garder l'interlignage d'origine. */
+/* Masque d'une ligne de titre : de la marge sous la ligne pour ne pas couper les
+ * jambages (g, p, q), compensée pour garder l'interlignage d'origine. Le « g » italique
+ * de Cormorant descend à 0,28 em sous la ligne de base : avec l'interligne serré du
+ * hero (0,9), 0,12 em le coupait. Le point de départ des lignes (yPercent dans
+ * motion.js) doit rester sous ce masque agrandi. */
 .reveal-line-mask {
-  padding-block-end: .12em;
-  margin-block-end: -.12em;
+  padding-block-end: .32em;
+  margin-block-end: -.32em;
 }
 
 /* ---- Roll des lettres (design system §6.1) -------------------------------- */
