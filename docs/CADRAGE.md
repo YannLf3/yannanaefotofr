@@ -135,7 +135,7 @@ Critère : chaque tâche réussie sans aide en moins de 3 minutes. Chaque blocag
 │   ├── css/              tokens.css (design system), base.css, components/, admin.css
 │   ├── fonts/            Cormorant Garamond + Satoshi en woff2
 │   ├── lang/             fr.php, en.php, es.php : textes d'interface (nav, boutons, erreurs, segments d'URL)
-│   └── 3d/               relief.glb, relief-fallback.webp
+│   └── 3d/               montagne.glb (+ pipeline/), images de repli dans public/3d/
 ├── storage/              hors document root : logs/, sessions/, tmp/, masters/ (masters ré-encodés sans EXIF)
 ├── tests/                tests unitaires des pièces critiques (PHPUnit en dépendance de dev seulement)
 ├── docs/                 design-system.md, maquettes/, CADRAGE.md, INVENTAIRE-TEXTES.md, JOURNAL.md, DEPLOIEMENT.md

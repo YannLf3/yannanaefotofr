@@ -1,23 +1,24 @@
-// Scène 3D du hero (phase 5) : le relief modélisé dans Blender (resources/3d/relief.glb),
-// posé au bord d'un lac qui le reflète, comme sur la photo de référence de la Brenta.
-// La caméra glisse sur une courbe (CatmullRom) pendant que le visiteur fait défiler la page :
-// la section est épinglée, la progression du défilement devient la position sur la courbe.
+// Scène 3D du hero : une photo de la Brenta (refuge XII Apostoli) projetée depuis la
+// caméra sur une géométrie construite pour elle dans Blender (resources/3d/montagne.glb,
+// méthode et scripts dans resources/3d/pipeline/).
+//
+// Principe de la projection : le maillage a été bâti autour d'une caméra placée à
+// l'origine et qui regarde vers -z. Depuis ce point exact, on voit la photo à l'identique ;
+// en s'en écartant un peu, ses plans de profondeur (massif, aiguilles, paroi de premier
+// plan) glissent les uns par rapport aux autres. Les mouvements restent donc petits, et on
+// cadre 8 % plus serré que la photo pour ne jamais voir les bords du maillage.
 //
 // Ce module n'est chargé que si le visiteur accepte les animations et que WebGL 2 existe
-// (voir front.js). Sinon, l'image fixe du relief (public/3d/) reste affichée : c'est aussi
-// elle qui compte pour le LCP, car elle est dans le HTML dès le départ.
+// (voir front.js). Sinon, l'image fixe (public/3d/montagne-fallback*.webp) reste affichée :
+// c'est aussi elle qui compte pour le LCP, car elle est dans le HTML dès le départ. Elle est
+// cadrée comme la caméra au repos, donc le fondu vers le canvas ne fait rien bouger.
 //
 // Rendu « à la demande » : on ne redessine que lorsque la caméra bouge ou que la taille
 // change. Une scène immobile ne consomme donc rien (batterie, ventilateur).
 import {
-  CatmullRomCurve3,
-  Color,
-  DirectionalLight,
-  Fog,
-  HemisphereLight,
-  MeshStandardMaterial,
+  MathUtils,
+  MeshBasicMaterial,
   PerspectiveCamera,
-  PlaneGeometry,
   Scene,
   SRGBColorSpace,
   Vector3,
@@ -25,77 +26,31 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
-import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import reliefUrl from '../../3d/relief.glb?url';
+import modelUrl from '../../3d/montagne.glb?url';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const INK = '#211D20'; // --c-ink : fond de la section, brume et horizon
-
 // Décodeur Draco (décompresse la géométrie du GLB, en WebAssembly, dans un worker) :
 // three.js le déclare lui-même avec new URL(…, import.meta.url), donc Vite le copie dans
-// le build avec un nom hashé. Rien à configurer, en dev comme en production.
+// le build avec un nom hashé. En dev, three est exclu du pré-bundling (vite.config.js)
+// pour que ce chemin relatif reste valide.
 
-// Trajet de la caméra (repère three.js : y vers le haut, le massif est vers -z).
-// Départ au ras du lac, face au massif comme sur la photo ; arrivée en surplomb, de trois quarts.
-// La caméra reste à distance : de trop près, la carte de hauteurs paraît molle.
-const CAMERA_PATH = new CatmullRomCurve3([
-  new Vector3(0.0, 0.85, 10.0),
-  new Vector3(1.6, 1.3, 9.6),
-  new Vector3(3.6, 2.5, 9.0),
-  new Vector3(6.0, 4.2, 8.0),
-]);
-// Point regardé : il glisse lui aussi, du dôme central vers les campaniles.
-const TARGET_PATH = new CatmullRomCurve3([
-  new Vector3(0.0, 1.25, -2.0),
-  new Vector3(0.3, 1.2, -2.0),
-  new Vector3(0.8, 1.0, -2.0),
-  new Vector3(1.2, 0.8, -2.0),
-]);
+// Caméra de la photo : Panasonic FZ300, capteur de 6,17 mm de large, focale réelle 21,4 mm,
+// image recadrée en 4000 x 2248. Ces valeurs sont celles du script Blender : les changer
+// désaligne la photo et la géométrie.
+const PHOTO_ASPECT = 4000 / 2248;
+const HALF_TAN_H = 6.17 / 21.4 / 2; // tangente du demi-champ horizontal
+const HALF_TAN_V = HALF_TAN_H / PHOTO_ASPECT;
+const BASE_DEPTH = 34.7; // distance du massif (il fait ~10 unités de large)
+const OVERSCAN = 1.08; // marge de cadrage pour la parallaxe (même valeur que les images de repli)
 
-// Eau : le reflet calculé par Reflector, assombri, légèrement ridé, et fondu dans la
-// brume au loin (le matériau du reflet n'utilise pas la brume de three.js : on la refait).
-const waterShader = {
-  name: 'LakeShader',
-  uniforms: {
-    color: { value: null },
-    tDiffuse: { value: null },
-    textureMatrix: { value: null },
-    uFogColor: { value: new Color(INK) },
-    uFogNear: { value: 9 },
-    uFogFar: { value: 26 },
-  },
-  vertexShader: /* glsl */ `
-    uniform mat4 textureMatrix;
-    varying vec4 vUv;
-    varying vec3 vWorld;
-    void main() {
-      vUv = textureMatrix * vec4(position, 1.0);   // coordonnées dans l'image du reflet
-      vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }
-  `,
-  fragmentShader: /* glsl */ `
-    uniform vec3 color;
-    uniform sampler2D tDiffuse;
-    uniform vec3 uFogColor;
-    uniform float uFogNear;
-    uniform float uFogFar;
-    varying vec4 vUv;
-    varying vec3 vWorld;
-    void main() {
-      vec4 uv = vUv;
-      // Petites rides fixes : le reflet se brise un peu, comme une eau calme mais réelle
-      uv.xy += vec2(sin(vWorld.z * 6.0 + vWorld.x * 1.5), cos(vWorld.x * 5.0 + vWorld.z)) * 0.0012 * uv.w;
-      vec3 reflection = texture2DProj(tDiffuse, uv).rgb * color;
-      float fog = smoothstep(uFogNear, uFogFar, distance(cameraPosition, vWorld));
-      gl_FragColor = vec4(mix(reflection, uFogColor, fog), 1.0);
-      #include <colorspace_fragment>
-    }
-  `,
-};
+// Amplitude des mouvements, en unités de scène
+const DOLLY = 3.0; // avance vers la paroi sur toute la durée de l'épinglage
+const RISE = 0.5; // légère montée
+const POINTER_X = 0.6; // décalage maximal à la souris
+const POINTER_Y = 0.3;
 
 export async function initHero3D(hero) {
   const host = hero.querySelector('[data-hero-scene]');
@@ -106,77 +61,67 @@ export async function initHero3D(hero) {
   canvas.setAttribute('aria-hidden', 'true'); // décor : le titre HTML porte le sens
   host.append(canvas);
 
-  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  const pixelRatio = Math.min(window.devicePixelRatio, 1.5); // au-delà, coût élevé pour un gain invisible
-  renderer.setPixelRatio(pixelRatio);
-  renderer.outputColorSpace = SRGBColorSpace;
+  // Fond transparent : le ciel détouré laisse voir le fond --c-ink de la section
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); // au-delà, coût élevé pour un gain invisible
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = SRGBColorSpace; // pas de tone mapping : couleurs de la photo intactes
 
   const scene = new Scene();
-  scene.background = new Color(INK);
-  scene.fog = new Fog(INK, 9, 26);
-
-  const camera = new PerspectiveCamera(32, 1, 0.1, 60);
-
-  // Lumière rasante venue de l'avant gauche, comme dans le rendu Blender validé,
-  // et une lumière d'ambiance ciel (crème) / sol (encre) pour garder du modelé à l'ombre.
-  const sun = new DirectionalLight(new Color('#F4EFE6'), 3.2);
-  sun.position.set(-9, 5, 5); // devant à gauche : les parois face à nous restent éclairées
-  scene.add(sun, new HemisphereLight(new Color('#F4EFE6'), new Color(INK), 0.6));
-
-  // Lac : un grand plan miroir juste au-dessus du pied du relief (il cache aussi ses bords).
-  const lake = new Reflector(new PlaneGeometry(120, 120), {
-    shader: waterShader,
-    color: new Color('#B9B1AB'), // reflet un peu plus sombre que la montagne
-    textureWidth: 1024,
-    textureHeight: 1024,
-    clipBias: 0.003,
-  });
-  lake.rotation.x = -Math.PI / 2;
-  lake.position.y = 0.03;
-  scene.add(lake);
+  const camera = new PerspectiveCamera(30, 1, 0.5, 120);
+  const target = new Vector3(0, 0, -BASE_DEPTH);
 
   const draco = new DRACOLoader();
-  const gltf = await new GLTFLoader().setDRACOLoader(draco).loadAsync(reliefUrl);
+  const gltf = await new GLTFLoader().setDRACOLoader(draco).loadAsync(modelUrl);
   draco.dispose(); // libère le worker : le modèle est décodé
-  const relief = gltf.scene;
-  relief.traverse((node) => {
-    if (node.isMesh) {
-      // Les couleurs viennent des sommets (peintes dans Blender d'après le design system)
-      node.material = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
-    }
-  });
-  scene.add(relief);
 
-  let progress = 0;
+  // Le GLB porte un matériau « base noire + photo en émission » (le seul moyen d'exprimer
+  // un rendu non éclairé depuis Blender). On le remplace par un MeshBasicMaterial qui
+  // affiche la texture telle quelle, alpha du détourage compris.
+  const anisotropy = renderer.capabilities.getMaxAnisotropy();
+  gltf.scene.traverse((node) => {
+    if (!node.isMesh) return;
+    const source = node.material;
+    const map = source.emissiveMap;
+    map.colorSpace = SRGBColorSpace;
+    map.anisotropy = anisotropy; // la paroi est vue en biais : évite le flou des mipmaps
+    node.material = new MeshBasicMaterial({ map, transparent: true, alphaTest: 0.02 });
+    source.map?.dispose(); // texture de base (alpha seul) devenue inutile
+    source.dispose();
+  });
+  scene.add(gltf.scene);
+
+  // Défilement (0..1) et pointeur (-1..1), lissés par GSAP
+  const state = { progress: 0, px: 0, py: 0 };
   let needsRender = true;
-  const position = new Vector3();
-  const target = new Vector3();
+  const markDirty = () => { needsRender = true; };
 
   function placeCamera() {
-    CAMERA_PATH.getPointAt(progress, position);
-    TARGET_PATH.getPointAt(progress, target);
-    camera.position.copy(position);
+    camera.position.set(
+      state.px * POINTER_X,
+      state.progress * RISE + state.py * POINTER_Y,
+      -state.progress * DOLLY,
+    );
     camera.lookAt(target);
   }
 
+  // Cadrage « cover » : la photo remplit la section quel que soit son format, comme
+  // object-fit: cover sur l'image de repli.
   function resize() {
     const { clientWidth: w, clientHeight: h } = host;
     if (w === 0 || h === 0) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // Écran étroit (téléphone) : angle plus large pour garder le massif dans le cadre
-    camera.fov = w / h < 1 ? 52 : 32;
+    const halfTanV = camera.aspect > PHOTO_ASPECT ? HALF_TAN_H / camera.aspect : HALF_TAN_V;
+    camera.fov = MathUtils.radToDeg(2 * Math.atan(halfTanV / OVERSCAN));
     camera.updateProjectionMatrix();
-    // Le reflet est calculé à 60 % de la définition : l'eau le floute de toute façon
-    lake.getRenderTarget().setSize(Math.round(w * pixelRatio * 0.6), Math.round(h * pixelRatio * 0.6));
-    needsRender = true;
+    markDirty();
   }
   new ResizeObserver(resize).observe(host);
   resize();
-  placeCamera();
 
   // Défilement : la section reste épinglée pendant 120 % de la hauteur d'écran et la caméra
-  // parcourt la courbe. scrub: 1 = la caméra rattrape le défilement en une seconde.
+  // avance vers la paroi. scrub: 1 = la caméra rattrape le défilement en une seconde.
   // Le titre reste lisible pendant la première moitié du trajet, puis s'efface en montant.
   // L'en-tête est collant : l'épinglage commence quand le hero touche son bord inférieur,
   // c'est-à-dire dès le haut de la page.
@@ -189,20 +134,30 @@ export async function initHero3D(hero) {
       pin: true,
       scrub: 1,
       onUpdate(self) {
-        progress = self.progress;
-        placeCamera();
-        needsRender = true;
+        state.progress = self.progress;
+        markDirty();
       },
     },
   });
   timeline.to(hero.querySelector('.hero__content'), { opacity: 0, y: -60, ease: 'none', duration: 0.55 }, 0.45);
 
+  // Souris seulement : sur écran tactile, le défilement suffit
+  if (window.matchMedia('(pointer: fine)').matches) {
+    const toX = gsap.quickTo(state, 'px', { duration: 1.2, ease: 'power3.out', onUpdate: markDirty });
+    const toY = gsap.quickTo(state, 'py', { duration: 1.2, ease: 'power3.out', onUpdate: markDirty });
+    window.addEventListener('pointermove', (event) => {
+      toX((event.clientX / window.innerWidth) * 2 - 1);
+      toY(1 - (event.clientY / window.innerHeight) * 2);
+    }, { passive: true });
+  }
+
   let visible = true;
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(hero);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; markDirty(); }).observe(hero);
 
   gsap.ticker.add(() => {
     if (!needsRender || !visible || document.hidden) return;
     needsRender = false;
+    placeCamera();
     renderer.render(scene, camera);
     canvas.classList.add('is-ready'); // fondu depuis l'image fixe
   });

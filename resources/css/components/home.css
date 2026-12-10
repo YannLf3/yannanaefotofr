@@ -26,7 +26,7 @@
   color: var(--c-cream);
 }
 
-/* Scène 3D derrière le texte : image fixe du relief, puis le canvas three.js en fondu */
+/* Scène 3D derrière le texte : image fixe de la montagne, puis le canvas three.js en fondu */
 .hero__scene {
   position: absolute;
   inset: 0;

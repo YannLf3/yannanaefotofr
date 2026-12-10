@@ -238,7 +238,10 @@ final class App
             "style-src 'self'" . ($dev ? " {$dev}" : '') . ($dev || $this->adminRequest ? " 'unsafe-inline'" : " 'nonce-{$this->nonce}'"),
             "img-src 'self' data: blob:",
             "font-src 'self'" . ($dev ? " {$dev}" : ''),
-            "connect-src 'self'" . ($dev ? " {$dev} {$devWs}" : ''),
+            // blob: : les textures embarquées dans le GLB du hero sont lues par three.js
+            // (GLTFLoader) via fetch() sur une URL blob: que la page crée elle-même.
+            // Une URL blob: ne peut pas désigner une ressource d'un autre site.
+            "connect-src 'self' blob:" . ($dev ? " {$dev} {$devWs}" : ''),
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
