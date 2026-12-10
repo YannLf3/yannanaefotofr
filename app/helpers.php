@@ -43,8 +43,14 @@ if (!function_exists('paragraphs')) {
                 continue;
             }
             if ($headings && str_starts_with($block, '## ')) {
-                $html .= '<h2>' . e(trim(substr($block, 3))) . '</h2>';
-                continue;
+                // Seule la première ligne est l'intertitre : le texte qui suit sans ligne
+                // vide reste un paragraphe (oubli fréquent quand on écrit dans le BO).
+                [$heading, $rest] = array_pad(explode("\n", $block, 2), 2, '');
+                $html .= '<h2>' . e(trim(substr($heading, 3))) . '</h2>';
+                if (trim($rest) === '') {
+                    continue;
+                }
+                $block = trim($rest);
             }
             $html .= '<p>' . nl2br(em($block), false) . '</p>';
         }

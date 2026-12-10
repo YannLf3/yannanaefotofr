@@ -16,7 +16,7 @@ const A_REMPLIR = '[À REMPLIR]';
 return [
     'settings' => [
         'donation_url'     => 'https://patreon.com/YannLf3',
-        'contact_email'    => '',
+        'contact_email'    => 'yann.dev-web@ikmail.com',
         'social_facebook'  => '',
         'social_x'         => '',
         'social_instagram' => '',
@@ -57,7 +57,7 @@ return [
         ],
         'home.projects' => ['fr' => ['title' => 'Nos projets']],
         'home.donate' => ['fr' => [
-            'title'        => 'Soutenez Notre Travail',
+            'title'        => 'Soutenez notre travail',
             'body'         => 'Si vous appréciez nos créations et souhaitez nous aider à continuer de créer des contenus de qualité, votre soutien nous touche profondément. Chaque contribution, petite ou grande, fait une vraie différence.',
             'perk_1'       => 'Accès aux tirages numériques haute qualité',
             'perk_2'       => 'Permettez-nous de continuer à créer du contenu de qualité',
@@ -65,13 +65,65 @@ return [
             'button_label' => 'Soutenir sur Patreon',
             'footnote'     => 'Merci du fond du cœur pour votre générosité',
         ]],
-        'about.intro'   => ['fr' => ['title' => A_REMPLIR, 'body' => A_REMPLIR]],
-        'about.yann'    => ['fr' => ['name' => 'Yann', 'body' => A_REMPLIR]],
-        'about.anae'    => ['fr' => ['name' => 'Anaé', 'body' => A_REMPLIR]],
+        // Premier jet rédigé pour Yann (« remplis vite fait »), à reprendre dans le BO.
+        'about.intro'   => ['fr' => [
+            'title' => 'Deux regards, *un* même monde',
+            'body'  => "Nous sommes Anaé et Yann, un couple de photographes amateurs de 19 et 17 ans. Nous photographions ce qui nous entoure : les sommets des Dolomites, les sentiers du Vercors, les canaux de Venise et les rues de nos villes.\n\nCe site rassemble nos images, nos projets et le récit de nos sorties. Il grandit au fil de nos voyages.",
+        ]],
+        'about.yann'    => ['fr' => [
+            'name' => 'Yann',
+            'body' => "Étudiant en BUT MMI (métiers du multimédia et de l'internet) et développeur web indépendant, Yann passe autant de temps derrière un écran que derrière l'objectif.\n\nC'est lui qui a conçu et développé ce site.",
+        ]],
+        'about.anae'    => ['fr' => [
+            'name' => 'Anaé',
+            'body' => "Anaé est l'autre moitié d'« À Travers Nos Yeux ». Elle partage l'appareil photo, les randonnées et les voyages.\n\nChaque série de ce site est faite à deux.",
+        ]],
         'gallery.index' => ['fr' => ['title' => 'Galerie', 'intro' => '']],
         'contact.intro' => ['fr' => ['title' => 'Contact', 'body' => '']],
-        'legal.notice'  => ['fr' => ['body' => A_REMPLIR]],
-        'legal.privacy' => ['fr' => ['body' => A_REMPLIR]],
+        // Coordonnées données par Yann (10/12/2026). Mentions exigées par la LCEN (art. 6).
+        'legal.notice'  => ['fr' => ['body' => <<<'TXT'
+## Éditeur du site
+Le site photo.yannleflohic.fr est édité par Yann LE FLOHIC, entrepreneur individuel (EI Yann LE FLOHIC).
+Adresse : 89 route de Châteauroux, 36250 Saint-Maur, France
+SIRET : 106 321 730 00017
+E-mail : yann.dev-web@ikmail.com
+Téléphone : 06 46 13 31 35
+
+Directeur de la publication : Yann LE FLOHIC.
+
+## Hébergement
+Hostinger International Ltd
+61 Lordou Vironos Street, 6023 Larnaca, Chypre
+https://www.hostinger.fr
+
+## Propriété intellectuelle
+Les photographies et les textes de ce site sont la propriété d'Anaé et de Yann. Toute reproduction, même partielle, demande leur autorisation écrite.
+
+## Données personnelles
+La collecte et l'usage des données sont décrits dans la politique de confidentialité.
+
+## Liens externes
+Le bouton « Soutenir sur Patreon » mène au site Patreon, qui applique ses propres conditions et sa propre politique de confidentialité.
+TXT]],
+        'legal.privacy' => ['fr' => ['body' => <<<'TXT'
+## Responsable du traitement
+Yann LE FLOHIC (EI), 89 route de Châteauroux, 36250 Saint-Maur, France. Contact : yann.dev-web@ikmail.com.
+
+## Formulaire de contact
+Quand vous nous écrivez, nous enregistrons votre nom, votre adresse e-mail et votre message. Ils servent seulement à vous répondre. Ils sont lus dans l'espace d'administration du site, ne sont transmis à personne et sont effacés automatiquement après 12 mois.
+
+## Mesure d'audience
+Le site compte ses visites sans cookie et sans outil tiers. Aucune adresse IP n'est enregistrée. Nous gardons seulement la date, la page vue, la langue, le site d'où vous venez et le type d'appareil (ordinateur, tablette ou téléphone). Un identifiant anonyme, recalculé chaque jour puis impossible à reconstituer, permet de compter les visiteurs sans les reconnaître d'un jour à l'autre. Si votre navigateur envoie « Do Not Track » ou « Global Privacy Control », la visite n'est pas comptée. Les données détaillées sont effacées après 13 mois.
+
+## Cookies
+Le site public ne dépose aucun cookie. Seul l'espace d'administration, réservé à Anaé et Yann, utilise un cookie de session nécessaire à la connexion.
+
+## Hébergement
+Le site est hébergé par Hostinger International Ltd (Chypre).
+
+## Vos droits
+Vous pouvez demander l'accès à vos données, leur correction ou leur effacement en écrivant à yann.dev-web@ikmail.com. Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la CNIL (www.cnil.fr).
+TXT]],
     ],
 
     // position, statut, slug FR, étiquette, titre, résumé (V4, section « Nos projets »)
