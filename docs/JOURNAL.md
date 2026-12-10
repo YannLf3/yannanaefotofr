@@ -6,7 +6,7 @@
 
 ## 2026-12-10 — Hero, version 2 (branche `hero-refuge`) : le refuge Brentei
 
-Proposition à comparer avec la version en ligne. Rien n'est fusionné dans `main`.
+Proposée sur une branche, puis **fusionnée dans `main` à la demande de Yann** (« Fusionner le refuge »). Les fichiers de la version 1 (`resources/3d/montagne.glb`, `public/3d/montagne-fallback*.webp`) sont retirés ; ils restent dans l'historique (commit `bc0467c`). Les scripts `sky.py`, `bleed.py` et `depth.py`, qui ont servi à la version 1, restent dans `pipeline/` comme exemple pour une photo à détourer.
 
 ### Fait
 - **Photo** : `~/Desktop/Italie/2007/retouched/brentei_10.jpg` (3994 × 2493, FZ300, focale réelle 13 mm, soit 6,161 mm de capteur en largeur). Photo pleine : pas de ciel à détourer, toutes les cellules de la grille sont gardées.
