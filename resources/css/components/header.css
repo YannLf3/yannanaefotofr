@@ -40,19 +40,6 @@
   white-space: normal;
 }
 
-.brand__name {
-  font-family: var(--font-display);
-  font-size: clamp(1.125rem, 1rem + 1vw, 1.375rem);
-  font-weight: 500;
-}
-
-.brand__tagline {
-  font-size: .6875rem;
-  font-weight: 500;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--c-muted); /* 5,2:1 sur --c-cream */
-}
 
 /* --- Bouton « Menu » (disposition repliée, défaut sans JS) --- */
 .site-nav__toggle,

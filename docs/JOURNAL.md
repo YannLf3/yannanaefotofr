@@ -4,6 +4,29 @@
 
 ---
 
+## 2026-12-10 — Logo et favicon
+
+Yann a répondu aux questions : nom seul, typographique ; idée de montagne ; encre + terracotta ; voir trois pistes d'abord. Trois pistes montrées (accent-sommet, ligne d'horizon, A-montagne) : **piste B retenue**, « À Travers » / ligne de crête / « Nos Yeux » en italique.
+
+### Fait
+
+- En-tête et pied de page : logo en texte réel (`partials/logo.php`), donc net, léger, et le nom reste modifiable dans le BO. Le lien garde son nom accessible complet (nom + slogan).
+- BO : logo en image (`/logo.svg`) dans le menu latéral et sur la page de connexion.
+- Favicons et manifeste dans `public/` (liste dans `design-system.md` §3 bis), déclarés par `partials/head-icons.php` dans toutes les mises en page. Fin de l'icône vide `data:,`.
+- Accueil : JSON-LD `Organization` avec `logo` (512 px) pour les moteurs de recherche.
+- `.htaccess` : type MIME du manifeste et cache d'une semaine pour ces fichiers.
+
+### Régénérer les fichiers
+
+```bash
+python3 -m venv /tmp/logo-venv && /tmp/logo-venv/bin/pip install fonttools brotli uharfbuzz
+/tmp/logo-venv/bin/python docs/brand/build-logo.py resources/fonts /tmp/logo-out
+```
+
+Puis rendre chaque SVG d'icône en PNG 1024 px (Chrome sans interface : `--headless=new --screenshot --window-size=1024,1024`), réduire avec `sips -z` (16 depuis `fav-16.svg`, 32 depuis `fav-32.svg`, 48/192/512 depuis `favicon.svg`, 180 depuis `fav-touch.svg`) et assembler `favicon.ico` (PNG 16, 32, 48).
+
+---
+
 ## 2026-12-10 — Audit de sécurité et de SEO
 
 Demandé par Yann (« assure-toi qu'il est parfaitement sécurisé… et parfait niveau SEO »).

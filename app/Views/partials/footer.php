@@ -30,7 +30,7 @@ $socials = array_filter([
 <footer class="site-footer">
     <div class="site-footer__inner">
         <div class="site-footer__brand">
-            <p class="site-footer__name"><?= e(brand('name')) ?></p>
+            <p class="site-footer__name"><span class="visually-hidden"><?= e(brand('name')) ?></span><?= $view->partial('partials/logo', ['class' => 'logo--footer']) ?></p>
             <p class="site-footer__tagline"><?= e(brand('footer_tagline')) ?></p>
 <?php if ($text !== ''): ?>
             <p class="site-footer__text"><?= e($text) ?></p>

@@ -1,6 +1,8 @@
 <?php
 /**
- * En-tête : nom du site (pas de logo pour l'instant, décision Q5), navigation, menu des langues.
+ * En-tête : logo (partials/logo.php), navigation, menu des langues.
+ * Le lien du logo garde un nom accessible complet (nom + slogan) : le slogan n'est plus
+ * affiché ici depuis le logo sur deux lignes, il reste dans le pied de page.
  *
  * Navigation (guide « navbar ») : une seule liste de liens. Par défaut — et sans
  * JavaScript — elle est repliée derrière le bouton « Menu » (popover natif).
@@ -24,8 +26,7 @@ $section = explode('.', (string) ($routeName ?? ''))[0];
 <header class="site-header" data-site-header>
     <div class="site-header__inner" data-site-header-inner>
         <a class="brand" href="<?= e(route('home')) ?>" aria-label="<?= e(t('brand.home_link', ['name' => brand('name'), 'tagline' => brand('tagline')])) ?>">
-            <span class="brand__name" aria-hidden="true"><?= e(brand('name')) ?></span>
-            <span class="brand__tagline" aria-hidden="true"><?= e(brand('tagline')) ?></span>
+            <?= $view->partial('partials/logo', ['class' => 'logo--header']) ?>
         </a>
 
         <nav class="site-nav" aria-label="<?= e(t('nav.label')) ?>">

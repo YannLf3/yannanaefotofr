@@ -35,7 +35,7 @@ $menu = [
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title><?= e(($title ?? 'Administration') . ' — À Travers Nos Yeux') ?></title>
-    <link rel="icon" href="data:,">
+<?= $view->partial('partials/head-icons') ?>
     <meta name="csrf-token" content="<?= e(Csrf::token()) ?>">
     <?= $vite->css('resources/css/admin.css') ?>
 
@@ -47,7 +47,7 @@ $menu = [
     <div class="admin-shell">
         <aside class="admin-sidebar">
             <a class="admin-brand" href="/admin">
-                <span class="admin-brand__name">À Travers Nos Yeux</span>
+                <img class="admin-brand__logo" src="/logo.svg" alt="À Travers Nos Yeux" width="112" height="52">
                 <span class="admin-brand__sub">Administration</span>
             </a>
             <nav class="admin-nav" aria-label="Menu de l’administration">

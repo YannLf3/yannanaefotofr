@@ -3,7 +3,7 @@
 use App\Core\Csrf;
 ?>
 <div class="login__card">
-    <p class="login__brand">À Travers Nos Yeux</p>
+    <p class="login__brand"><img src="/logo.svg" alt="À Travers Nos Yeux" width="138" height="64"></p>
     <h1>Connexion à l’administration</h1>
     <?= $view->partial('admin/partials/flash', ['flash' => $flash]) ?>
     <form method="post" action="/admin/connexion" class="stack">

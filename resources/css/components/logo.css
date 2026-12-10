@@ -1,0 +1,39 @@
+/* Logo (piste B) : nom sur deux lignes, ligne de crête entre les deux. Voir partials/logo.php.
+   Proportions reprises des fichiers en tracés (/logo.svg) : interligne .92, crête de .32em,
+   seconde ligne en italique décalée de .9em. */
+
+.logo {
+  display: inline-grid;
+  justify-items: start;
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: .92;
+  color: var(--c-ink);
+}
+
+.logo > span {
+  white-space: nowrap;
+}
+
+.logo__bottom {
+  padding-inline-start: .9em;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.logo__ridge {
+  justify-self: stretch;
+  inline-size: 100%;
+  block-size: .32em;
+  margin-block: .08em .1em;
+  overflow: visible;
+  color: var(--c-terra); /* décoratif : le nom reste lisible sans lui */
+}
+
+.logo--header {
+  font-size: clamp(1.0625rem, .95rem + .55vw, 1.3125rem);
+}
+
+.logo--footer {
+  font-size: 2rem;
+}

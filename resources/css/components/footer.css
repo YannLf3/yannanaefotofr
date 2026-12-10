@@ -17,9 +17,7 @@
 }
 
 .site-footer__name {
-  font-family: var(--font-display);
-  font-size: 1.625rem;
-  line-height: 1.1;
+  margin-block-end: var(--s-3);
 }
 
 .site-footer__tagline,

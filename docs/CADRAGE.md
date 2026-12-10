@@ -386,7 +386,7 @@ Audit complet, corrections, checklist de mise en ligne.
 | Q2 | Outillage local | Homebrew (`mariadb`, `composer`, `exiftool`, `php@8.3`) |
 | Q3 | Hostinger | SSH et cron disponibles mais **non utilisés** ; SQL compatible MySQL/MariaDB ; dépôt GitHub `YannLf3/yannanaefotofr` |
 | Q4 | Blog et projets | « Blog » dans la nav ; page `/projets` |
-| Q5 | Logo | Nom seul, logo plus tard |
+| Q5 | Logo | Nom seul, logo plus tard → **fait le 10/12/2026** : piste B, nom typographique sur deux lignes et ligne de crête (`design-system.md` §3 bis) |
 | Q6 | Seeds EN/ES | Aucune ligne EN/ES sauf la citation (repli FR) |
 | Q7 | Éditeur riche | Editor.js + `symfony/html-sanitizer` (le plus simple pour Anaé) |
 | Q8 | E-mail de notification | **Aucun e-mail** : messages lus dans le BO uniquement |

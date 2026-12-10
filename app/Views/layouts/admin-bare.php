@@ -14,7 +14,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>Connexion — À Travers Nos Yeux</title>
-    <link rel="icon" href="data:,">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <?= $vite->css('resources/css/admin.css') ?>
 
 </head>

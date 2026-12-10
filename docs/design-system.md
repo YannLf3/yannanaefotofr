@@ -52,6 +52,19 @@ Contrastes WCAG vérifiés :
 
 Règle : contraste d'échelle fort (titre XXL + petit texte en capitales espacées), comme les 4 inspirations.
 
+## 3 bis. Logo (piste B, choisie par Yann le 10/12/2026)
+
+Nom seul, typographique, avec une idée de montagne : **« À Travers » / ligne de crête / « Nos Yeux »**.
+
+- Ligne 1 : Cormorant Garamond 500. Ligne 2 : Cormorant Garamond italique 400, décalée de `.9em`. Interligne `.92`.
+- Entre les deux : une ligne de crête (horizon de montagne) en `--c-terra`, épaisseur fine, sur toute la largeur du nom. Sur fond sombre : texte `--c-cream`, crête `--c-terra-light`.
+- **Sur le site** : texte réel (`app/Views/partials/logo.php` + `resources/css/components/logo.css`), avec le nom tiré du BO ; tailles `logo--header` et `logo--footer`. Le slogan n'est plus affiché dans l'en-tête ; il reste dans le pied de page et le `<title>`.
+- **Fichiers figés en tracés** (indépendants des polices), dans `public/` :
+  - `logo.svg` (encre + terracotta) et `logo-clair.svg` (crème + terracotta clair) : BO, documents, réseaux ;
+  - `favicon.svg`, `favicon.ico` (16/32/48), `apple-touch-icon.png` (180, plein cadre), `icons/icon-192.png` et `icon-512.png` (manifeste, JSON-LD `Organization.logo`).
+  - Favicon : carré `--c-ink` aux coins arrondis, « À » crème, crête `--c-terra-light` en dessous ; trait plus épais dans les versions 16 et 32 px.
+- **Régénérer** (si le nom ou la crête change) : `docs/brand/build-logo.py` (fontTools + HarfBuzz, crénage compris), puis rendu PNG des SVG `docs/brand/fav-*.svg` et `public/favicon.svg` (procédure dans `docs/JOURNAL.md`, entrée « Logo et favicon »).
+
 ## 4. Espacement & grille
 - Échelle 4 px : `--s-1:.25rem` … `--s-10:10rem` ; sections : `padding-block: clamp(6rem, 12vw, 10rem)`.
 - Grille 12 colonnes, gouttière `clamp(1rem, 2vw, 2rem)`, marges `clamp(1.25rem, 4vw, 4rem)`.

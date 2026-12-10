@@ -52,6 +52,13 @@ final class HomeController extends Controller
                 'name'       => brand('name'),
                 'url'        => $baseUrl . route('home'),
                 'inLanguage' => $lang,
+            ], [
+                // Logo pour les moteurs de recherche (carré, ≥ 112 px)
+                '@context' => 'https://schema.org',
+                '@type'    => 'Organization',
+                'name'     => brand('name'),
+                'url'      => $baseUrl . route('home'),
+                'logo'     => $baseUrl . '/icons/icon-512.png',
             ]],
             's'           => $s,
             'categories'  => $categories,
