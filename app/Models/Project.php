@@ -127,8 +127,13 @@ final class Project
         )->fetchAll();
     }
 
-    /** @return array<string, mixed>|null un projet publié, textes dans la langue demandée */
-    public static function findPublished(int $id, string $lang): ?array
+    /**
+     * Un projet publié, textes dans la langue demandée. $preview = true (aperçu du BO) :
+     * aussi les brouillons.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function findPublished(int $id, string $lang, bool $preview = false): ?array
     {
         $row = Database::query(
             'SELECT p.id, p.cover_photo_id, p.updated_at, t.project_id IS NOT NULL AS translated, '
@@ -136,7 +141,7 @@ final class Project
              FROM projects p
              JOIN project_translations f ON f.project_id = p.id AND f.lang = ?
              LEFT JOIN project_translations t ON t.project_id = p.id AND t.lang = ?
-             WHERE p.id = ? AND p.status = \'published\'',
+             WHERE p.id = ?' . ($preview ? '' : ' AND p.status = \'published\''),
             [Config::get('default_lang'), $lang, $id],
         )->fetch();
 

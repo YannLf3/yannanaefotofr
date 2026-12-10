@@ -15,6 +15,9 @@ $seriesIds = array_map(fn ($p) => (int) $p['id'], $project['photos']);
 ?>
 <header class="page-head">
     <div><p class="crumb"><a href="/admin/projets">Projets</a></p><h1><?= e($title) ?></h1></div>
+<?php if (!$isNew): ?>
+    <div class="page-head__actions"><a class="btn" href="/admin/projets/<?= (int) $project['id'] ?>/apercu" target="_blank" rel="noopener"><?= $view->partial('admin/partials/icon', ['name' => 'eye']) ?>Aperçu sur le site <span class="visually-hidden">(nouvel onglet)</span></a></div>
+<?php endif; ?>
 </header>
 <?= $view->partial('admin/partials/errors', ['errors' => $errors]) ?>
 

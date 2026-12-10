@@ -106,6 +106,13 @@ $jsonFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JS
 </head>
 <body>
     <a class="skip-link" href="#contenu"><?= e(t('a11y.skip_to_content')) ?></a>
+<?php if (!empty($preview)): ?>
+    <?php // Aperçu depuis le BO (texte en français : seuls Yann et Anaé le voient) ?>
+    <p class="preview-bar" lang="fr">
+        Aperçu depuis l’administration : tant qu’elle est en brouillon, cette page n’est visible que par vous.
+        <a href="<?= e($preview['edit']) ?>">Retour à la fiche</a>
+    </p>
+<?php endif; ?>
 
     <?= $view->partial('partials/header') ?>
 

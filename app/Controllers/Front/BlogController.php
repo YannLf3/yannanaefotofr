@@ -46,19 +46,36 @@ final class BlogController extends FrontController
         $this->redirectIfSlugDiffers($slug, (string) $post['slug'], 'blog.show');
         $this->shareSlugAlternates('blog.show', Translation::slugs(Post::TABLE_TR, 'post_id', $id));
 
+        return $this->renderPost($id, $post, $lang, false);
+    }
+
+    /** Aperçu d'un article depuis le BO, même s'il est en brouillon ou programmé. */
+    public function preview(Request $request): Response
+    {
+        $id = (int) ($request->attributes['id'] ?? 0);
+        [$id, $lang] = $this->startPreview($request, '/admin/articles/' . $id . '/apercu', '/admin/articles/' . $id);
+        $post = Post::findOnline($id, $lang, true) ?? $this->notFound();
+
+        return $this->renderPost($id, $post, $lang, true);
+    }
+
+    /** @param array<string, mixed> $post */
+    private function renderPost(int $id, array $post, string $lang, bool $preview): Response
+    {
         $coverId = $post['cover_photo_id'] !== null ? (int) $post['cover_photo_id'] : null;
         $cover = $coverId !== null ? (Photo::byIds([$coverId], $lang)[$coverId] ?? null) : null;
         $tags = Tag::forPosts([$id], $lang)[$id] ?? [];
         $description = (string) ($post['meta_description'] ?: $post['excerpt'] ?: RichText::plainText($post['body']));
         $baseUrl = rtrim((string) config('app.url'), '/');
-        $date = new \DateTimeImmutable((string) $post['published_at']);
+        $date = new \DateTimeImmutable((string) ($post['published_at'] ?? 'now'));
 
         return $this->render('front/blog/show', [
             'title'       => (string) $post['title'],
             'description' => mb_strimwidth($description, 0, 160, '…'),
+            'noindex'     => $preview,
             'ogImage'     => $cover,
             'ogType'      => 'article',
-            'jsonLd'      => [array_filter([
+            'jsonLd'      => $preview ? [] : [array_filter([
                 '@context'      => 'https://schema.org',
                 '@type'         => 'BlogPosting',
                 'headline'      => (string) $post['title'],

@@ -123,8 +123,13 @@ final class Post
         return ['items' => $items, 'total' => $total];
     }
 
-    /** @return array<string, mixed>|null */
-    public static function findOnline(int $id, string $lang): ?array
+    /**
+     * Un article en ligne. $preview = true (aperçu du BO) : aussi les brouillons et
+     * les articles programmés.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function findOnline(int $id, string $lang, bool $preview = false): ?array
     {
         $row = Database::query(
             'SELECT p.id, p.published_at, p.updated_at, p.cover_photo_id, t.post_id IS NOT NULL AS translated, '
@@ -132,7 +137,7 @@ final class Post
              FROM posts p
              JOIN post_translations f ON f.post_id = p.id AND f.lang = ?
              LEFT JOIN post_translations t ON t.post_id = p.id AND t.lang = ?
-             WHERE p.id = ? AND ' . self::ONLINE,
+             WHERE p.id = ?' . ($preview ? '' : ' AND ' . self::ONLINE),
             [Config::get('default_lang'), $lang, $id],
         )->fetch();
 

@@ -39,11 +39,27 @@ final class ProjectController extends FrontController
         $this->redirectIfSlugDiffers($slug, (string) $project['slug'], 'projects.show');
         $this->shareSlugAlternates('projects.show', Translation::slugs(Project::TABLE_TR, 'project_id', $id));
 
+        return $this->renderProject($id, $project, $lang, false);
+    }
+
+    /** Aperçu d'un projet depuis le BO, même s'il est en brouillon. */
+    public function preview(Request $request): Response
+    {
+        $id = (int) ($request->attributes['id'] ?? 0);
+        [$id, $lang] = $this->startPreview($request, '/admin/projets/' . $id . '/apercu', '/admin/projets/' . $id);
+        $project = Project::findPublished($id, $lang, true) ?? $this->notFound();
+
+        return $this->renderProject($id, $project, $lang, true);
+    }
+
+    /** @param array<string, mixed> $project */
+    private function renderProject(int $id, array $project, string $lang, bool $preview): Response
+    {
         $series = Project::sitePhotos($id, $lang);
         $cover = $project['cover_photo_id'] !== null ? (Photo::byIds([(int) $project['cover_photo_id']], $lang)[(int) $project['cover_photo_id']] ?? null) : null;
 
-        // Projet suivant dans l'ordre du BO (le dernier renvoie au premier)
-        $all = Project::published($lang);
+        // Projet suivant dans l'ordre du BO (le dernier renvoie au premier) ; pas en aperçu
+        $all = $preview ? [] : Project::published($lang);
         $next = null;
         foreach ($all as $i => $p) {
             if ((int) $p['id'] === $id && count($all) > 1) {
@@ -58,9 +74,10 @@ final class ProjectController extends FrontController
         return $this->render('front/projects/show', [
             'title'       => (string) $project['title'],
             'description' => mb_strimwidth($description, 0, 160, '…'),
+            'noindex'     => $preview,
             'ogImage'     => $cover ?? ($series[0] ?? null),
             'ogType'      => 'article',
-            'jsonLd'      => [array_filter([
+            'jsonLd'      => $preview ? [] : [array_filter([
                 '@context'    => 'https://schema.org',
                 '@type'       => 'CreativeWork',
                 'name'        => (string) $project['title'],

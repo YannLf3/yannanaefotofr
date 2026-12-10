@@ -14,6 +14,9 @@ $date = $post['published_at'] ? date('Y-m-d\TH:i', strtotime((string) $post['pub
 ?>
 <header class="page-head">
     <div><p class="crumb"><a href="/admin/articles">Blog</a></p><h1><?= e($title) ?></h1></div>
+<?php if (!$isNew): ?>
+    <div class="page-head__actions"><a class="btn" href="/admin/articles/<?= (int) $post['id'] ?>/apercu" target="_blank" rel="noopener"><?= $view->partial('admin/partials/icon', ['name' => 'eye']) ?>Aperçu sur le site <span class="visually-hidden">(nouvel onglet)</span></a></div>
+<?php endif; ?>
 </header>
 <?= $view->partial('admin/partials/errors', ['errors' => $errors]) ?>
 

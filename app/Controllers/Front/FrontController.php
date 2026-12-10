@@ -56,6 +56,32 @@ abstract class FrontController extends Controller
         }
     }
 
+    /**
+     * Aperçu depuis le BO (route /admin/…/{id}/apercu, réservée aux comptes connectés) :
+     * langue lue dans ?langue=, menu des langues pointant vers l'aperçu dans chaque
+     * langue, bandeau « Aperçu » avec un lien de retour vers la fiche du BO.
+     *
+     * @return array{0: int, 1: string} id et langue
+     */
+    protected function startPreview(Request $request, string $previewPath, string $editPath): array
+    {
+        $lang = $request->queryString('langue', $this->app->i18n->default());
+        if (!$this->app->i18n->isSupported($lang)) {
+            $lang = $this->app->i18n->default();
+        }
+        $this->app->i18n->setCurrent($lang);
+        $alternates = [];
+        foreach ($this->app->i18n->codes() as $code) {
+            $alternates[$code] = $previewPath . '?langue=' . $code;
+        }
+        $this->app->view->share('lang', $lang);
+        $this->app->view->share('alternates', $alternates);
+        $this->app->view->share('hreflangs', []);
+        $this->app->view->share('preview', ['edit' => $editPath]);
+
+        return [(int) ($request->attributes['id'] ?? 0), $lang];
+    }
+
     protected function notFound(): never
     {
         throw new HttpException(404, 'Page introuvable');

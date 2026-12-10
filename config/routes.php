@@ -79,6 +79,7 @@ return static function (Router $router): void {
     $router->global('POST', '/admin/photos/{id}/deplacer', 'admin.photos.move', [Admin\PhotoController::class, 'move'], $admin);
     $router->global('POST', '/admin/photos/{id}/supprimer', 'admin.photos.destroy', [Admin\PhotoController::class, 'destroy'], $admin);
 
+    $router->global('GET', '/admin/projets/{id}/apercu', 'admin.projects.preview', [ProjectController::class, 'preview'], $admin);
     $router->global('GET', '/admin/projets', 'admin.projects', [Admin\ProjectController::class, 'index'], $admin);
     $router->global('GET', '/admin/projets/nouveau', 'admin.projects.create', [Admin\ProjectController::class, 'create'], $admin);
     $router->global('POST', '/admin/projets/nouveau', 'admin.projects.store', [Admin\ProjectController::class, 'store'], $admin);
@@ -94,6 +95,7 @@ return static function (Router $router): void {
     $router->global('GET', '/admin/articles', 'admin.posts', [Admin\PostController::class, 'index'], $admin);
     $router->global('GET', '/admin/articles/nouveau', 'admin.posts.create', [Admin\PostController::class, 'create'], $admin);
     $router->global('POST', '/admin/articles/nouveau', 'admin.posts.store', [Admin\PostController::class, 'store'], $admin);
+    $router->global('GET', '/admin/articles/{id}/apercu', 'admin.posts.preview', [BlogController::class, 'preview'], $admin);
     $router->global('GET', '/admin/articles/{id}', 'admin.posts.edit', [Admin\PostController::class, 'edit'], $admin);
     $router->global('POST', '/admin/articles/{id}', 'admin.posts.update', [Admin\PostController::class, 'update'], $admin);
     $router->global('POST', '/admin/articles/{id}/supprimer', 'admin.posts.destroy', [Admin\PostController::class, 'destroy'], $admin);
