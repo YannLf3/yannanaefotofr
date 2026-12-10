@@ -85,4 +85,63 @@ final class Post
     {
         Database::query('DELETE FROM posts WHERE id = ?', [$id]);
     }
+
+    // ---- Site public -------------------------------------------------------
+
+    public const PER_PAGE = 9;
+
+    /** Un article est en ligne s'il est publié et que sa date de publication est passée. */
+    private const ONLINE = "p.status = 'published' AND p.published_at <= NOW()";
+
+    /**
+     * Une page de la liste des articles en ligne, du plus récent au plus ancien.
+     *
+     * @return array{items: list<array<string, mixed>>, total: int}
+     */
+    public static function onlinePage(string $lang, int $page, ?int $tagId = null): array
+    {
+        $join = $tagId !== null ? 'JOIN post_tags pt ON pt.post_id = p.id AND pt.tag_id = ?' : '';
+        $tagParams = $tagId !== null ? [$tagId] : [];
+
+        $total = (int) Database::query(
+            'SELECT COUNT(*) FROM posts p ' . $join . ' WHERE ' . self::ONLINE,
+            $tagParams,
+        )->fetchColumn();
+
+        $offset = max(0, ($page - 1) * self::PER_PAGE);
+        $items = Database::query(
+            'SELECT p.id, p.published_at, p.cover_photo_id, ' . Translation::coalesce(['slug', 'title', 'excerpt']) . '
+             FROM posts p ' . $join . '
+             JOIN post_translations f ON f.post_id = p.id AND f.lang = ?
+             LEFT JOIN post_translations t ON t.post_id = p.id AND t.lang = ?
+             WHERE ' . self::ONLINE . '
+             ORDER BY p.published_at DESC, p.id DESC
+             LIMIT ' . self::PER_PAGE . ' OFFSET ' . $offset,
+            array_merge($tagParams, [Config::get('default_lang'), $lang]),
+        )->fetchAll();
+
+        return ['items' => $items, 'total' => $total];
+    }
+
+    /** @return array<string, mixed>|null */
+    public static function findOnline(int $id, string $lang): ?array
+    {
+        $row = Database::query(
+            'SELECT p.id, p.published_at, p.updated_at, p.cover_photo_id, t.post_id IS NOT NULL AS translated, '
+            . Translation::coalesce(['slug', 'title', 'excerpt', 'body', 'meta_description']) . '
+             FROM posts p
+             JOIN post_translations f ON f.post_id = p.id AND f.lang = ?
+             LEFT JOIN post_translations t ON t.post_id = p.id AND t.lang = ?
+             WHERE p.id = ? AND ' . self::ONLINE,
+            [Config::get('default_lang'), $lang, $id],
+        )->fetch();
+
+        return $row ?: null;
+    }
+
+    /** @return list<array<string, mixed>> articles en ligne, pour le sitemap */
+    public static function onlineIds(): array
+    {
+        return Database::query('SELECT p.id, p.updated_at FROM posts p WHERE ' . self::ONLINE)->fetchAll();
+    }
 }

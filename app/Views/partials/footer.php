@@ -14,8 +14,8 @@ $socials = array_filter([
 <footer class="site-footer">
     <div class="site-footer__inner">
         <div class="site-footer__brand">
-            <p class="site-footer__name"><?= e(t('brand.name')) ?></p>
-            <p class="site-footer__tagline"><?= e(t('brand.footer_tagline')) ?></p>
+            <p class="site-footer__name"><?= e(brand('name')) ?></p>
+            <p class="site-footer__tagline"><?= e(brand('footer_tagline')) ?></p>
         </div>
 
 <?php if ($socials !== []): ?>
@@ -37,6 +37,6 @@ $socials = array_filter([
             <a href="<?= e(route('privacy')) ?>"><?= e(t('footer.privacy')) ?></a>
         </nav>
 
-        <p class="site-footer__copyright"><?= e(t('footer.copyright', ['year' => date('Y'), 'name' => t('brand.name')])) ?></p>
+        <p class="site-footer__copyright"><?= e(t('footer.copyright', ['year' => date('Y'), 'name' => brand('name')])) ?></p>
     </div>
 </footer>

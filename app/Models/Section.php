@@ -125,10 +125,17 @@ final class Section
         }
 
         $fields = array_keys(self::definitions()['sections'][$code]['fields'] ?? []);
-        $content = ['photo_id' => $photoId];
+        $default = (string) Config::get('default_lang');
+        // 'translated' : faux dès qu'un champ rempli en français manque dans la langue
+        // demandée (la page affiche alors du français : lang="fr" sur le contenu).
+        $content = ['photo_id' => $photoId, 'translated' => true];
         foreach ($fields as $field) {
             $value = $byLang[$lang][$field] ?? '';
-            $content[$field] = $value !== '' ? $value : ($byLang[Config::get('default_lang')][$field] ?? '');
+            $fallback = $byLang[$default][$field] ?? '';
+            if ($value === '' && $fallback !== '' && $lang !== $default) {
+                $content['translated'] = false;
+            }
+            $content[$field] = $value !== '' ? $value : $fallback;
         }
 
         return $content;

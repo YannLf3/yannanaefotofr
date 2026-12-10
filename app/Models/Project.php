@@ -110,4 +110,56 @@ final class Project
     {
         Database::query('DELETE FROM project_photos WHERE project_id = ? AND photo_id = ?', [$projectId, $photoId]);
     }
+
+    // ---- Site public -------------------------------------------------------
+
+    /** @return list<array<string, mixed>> projets publiés, dans l'ordre du BO */
+    public static function published(string $lang): array
+    {
+        return Database::query(
+            'SELECT p.id, p.cover_photo_id, ' . Translation::coalesce(['slug', 'category_label', 'title', 'summary']) . '
+             FROM projects p
+             JOIN project_translations f ON f.project_id = p.id AND f.lang = ?
+             LEFT JOIN project_translations t ON t.project_id = p.id AND t.lang = ?
+             WHERE p.status = \'published\'
+             ORDER BY p.position, p.id',
+            [Config::get('default_lang'), $lang],
+        )->fetchAll();
+    }
+
+    /** @return array<string, mixed>|null un projet publié, textes dans la langue demandée */
+    public static function findPublished(int $id, string $lang): ?array
+    {
+        $row = Database::query(
+            'SELECT p.id, p.cover_photo_id, p.updated_at, t.project_id IS NOT NULL AS translated, '
+            . Translation::coalesce(['slug', 'category_label', 'title', 'summary', 'story', 'meta_description']) . '
+             FROM projects p
+             JOIN project_translations f ON f.project_id = p.id AND f.lang = ?
+             LEFT JOIN project_translations t ON t.project_id = p.id AND t.lang = ?
+             WHERE p.id = ? AND p.status = \'published\'',
+            [Config::get('default_lang'), $lang, $id],
+        )->fetch();
+
+        return $row ?: null;
+    }
+
+    /**
+     * Série d'un projet pour le site : photos visibles avec description, dans l'ordre.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function sitePhotos(int $projectId, string $lang): array
+    {
+        return Database::query(
+            'SELECT p.id, p.file_key, p.width, p.height, p.dominant_color, p.has_avif, '
+            . Translation::coalesce(['alt', 'caption']) . '
+             FROM project_photos pp
+             JOIN photos p ON p.id = pp.photo_id
+             JOIN photo_translations f ON f.photo_id = p.id AND f.lang = ?
+             LEFT JOIN photo_translations t ON t.photo_id = p.id AND t.lang = ?
+             WHERE pp.project_id = ? AND p.is_visible = 1 AND f.alt <> \'\'
+             ORDER BY pp.position, p.id',
+            [Config::get('default_lang'), $lang, $projectId],
+        )->fetchAll();
+    }
 }

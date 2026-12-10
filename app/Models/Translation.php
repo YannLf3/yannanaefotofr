@@ -118,6 +118,56 @@ final class Translation
         return $missing;
     }
 
+    /**
+     * Site public : fragment SELECT « champ dans la langue demandée, sinon en français ».
+     * Suppose deux jointures : t = traduction demandée (LEFT JOIN), f = français (JOIN).
+     *   coalesce(['title', 'slug']) → "COALESCE(NULLIF(t.title, ''), f.title) AS title, …"
+     * NULLIF traite un champ vide comme absent (repli champ par champ).
+     *
+     * @param list<string> $columns noms de colonnes écrits dans le code (vérifiés)
+     */
+    public static function coalesce(array $columns): string
+    {
+        $parts = [];
+        foreach ($columns as $column) {
+            self::assertIdentifier($column);
+            $parts[] = "COALESCE(NULLIF(t.{$column}, ''), f.{$column}) AS {$column}";
+        }
+
+        return implode(', ', $parts);
+    }
+
+    /**
+     * Slug d'une entité dans chaque langue où elle est traduite.
+     *
+     * @return array<string, string> lang => slug
+     */
+    public static function slugs(string $table, string $fk, int $id): array
+    {
+        self::assertIdentifier($table);
+        self::assertIdentifier($fk);
+        $rows = Database::query("SELECT lang, slug FROM {$table} WHERE {$fk} = ?", [$id])->fetchAll();
+
+        return array_column($rows, 'slug', 'lang');
+    }
+
+    /**
+     * Retrouve l'entité qui porte ce slug, dans n'importe quelle langue (la langue
+     * demandée d'abord). Le contrôleur redirige ensuite vers le bon slug si besoin :
+     * /en/gallery/montagne → 301 → /en/gallery/mountains quand l'anglais existe.
+     */
+    public static function idBySlug(string $table, string $fk, string $slug, string $lang): ?int
+    {
+        self::assertIdentifier($table);
+        self::assertIdentifier($fk);
+        $id = Database::query(
+            "SELECT {$fk} FROM {$table} WHERE slug = ? ORDER BY lang = ? DESC LIMIT 1",
+            [$slug, $lang],
+        )->fetchColumn();
+
+        return $id === false ? null : (int) $id;
+    }
+
     private static function assertIdentifier(string $name): void
     {
         if (!preg_match('/^[a-z_]+$/', $name)) {

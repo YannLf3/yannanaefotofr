@@ -161,4 +161,54 @@ final class Photo
 
         return implode(', ', $parts);
     }
+    // ---- Site public -------------------------------------------------------
+
+    /** Colonnes utiles à l'affichage (Picture::render + textes traduits). */
+    private const SITE_COLUMNS = 'p.id, p.category_id, p.file_key, p.width, p.height, p.dominant_color, p.has_avif';
+
+    /**
+     * Photos d'une catégorie affichées sur le site, dans l'ordre du BO.
+     * Règle : visible ET description (alt) française renseignée. Une photo sans
+     * description reste dans le BO (« Description à écrire ») : pas d'image muette
+     * pour les lecteurs d'écran.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function visibleInCategory(int $categoryId, string $lang): array
+    {
+        return Database::query(
+            'SELECT ' . self::SITE_COLUMNS . ', ' . Translation::coalesce(['alt', 'caption']) . '
+             FROM photos p
+             JOIN photo_translations f ON f.photo_id = p.id AND f.lang = ?
+             LEFT JOIN photo_translations t ON t.photo_id = p.id AND t.lang = ?
+             WHERE p.category_id = ? AND p.is_visible = 1 AND f.alt <> \'\'
+             ORDER BY p.position, p.id DESC',
+            [Config::get('default_lang'), $lang, $categoryId],
+        )->fetchAll();
+    }
+
+    /**
+     * Photos choisies dans le BO (image d'un bloc, couverture), indexées par id.
+     *
+     * @param list<int> $ids
+     * @return array<int, array<string, mixed>>
+     */
+    public static function byIds(array $ids, string $lang): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+        if ($ids === []) {
+            return [];
+        }
+        $in = implode(', ', array_fill(0, count($ids), '?'));
+        $rows = Database::query(
+            'SELECT ' . self::SITE_COLUMNS . ', ' . Translation::coalesce(['alt', 'caption']) . '
+             FROM photos p
+             LEFT JOIN photo_translations f ON f.photo_id = p.id AND f.lang = ?
+             LEFT JOIN photo_translations t ON t.photo_id = p.id AND t.lang = ?
+             WHERE p.id IN (' . $in . ')',
+            array_merge([Config::get('default_lang'), $lang], $ids),
+        )->fetchAll();
+
+        return array_column($rows, null, 'id');
+    }
 }

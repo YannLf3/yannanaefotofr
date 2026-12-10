@@ -229,8 +229,9 @@ final class App
             // - en dev (Vite injecte le CSS via <style>) ;
             // - sur le BO : l'éditeur Editor.js injecte ses propres <style>. Pages authentifiées,
             //   et une injection de CSS ne peut pas exécuter de code : risque jugé faible.
-            // Le site public garde style-src 'self' strict.
-            "style-src 'self'" . ($dev ? " {$dev}" : '') . ($dev || $this->adminRequest ? " 'unsafe-inline'" : ''),
+            // Le site public n'accepte que nos fichiers + la balise <style> portant le nonce
+            // (couleurs de fond des photos, écrites par Picture::styles()). Pas d'attribut style="".
+            "style-src 'self'" . ($dev ? " {$dev}" : '') . ($dev || $this->adminRequest ? " 'unsafe-inline'" : " 'nonce-{$this->nonce}'"),
             "img-src 'self' data: blob:",
             "font-src 'self'" . ($dev ? " {$dev}" : ''),
             "connect-src 'self'" . ($dev ? " {$dev} {$devWs}" : ''),

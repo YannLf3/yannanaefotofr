@@ -75,3 +75,57 @@ if (!function_exists('route')) {
         return \App\Core\App::instance()->router->url($name, $params, $lang);
     }
 }
+
+if (!function_exists('brand')) {
+    /**
+     * Nom et sous-titres du site (section « global.brand », éditable dans le BO).
+     * Si la base ne répond pas ou que le champ est vide : texte du fichier de langue.
+     * Lu une seule fois par requête.
+     */
+    function brand(string $key): string
+    {
+        static $content = null;
+        if ($content === null) {
+            try {
+                $content = \App\Models\Section::content('global.brand', \App\Core\App::instance()->i18n->current());
+            } catch (\Throwable) {
+                $content = [];
+            }
+        }
+        $value = trim((string) ($content[$key] ?? ''));
+
+        return $value !== '' ? $value : t('brand.' . $key);
+    }
+}
+
+if (!function_exists('tc')) {
+    /**
+     * Texte au singulier ou au pluriel : « :count photo|:count photos ».
+     * Le français met 0 et 1 au singulier (« 0 photo »), l'anglais et l'espagnol seulement 1.
+     */
+    function tc(string $key, int $count): string
+    {
+        $forms = explode('|', t($key, ['count' => $count]));
+        $lang = \App\Core\App::instance()->i18n->current();
+        $singular = $lang === 'fr' ? $count < 2 : $count === 1;
+
+        return $singular || count($forms) === 1 ? $forms[0] : $forms[1];
+    }
+}
+
+if (!function_exists('date_long')) {
+    /** Date lisible dans la langue courante : « 10 décembre 2026 », « 10 December 2026 ». */
+    function date_long(string $datetime): string
+    {
+        $date = new \DateTimeImmutable($datetime);
+        $lang = \App\Core\App::instance()->i18n->current();
+        if (class_exists(\IntlDateFormatter::class)) {
+            $locale = (string) (config('langs')[$lang]['locale'] ?? $lang);
+            $formatter = new \IntlDateFormatter($locale, \IntlDateFormatter::LONG, \IntlDateFormatter::NONE);
+
+            return (string) $formatter->format($date);
+        }
+
+        return $date->format('d/m/Y'); // extension intl absente : format numérique neutre
+    }
+}

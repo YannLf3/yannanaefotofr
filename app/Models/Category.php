@@ -59,4 +59,32 @@ final class Category
             throw $e;
         }
     }
+
+    // ---- Site public -------------------------------------------------------
+
+    /**
+     * Les 6 catégories dans la langue demandée (repli FR champ par champ), avec
+     * l'id de l'image de bande : celle choisie dans le BO, sinon la première photo affichable.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function forSite(string $lang): array
+    {
+        return Database::query(
+            'SELECT c.id, c.code, ' . Translation::coalesce(['name', 'slug', 'intro', 'meta_description']) . ',
+                    t.category_id IS NOT NULL AS translated,
+                    COALESCE(c.cover_photo_id, (
+                        SELECT p.id FROM photos p JOIN photo_translations a ON a.photo_id = p.id AND a.lang = f.lang
+                        WHERE p.category_id = c.id AND p.is_visible = 1 AND a.alt <> \'\'
+                        ORDER BY p.position, p.id DESC LIMIT 1
+                    )) AS cover_id,
+                    (SELECT COUNT(*) FROM photos p JOIN photo_translations a ON a.photo_id = p.id AND a.lang = f.lang
+                     WHERE p.category_id = c.id AND p.is_visible = 1 AND a.alt <> \'\') AS photo_count
+             FROM categories c
+             JOIN category_translations f ON f.category_id = c.id AND f.lang = ?
+             LEFT JOIN category_translations t ON t.category_id = c.id AND t.lang = ?
+             ORDER BY c.position',
+            [Config::get('default_lang'), $lang],
+        )->fetchAll();
+    }
 }

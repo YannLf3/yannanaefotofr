@@ -63,4 +63,72 @@ final class Tag
     {
         Database::query('DELETE FROM tags WHERE id = ?', [$id]);
     }
+
+    // ---- Site public -------------------------------------------------------
+
+    /**
+     * Tags d'une liste d'articles, regroupés par article.
+     *
+     * @param list<int> $postIds
+     * @return array<int, list<array{id: int, name: string, slug: string}>>
+     */
+    public static function forPosts(array $postIds, string $lang): array
+    {
+        $postIds = array_values(array_unique(array_map('intval', $postIds)));
+        if ($postIds === []) {
+            return [];
+        }
+        $in = implode(', ', array_fill(0, count($postIds), '?'));
+        $rows = Database::query(
+            'SELECT pt.post_id, g.id, ' . Translation::coalesce(['name', 'slug']) . '
+             FROM post_tags pt
+             JOIN tags g ON g.id = pt.tag_id
+             JOIN tag_translations f ON f.tag_id = g.id AND f.lang = ?
+             LEFT JOIN tag_translations t ON t.tag_id = g.id AND t.lang = ?
+             WHERE pt.post_id IN (' . $in . ')
+             ORDER BY name',
+            array_merge([Config::get('default_lang'), $lang], $postIds),
+        )->fetchAll();
+
+        $byPost = [];
+        foreach ($rows as $r) {
+            $byPost[(int) $r['post_id']][] = ['id' => (int) $r['id'], 'name' => (string) $r['name'], 'slug' => (string) $r['slug']];
+        }
+
+        return $byPost;
+    }
+
+    /** @return array<string, mixed>|null */
+    public static function findForSite(int $id, string $lang): ?array
+    {
+        $row = Database::query(
+            'SELECT g.id, t.tag_id IS NOT NULL AS translated, ' . Translation::coalesce(['name', 'slug']) . '
+             FROM tags g
+             JOIN tag_translations f ON f.tag_id = g.id AND f.lang = ?
+             LEFT JOIN tag_translations t ON t.tag_id = g.id AND t.lang = ?
+             WHERE g.id = ?',
+            [Config::get('default_lang'), $lang, $id],
+        )->fetch();
+
+        return $row ?: null;
+    }
+
+    /**
+     * Tags portant au moins un article en ligne (filtre de la page blog).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function withOnlinePosts(string $lang): array
+    {
+        return Database::query(
+            'SELECT g.id, ' . Translation::coalesce(['name', 'slug']) . '
+             FROM tags g
+             JOIN tag_translations f ON f.tag_id = g.id AND f.lang = ?
+             LEFT JOIN tag_translations t ON t.tag_id = g.id AND t.lang = ?
+             WHERE EXISTS (SELECT 1 FROM post_tags pt JOIN posts p ON p.id = pt.post_id
+                           WHERE pt.tag_id = g.id AND p.status = \'published\' AND p.published_at <= NOW())
+             ORDER BY name',
+            [Config::get('default_lang'), $lang],
+        )->fetchAll();
+    }
 }

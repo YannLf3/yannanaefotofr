@@ -14,15 +14,18 @@ $items = [
     'home'    => 'nav.home',
     'about'   => 'nav.about',
     'gallery' => 'nav.gallery',
+    'projects' => 'nav.projects',
     'blog'    => 'nav.blog',
     'contact' => 'nav.contact',
 ];
+// Rubrique active : « gallery.category » appartient à « gallery », etc.
+$section = explode('.', (string) ($routeName ?? ''))[0];
 ?>
 <header class="site-header" data-site-header>
     <div class="site-header__inner" data-site-header-inner>
-        <a class="brand" href="<?= e(route('home')) ?>" aria-label="<?= e(t('brand.home_link')) ?>">
-            <span class="brand__name"><?= e(t('brand.name')) ?></span>
-            <span class="brand__tagline"><?= e(t('brand.tagline')) ?></span>
+        <a class="brand" href="<?= e(route('home')) ?>" aria-label="<?= e(t('brand.home_link', ['name' => brand('name')])) ?>">
+            <span class="brand__name" aria-hidden="true"><?= e(brand('name')) ?></span>
+            <span class="brand__tagline" aria-hidden="true"><?= e(brand('tagline')) ?></span>
         </a>
 
         <nav class="site-nav" aria-label="<?= e(t('nav.label')) ?>">
@@ -32,7 +35,7 @@ $items = [
             <ul id="site-menu" class="site-nav__list" popover="auto" data-site-menu>
 <?php foreach ($items as $name => $label): ?>
                 <li>
-                    <a class="site-nav__link" href="<?= e(route($name)) ?>"<?= ($routeName ?? '') === $name ? ' aria-current="page"' : '' ?>>
+                    <a class="site-nav__link" href="<?= e(route($name)) ?>"<?= $name === $section ? ' aria-current="' . ($name === ($routeName ?? '') ? 'page' : 'true') . '"' : '' ?>>
                         <?= e(t($label)) ?>
                     </a>
                 </li>
