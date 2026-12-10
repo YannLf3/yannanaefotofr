@@ -25,6 +25,7 @@ Ambiance : **fond crème + sections sombres** (galerie, scène 3D, grille du nom
   /* Accents */
   --c-steel:  #46607A;  /* bleu acier : citation, bloc dons */
   --c-terra:  #A9543A;  /* terracotta : liens, CTA, focus, accents */
+  --c-terra-light: #EB8F73; /* terracotta éclairci : accent de texte sur photo sombre (hero) */
   --c-line:   rgb(33 29 32 / .12);
 }
 ```
@@ -33,6 +34,7 @@ Contrastes WCAG vérifiés :
 - ink/cream 14.5 · ink/sand 11.9 · taupe/ink 8.5 (AAA)
 - cream sur steel 5.7 · terra/cream 4.6 · muted/cream 5.2 (AA)
 - ⚠️ terra/sand 3.7 et muted/sand 4.2 → **gros texte (≥ 24 px) ou UI seulement** sur `--c-sand`.
+- `--c-terra-light` : même teinte que `--c-terra` (OKLCH h 37,7°), plus clair (L 0,74). Ajouté le 2026-12-10 à la demande de Yann pour le mot en italique du hero : `--c-terra` tombe vers 2,7:1 sur la roche de la photo. Sur la photo du hero : 5,8:1 en médiane, 98 % du mot à 3:1 ou plus · terra-light/ink 6,9. **Gros texte sur fond sombre seulement** ; jamais sur `--c-cream` (2,1:1).
 
 ## 3. Typographie
 - **Display : Cormorant Garamond** (Google Fonts, 400/500 + italique 400), auto-hébergée en woff2.

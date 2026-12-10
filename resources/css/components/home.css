@@ -93,9 +93,10 @@
   letter-spacing: -0.02em;
 }
 
-/* Terracotta sur --c-ink : 3,2:1, admis pour un texte de cette taille (≥ 24 px, WCAG 1.4.3) */
+/* Terracotta éclairci : --c-terra tombe vers 2,7:1 sur la roche de la photo. Celui-ci
+   garde la teinte et tient 5,8:1 en médiane sur la photo (6,9:1 sur --c-ink pur). */
 .hero__title em {
-  color: var(--c-terra);
+  color: var(--c-terra-light);
 }
 
 .hero__hint {

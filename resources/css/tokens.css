@@ -13,6 +13,7 @@
   /* accents */
   --c-steel: #46607A;  /* citation, bloc dons */
   --c-terra: #A9543A;  /* liens, CTA, focus */
+  --c-terra-light: #EB8F73; /* terracotta éclairci (même teinte) : accent de texte sur photo sombre */
   --c-line:  rgb(33 29 32 / .12);
 
   /* §3 Typographie */
