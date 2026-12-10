@@ -22,6 +22,12 @@ export default defineConfig(({ command }) => ({
       ],
     },
   },
+  // three n'est pas pré-bundlé en dev : DRACOLoader trouve son décodeur avec un chemin
+  // relatif à son propre fichier (new URL('../libs/draco/…', import.meta.url)). Pré-bundlé
+  // dans node_modules/.vite/deps, ce chemin ne pointe plus sur rien.
+  optimizeDeps: {
+    exclude: ['three'],
+  },
   server: {
     port: 5173,
     strictPort: true,
