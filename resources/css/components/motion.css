@@ -1,0 +1,184 @@
+/* Mouvement (phase 4) : transitions de page, roll des lettres, curseur, apparitions.
+ * Tout ce qui bouge ici est sous @media (prefers-reduced-motion: no-preference) ou
+ * sous la classe .motion, posée seulement quand le visiteur accepte les animations. */
+
+/* ---- Transitions de page (View Transitions entre documents) ---------------
+ * Le navigateur photographie l'ancienne page, charge la nouvelle, puis anime de
+ * l'une à l'autre. Navigateurs sans support : navigation instantanée normale. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+/* L'en-tête est le même sur toutes les pages : il reste en place pendant la transition */
+.site-header {
+  view-transition-name: site-header;
+}
+
+/* Ancienne page : s'efface en remontant légèrement. Nouvelle page : rideau qui
+ * s'ouvre du bas vers le haut (--ease-inout, --dur-page : design system §5). */
+::view-transition-old(root) {
+  animation: page-out var(--dur-base) var(--ease-inout) both;
+}
+
+::view-transition-new(root) {
+  animation: page-in var(--dur-page) var(--ease-inout) both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-3%);
+  }
+}
+
+@keyframes page-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ---- Apparitions : porte d'attente ----------------------------------------
+ * Pendant le chargement de motion.js, les éléments à animer sont transparents
+ * (opacity, pas visibility : ils restent atteignables au clavier). Si le script
+ * ne s'exécute pas, le <head> retire .motion au bout de 3 s et tout s'affiche. */
+.motion [data-reveal]:not([data-revealed]) {
+  opacity: 0;
+}
+
+/* Masque d'une ligne de titre : un peu de marge sous la ligne pour ne pas couper
+ * les jambages (g, p, q), compensée pour garder l'interlignage d'origine. */
+.reveal-line-mask {
+  padding-block-end: .12em;
+  margin-block-end: -.12em;
+}
+
+/* ---- Roll des lettres (design system §6.1) -------------------------------- */
+.roll {
+  display: inline-flex;
+}
+
+.roll__char {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.2;
+}
+
+.roll__char > span {
+  display: block;
+  transition: transform 400ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 20ms);
+}
+
+/* La copie attend juste en dessous de la lettre visible */
+.roll__char > span + span {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+}
+
+a:hover .roll__char > span,
+a:focus-visible .roll__char > span {
+  transform: translateY(-100%);
+}
+
+/* ---- Curseur personnalisé -------------------------------------------------- */
+.cursor {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 1000;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  margin: -1.125rem 0 0 -1.125rem; /* centré sur la pointe de la souris */
+  border: 1.5px solid var(--c-cream);
+  border-radius: 50%;
+  mix-blend-mode: difference; /* visible sur fond clair comme sur fond sombre */
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    scale var(--dur-base) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.cursor.is-visible {
+  opacity: 1;
+}
+
+/* Au-dessus d'un lien ou d'un bouton : l'anneau grossit et se remplit */
+.cursor.is-active {
+  scale: 1.6;
+  background-color: var(--c-cream);
+}
+
+.cursor.is-pressed {
+  scale: .8;
+}
+
+.cursor.is-active.is-pressed {
+  scale: 1.3;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .cursor {
+    display: none;
+  }
+}
+
+/* ---- Visionneuse : ouverture et fermeture --------------------------------- *
+ * @starting-style décrit l'état de départ à l'ouverture ; la fermeture anime vers
+ * l'état de base. data-closing : repli pour les navigateurs qui ne savent pas
+ * garder le <dialog> affiché pendant sa fermeture (voir lightbox.js). */
+.lightbox {
+  opacity: 0;
+  transition-property: opacity, display, overlay;
+  transition-duration: var(--dur-base);
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+.lightbox:is([open]):where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.lightbox__img {
+  transition: scale var(--dur-slow) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox:is([open]):where(:not([data-closing])) .lightbox__img {
+    scale: 1;
+
+    @starting-style {
+      scale: .94;
+    }
+  }
+
+  .lightbox:not([open]) .lightbox__img,
+  .lightbox[data-closing] .lightbox__img {
+    scale: .96;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox {
+    transition-duration: var(--dur-fast);
+  }
+}

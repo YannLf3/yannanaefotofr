@@ -83,6 +83,19 @@ $jsonFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JS
 <?php if (($photoCss = Picture::styles()) !== ''): ?>
     <style nonce="<?= e($nonce) ?>"><?= $photoCss /* règles générées et validées (#rrggbb) par Picture */ ?></style>
 <?php endif; ?>
+    <script nonce="<?= e($nonce) ?>">
+        // Animations acceptées ? → classe .motion (les éléments à révéler attendent, transparents).
+        // Filet de sécurité : si motion.js n'a pas démarré après 3 s, tout s'affiche.
+        // Placé APRÈS la feuille de style : modifier <html> avant son chargement fait recalculer
+        // les styles sans la règle @view-transition, et Chrome annule la transition de page.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            var root = document.documentElement;
+            root.classList.add('motion');
+            setTimeout(function () { if (!root.classList.contains('motion-ready')) root.classList.remove('motion'); }, 3000);
+        }
+    </script>
+    <?php /* Transition de page : attendre que le contenu principal soit lu avant d'animer */ ?>
+    <link rel="expect" href="#contenu" blocking="render">
     <?= $vite->js('resources/js/front.js', $nonce) ?>
 
 <?php foreach ($jsonLd ?? [] as $data): ?>

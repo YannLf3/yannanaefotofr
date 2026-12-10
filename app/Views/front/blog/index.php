@@ -23,9 +23,9 @@ $pageUrl = fn (int $n): string => $n > 1 ? $listUrl . '?page=' . $n : $listUrl;
         <span><?= e(t('blog.all')) ?></span>
     </a>
 <?php endif; ?>
-    <h1 class="page-head__title"><?= e($heading) ?></h1>
+    <h1 data-reveal="lines" class="page-head__title"><?= e($heading) ?></h1>
 <?php if ($currentTag === null): ?>
-    <p class="page-head__intro"><?= e(t('blog.intro')) ?></p>
+    <p data-reveal="up" class="page-head__intro"><?= e(t('blog.intro')) ?></p>
 <?php endif; ?>
 </header>
 
@@ -44,7 +44,7 @@ $pageUrl = fn (int $n): string => $n > 1 ? $listUrl . '?page=' . $n : $listUrl;
 <?php if ($posts === []): ?>
     <p class="empty-state"><?= e(t($currentTag !== null ? 'blog.empty_tag' : 'blog.empty')) ?></p>
 <?php else: ?>
-    <ul class="post-grid" role="list">
+    <ul class="post-grid" data-reveal="grid" role="list">
 <?php foreach ($posts as $post): $cover = $photos[(int) ($post['cover_photo_id'] ?? 0)] ?? null; ?>
         <li class="post-card">
 <?php if ($cover !== null): ?>

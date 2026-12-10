@@ -21,8 +21,8 @@ $langAttr = $contentLang !== null ? ' lang="' . e($contentLang) . '"' : '';
             <span><?= e(t('projects.all')) ?></span>
         </a>
         <p class="project__label"><?= e($project['category_label']) ?></p>
-        <h1 class="page-head__title"><?= e($project['title']) ?></h1>
-        <p class="page-head__intro"><?= e($project['summary']) ?></p>
+        <h1 data-reveal="lines" class="page-head__title"><?= e($project['title']) ?></h1>
+        <p data-reveal="up" class="page-head__intro"><?= e($project['summary']) ?></p>
     </header>
 
 <?php if ($cover !== null): ?>
@@ -33,7 +33,7 @@ $langAttr = $contentLang !== null ? ' lang="' . e($contentLang) . '"' : '';
 
     <div class="container project__story section">
 <?php if ($storyHtml !== ''): ?>
-        <div class="prose"><?= $storyHtml ?></div>
+        <div class="prose" data-reveal="up"><?= $storyHtml ?></div>
 <?php else: ?>
         <p class="empty-state"><?= e(t('projects.story_soon')) ?></p>
 <?php endif; ?>
@@ -41,7 +41,7 @@ $langAttr = $contentLang !== null ? ' lang="' . e($contentLang) . '"' : '';
 
 <?php if ($series !== []): ?>
     <section class="container project__series" aria-labelledby="series-title">
-        <h2 class="section-title" id="series-title"><?= e(t('projects.series')) ?></h2>
+        <h2 data-reveal="lines" class="section-title" id="series-title"><?= e(t('projects.series')) ?></h2>
         <?= $view->partial('partials/photo-grid', ['photos' => $series, 'eagerCount' => 0]) ?>
     </section>
 <?php endif; ?>

@@ -9,15 +9,15 @@
 use App\Core\Picture;
 ?>
 <header class="page-head container">
-    <h1 class="page-head__title"><?= em($section['title'] ?: t('gallery.title')) ?></h1>
+    <h1 data-reveal="lines" class="page-head__title"><?= em($section['title'] ?: t('gallery.title')) ?></h1>
 <?php if ($section['intro'] !== ''): ?>
-    <div class="page-head__intro prose"><?= paragraphs($section['intro']) ?></div>
+    <div data-reveal="up" class="page-head__intro prose"><?= paragraphs($section['intro']) ?></div>
 <?php endif; ?>
 </header>
 
 <section class="container gallery-index" aria-labelledby="gallery-index-title">
     <h2 class="visually-hidden" id="gallery-index-title"><?= e(t('gallery.all')) ?></h2>
-    <ul class="category-grid" role="list">
+    <ul class="category-grid" data-reveal="grid" role="list">
 <?php foreach ($categories as $i => $cat): $cover = $covers[(int) ($cat['cover_id'] ?? 0)] ?? null; ?>
         <li class="category-tile">
 <?php if ($cover !== null): ?>

@@ -55,11 +55,56 @@ export function initLightbox(gallery, dialog) {
 
   // Clic sur le fond (hors de l'image et des boutons) : fermeture
   dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog) closeAnimated(dialog);
+  });
+
+  // Échap et bouton « Fermer » passent aussi par la fermeture animée.
+  // (Sans script, le <form method="dialog"> ferme quand même la fenêtre.)
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeAnimated(dialog);
+  });
+  dialog.querySelector('form[method="dialog"]')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    closeAnimated(dialog);
   });
 
   dialog.addEventListener('close', () => {
     // Si la navigation a changé de photo, le focus revient sur la vignette affichée en dernier
     (links[index] || opener)?.focus();
   });
+}
+
+// Fermeture animée. Chrome et Edge savent garder un <dialog> affiché pendant sa
+// transition de sortie (propriétés CSS overlay + display) : on ferme directement.
+// Ailleurs (Safari, Firefox), on pose data-closing, on attend la fin de l'animation
+// CSS, puis on ferme (2 s au maximum, au cas où l'animation ne finirait jamais).
+async function closeAnimated(dialog) {
+  if (!supportsTopLayerExit()) {
+    dialog.setAttribute('data-closing', '');
+    const animations = dialog.getAnimations({ subtree: true });
+    if (animations.length > 0) {
+      await Promise.race([
+        Promise.allSettled(animations.map((a) => a.finished)),
+        new Promise((resolve) => setTimeout(resolve, 2000)),
+      ]);
+    }
+    dialog.removeAttribute('data-closing');
+  }
+  dialog.close();
+}
+
+let displayTransition;
+function supportsTopLayerExit() {
+  if (displayTransition === undefined) {
+    // Firefox accepte la syntaxe allow-discrete sans animer display : on teste le comportement réel.
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.append(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    displayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+  }
+  return Boolean(window.CSS?.supports?.('overlay', 'auto')) && displayTransition;
 }

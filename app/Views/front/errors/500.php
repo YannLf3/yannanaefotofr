@@ -12,5 +12,5 @@
 <?php if (!empty($debug)): ?>
     <pre class="error-page__debug"><?= e($debug) ?></pre>
 <?php endif; ?>
-    <a class="link-cta" href="<?= e(route('home')) ?>"><?= e(t('errors.back_home')) ?></a>
+    <a data-reveal="up" class="link-cta" href="<?= e(route('home')) ?>"><?= e(t('errors.back_home')) ?></a>
 </div>

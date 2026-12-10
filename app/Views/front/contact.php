@@ -27,9 +27,9 @@ $aria = function (string $field, ?string $helpId = null) use ($errors): string {
 $required = ' <span class="field__required">(' . e(t('contact.required')) . ')</span>';
 ?>
 <header class="page-head container"<?= $langAttr ?>>
-    <h1 class="page-head__title"><?= em($section['title'] ?: t('nav.contact')) ?></h1>
+    <h1 data-reveal="lines" class="page-head__title"><?= em($section['title'] ?: t('nav.contact')) ?></h1>
 <?php if ((string) $section['body'] !== ''): ?>
-    <div class="page-head__intro prose"><?= paragraphs((string) $section['body']) ?></div>
+    <div data-reveal="up" class="page-head__intro prose"><?= paragraphs((string) $section['body']) ?></div>
 <?php endif; ?>
 </header>
 

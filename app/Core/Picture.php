@@ -28,9 +28,10 @@ final class Picture
 
     /**
      * @param array<string, mixed> $photo  ligne de la table photos (id, file_key, width, height, dominant_color, has_avif)
-     * @param array{alt?: string, class?: string, eager?: bool, priority?: bool, imgClass?: string} $opts
+     * @param array{alt?: string, class?: string, eager?: bool, priority?: bool, imgClass?: string, reveal?: bool} $opts
      *        alt : '' pour une image décorative ; eager : image visible au premier écran ;
-     *        priority : l'image principale de la page (LCP)
+     *        priority : l'image principale de la page (LCP) ;
+     *        reveal : apparition au scroll (rideau + zoom, voir resources/js/modules/motion.js)
      */
     public static function render(array $photo, string $sizes, array $opts = []): string
     {
@@ -70,7 +71,9 @@ final class Picture
         }
         $img .= '>';
 
-        return '<picture class="' . e($class) . '">' . $avif . '<source type="image/webp" srcset="'
+        $reveal = !empty($opts['reveal']) ? ' data-reveal="image"' : '';
+
+        return '<picture class="' . e($class) . '"' . $reveal . '>' . $avif . '<source type="image/webp" srcset="'
             . e((string) $attrs['srcset']) . '" sizes="' . e($sizes) . '">' . $img . '</picture>';
     }
 

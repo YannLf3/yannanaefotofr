@@ -27,9 +27,9 @@ $donatePhoto = $photo($donate['photo_id']);
 <section class="hero" aria-labelledby="hero-title">
     <div class="hero__scene" data-hero-scene></div>
     <div class="hero__content container">
-        <p class="hero__kicker"><?= e($hero['kicker']) ?></p>
-        <h1 class="hero__title" id="hero-title"><?= em($hero['title']) ?></h1>
-        <a class="hero__hint" href="#a-propos">
+        <p data-reveal="up" class="hero__kicker"><?= e($hero['kicker']) ?></p>
+        <h1 data-reveal="lines" class="hero__title" id="hero-title"><?= em($hero['title']) ?></h1>
+        <a data-reveal="up" class="hero__hint" href="#a-propos">
             <?= $view->partial('partials/icon', ['name' => 'down']) ?>
             <span><?= e($hero['scroll_hint']) ?></span>
         </a>
@@ -50,17 +50,17 @@ $donatePhoto = $photo($donate['photo_id']);
 <section class="about-home section" id="a-propos" aria-labelledby="about-title">
     <div class="container about-home__grid">
         <div class="about-home__text">
-            <h2 class="section-title" id="about-title"><?= em($about['title']) ?></h2>
-            <p class="about-home__lead"><?= e($about['lead']) ?></p>
-            <div class="prose"><?= paragraphs($about['body']) ?></div>
-            <a class="link-cta" href="<?= e(route('gallery')) ?>">
+            <h2 data-reveal="lines" class="section-title" id="about-title"><?= em($about['title']) ?></h2>
+            <p data-reveal="up" class="about-home__lead"><?= e($about['lead']) ?></p>
+            <div class="prose" data-reveal="up"><?= paragraphs($about['body']) ?></div>
+            <a data-reveal="up" class="link-cta" href="<?= e(route('gallery')) ?>">
                 <span><?= e($about['link_label']) ?></span>
                 <?= $view->partial('partials/icon', ['name' => 'arrow']) ?>
             </a>
         </div>
 <?php if ($aboutPhoto !== null): ?>
         <div class="about-home__media">
-            <?= Picture::render($aboutPhoto, '(min-width: 64rem) 40vw, 100vw', ['alt' => (string) $aboutPhoto['alt']]) ?>
+            <?= Picture::render($aboutPhoto, '(min-width: 64rem) 40vw, 100vw', ['alt' => (string) $aboutPhoto['alt'], 'reveal' => true]) ?>
         </div>
 <?php endif; ?>
     </div>
@@ -68,10 +68,10 @@ $donatePhoto = $photo($donate['photo_id']);
 
 <section class="bands-section section section--dark" aria-labelledby="gallery-title">
     <div class="container">
-        <h2 class="section-title" id="gallery-title"><?= em($s['gallery']['title']) ?></h2>
-        <p class="bands-section__intro"><?= e(t('home.gallery_intro')) ?></p>
+        <h2 data-reveal="lines" class="section-title" id="gallery-title"><?= em($s['gallery']['title']) ?></h2>
+        <p data-reveal="up" class="bands-section__intro"><?= e(t('home.gallery_intro')) ?></p>
     </div>
-    <ul class="bands" role="list">
+    <ul class="bands" data-reveal="bands" role="list">
 <?php foreach ($categories as $cat): $cover = $photo($cat['cover_id'] !== null ? (int) $cat['cover_id'] : null); ?>
         <li class="band band--<?= e($cat['code']) ?>">
             <a class="band__link" href="<?= e(route('gallery.category', ['slug' => (string) $cat['slug']])) ?>">
@@ -88,8 +88,8 @@ $donatePhoto = $photo($donate['photo_id']);
 <?php if ($quote['text'] !== ''): ?>
 <section class="quote section">
     <figure class="container quote__figure">
-        <blockquote class="quote__text"><p><?= e($quote['text']) ?></p></blockquote>
-        <figcaption class="quote__author">— <cite><?= e($quote['author']) ?></cite></figcaption>
+        <blockquote data-reveal="lines" class="quote__text"><p><?= e($quote['text']) ?></p></blockquote>
+        <figcaption data-reveal="up" class="quote__author">— <cite><?= e($quote['author']) ?></cite></figcaption>
     </figure>
 </section>
 <?php endif; ?>
@@ -97,13 +97,13 @@ $donatePhoto = $photo($donate['photo_id']);
 <?php if ($projects !== []): ?>
 <section class="projects-home section" aria-labelledby="projects-title">
     <div class="container">
-        <h2 class="section-title" id="projects-title"><?= em($s['projects']['title']) ?></h2>
-        <ul class="project-grid" role="list">
+        <h2 data-reveal="lines" class="section-title" id="projects-title"><?= em($s['projects']['title']) ?></h2>
+        <ul data-reveal="grid" class="project-grid" role="list">
 <?php foreach ($projects as $project): ?>
             <li><?= $view->partial('partials/project-card', ['project' => $project, 'photos' => $photos, 'headingTag' => 'h3']) ?></li>
 <?php endforeach; ?>
         </ul>
-        <a class="link-cta projects-home__all" href="<?= e(route('projects')) ?>">
+        <a data-reveal="up" class="link-cta projects-home__all" href="<?= e(route('projects')) ?>">
             <span><?= e(t('home.projects_all')) ?></span>
             <?= $view->partial('partials/icon', ['name' => 'arrow']) ?>
         </a>
@@ -115,7 +115,7 @@ $donatePhoto = $photo($donate['photo_id']);
 <?php if ($donatePhoto !== null): ?>
     <?= Picture::render($donatePhoto, '100vw', ['alt' => '', 'class' => 'donate__bg']) ?>
 <?php endif; ?>
-    <div class="donate__card">
+    <div data-reveal="up" class="donate__card">
         <span class="donate__icon"><?= $view->partial('partials/icon', ['name' => 'heart']) ?></span>
         <h2 class="donate__title" id="donate-title"><?= e($donate['title']) ?></h2>
         <div class="donate__body"><?= paragraphs($donate['body']) ?></div>

@@ -21,9 +21,9 @@ $langAttr = $contentLang !== null ? ' lang="' . e($contentLang) . '"' : '';
         <p class="post__date">
             <time datetime="<?= e(substr((string) $post['published_at'], 0, 10)) ?>"><?= e(t('blog.published', ['date' => date_long((string) $post['published_at'])])) ?></time>
         </p>
-        <h1 class="page-head__title post__title"><?= e($post['title']) ?></h1>
+        <h1 data-reveal="lines" class="page-head__title post__title"><?= e($post['title']) ?></h1>
 <?php if ((string) $post['excerpt'] !== ''): ?>
-        <p class="page-head__intro"><?= e($post['excerpt']) ?></p>
+        <p data-reveal="up" class="page-head__intro"><?= e($post['excerpt']) ?></p>
 <?php endif; ?>
 <?php if ($tags !== []): ?>
         <ul class="post__tags" role="list" aria-label="<?= e(t('blog.tags')) ?>">
@@ -41,6 +41,6 @@ $langAttr = $contentLang !== null ? ' lang="' . e($contentLang) . '"' : '';
 <?php endif; ?>
 
     <div class="container post__body section">
-        <div class="prose"><?= $bodyHtml ?></div>
+        <div class="prose" data-reveal="up"><?= $bodyHtml ?></div>
     </div>
 </article>

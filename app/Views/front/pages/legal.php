@@ -9,13 +9,13 @@
 $langAttr = $contentLang !== null ? ' lang="' . e($contentLang) . '"' : '';
 ?>
 <header class="page-head container">
-    <h1 class="page-head__title"><?= e($title) ?></h1>
+    <h1 data-reveal="lines" class="page-head__title"><?= e($title) ?></h1>
 </header>
 
 <div class="container section legal"<?= $langAttr ?>>
 <?php if (trim((string) $section['body']) === ''): ?>
     <p class="empty-state">[À REMPLIR]</p>
 <?php else: ?>
-    <div class="prose"><?= paragraphs((string) $section['body'], true) ?></div>
+    <div class="prose" data-reveal="up"><?= paragraphs((string) $section['body'], true) ?></div>
 <?php endif; ?>
 </div>

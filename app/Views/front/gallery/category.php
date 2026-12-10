@@ -18,9 +18,9 @@ $langAttr = $contentLang !== null ? ' lang="' . e($contentLang) . '"' : '';
         <?= $view->partial('partials/icon', ['name' => 'arrow']) ?>
         <span><?= e(t('gallery.all')) ?></span>
     </a>
-    <h1 class="page-head__title"><?= e($category['name']) ?></h1>
+    <h1 data-reveal="lines" class="page-head__title"><?= e($category['name']) ?></h1>
 <?php if ((string) $category['intro'] !== ''): ?>
-    <div class="page-head__intro prose"><?= paragraphs((string) $category['intro']) ?></div>
+    <div data-reveal="up" class="page-head__intro prose"><?= paragraphs((string) $category['intro']) ?></div>
 <?php endif; ?>
 </header>
 

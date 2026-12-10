@@ -12,6 +12,19 @@ initLangMenu(document.querySelector('.lang-menu'));
 initDonateBeacon(document.querySelectorAll('[data-donate-link]'));
 initLightbox(document.querySelector('[data-lightbox-gallery]'), document.querySelector('[data-lightbox]'));
 
+// Couche de mouvement : téléchargée seulement si le visiteur accepte les animations
+// (classe .motion posée dans le <head>). Les autres ne chargent ni GSAP ni Lenis.
+if (document.documentElement.classList.contains('motion')) {
+  const [{ initMotion }, { initLetterRoll }, { initCursor }] = await Promise.all([
+    import('./modules/motion.js'),
+    import('./modules/letter-roll.js'),
+    import('./modules/cursor.js'),
+  ]);
+  initLetterRoll(); // avant les apparitions : les liens découpés ont leur taille finale
+  initMotion();
+  initCursor();
+}
+
 // Résumé d'erreurs / confirmation du formulaire de contact : focus au chargement,
 // pour que le clavier et les lecteurs d'écran partent de là (l'attribut autofocus
 // seul n'est pas appliqué par tous les navigateurs sur un élément non interactif).
