@@ -9,13 +9,8 @@
 Demande de Yann : une animation au défilement « comme si on avancait vraiment presque jusqua en traverser les montagnes ». Choix de Yann pour l'essai : zones cachées comblées automatiquement (« Auto pour l'essai »), plutôt qu'à la main dans Photoshop. Branche à part, **pas fusionnée**.
 
 ### Fait
-- **Cinq calques** (`pipeline/layers_refuge.py`) : fond (vallon, brouillard, aiguilles), sommet de droite, falaise de gauche, prairie, refuge. Chacun garde les vrais pixels de la photo là où il est visible. Ce qu'il cache est comblé automatiquement :
-  - falaise et sommet, prolongés sous la prairie : la roche du bas est reflétée vers le bas ;
-  - herbe derrière le refuge : recopiée depuis la prairie voisine ;
-  - fond : diffusion douce, comme du brouillard.
-
-  Au repos, l'empilement redonne la photo (écart moyen 0,02 sur 255).
-- **Modèle** `resources/3d/traversee.glb` (`pipeline/build_layers_blender.py`) : un maillage par calque, 754 Ko (contre 888 Ko pour `refuge.glb`), 157 000 triangles, cinq textures WebP.
+- **Cinq calques** (`pipeline/layers_refuge.py`) : fond (vallon, brouillard, aiguilles), sommet de droite, falaise de gauche, prairie, refuge. Chacun garde les vrais pixels de la photo là où il est visible. Ce qu'il cache est comblé automatiquement par *quilting* : la zone est pavée de carreaux de 32 px pris ailleurs dans le même calque, chacun choisi pour se raccorder à ce qui l'entoure. Au repos, l'empilement redonne la photo (écart moyen 0,01 sur 255).
+- **Modèle** `resources/3d/traversee.glb` (`pipeline/build_layers_blender.py`) : un maillage par calque, 874 Ko (contre 888 Ko pour `refuge.glb`), 157 000 triangles, cinq textures WebP.
 - **`hero-3d.js`** :
   - la section reste épinglée pendant 250 % de la hauteur d'écran (avant : 120 %) ;
   - la caméra avance de 76 unités : elle passe au-dessus du toit du refuge, entre la falaise et le sommet, puis redescend face à la paroi du fond ;
@@ -27,14 +22,18 @@ Demande de Yann : une animation au défilement « comme si on avancait vraiment 
 - Défilement desktop (1440 × 768) et mobile (375 × 812) : la falaise et le sommet s'écartent, la paroi du fond arrive dans le brouillard, puis l'encre rejoint la section suivante.
 - Aucune erreur dans la console.
 
-### Écarts connus (dus au comblement automatique)
-- **Aplat gris** derrière la falaise et sous le fond du vallon : on le voit pendant le mouvement.
-- **Raccords visibles** dans l'herbe recopiée derrière le refuge, surtout sur mobile, où la caméra passe plus près.
-- **Petite chapelle** du fond du vallon : elle flotte un peu, seule sur le calque du fond.
+### Corrigé (retour de Yann : « ce grand 'blanc', 'flou' entre les calques quand on zoom »)
+- **Aplats blancs et flous** derrière la falaise et sous le fond du vallon. Le premier comblement (diffusion, reflet vertical, recopie décalée) laissait des taches floues et un reflet façon lac sous le sommet. Il est remplacé par le *quilting*. Pour éviter un damier de carreaux plus clairs ou plus sombres, on retire la bande de détails de 10 à 40 px, en gardant le grain fin et le ton de la roche.
+- **« Toit d'herbe »** au-dessus du refuge : la prairie comblait le trou du refuge sur toute sa hauteur. Or le haut du bâtiment se découpe sur la paroi du fond. La prairie ne comble plus que le bas du refuge, sous la ligne de crête, et le reste revient au fond.
+- **Barres noires flottantes** (bords de toit, liseré de la falaise restés hors des masques) : les calques proches débordent de 6 px sur leurs voisins.
+
+### Écarts connus
+- **Petite chapelle** du fond du vallon : elle reste un îlot vert un peu découpé, seule sur le calque du fond.
+- **Léger damier** dans les nuages, en haut à gauche du fond comblé : visible seulement en cherchant.
 - **Fin floue** : en fin de trajet, la paroi du fond est agrandie environ 5 fois. Le brouillard la masque en grande partie.
 - **`refuge.glb`** n'est plus utilisé sur cette branche. Il faudra le retirer si la branche est fusionnée.
 
-Un remplissage génératif dans Photoshop, sur les cinq PNG produits par `layers_refuge.py`, ferait disparaître les trois premiers écarts.
+Un remplissage génératif dans Photoshop, sur les cinq PNG produits par `layers_refuge.py`, ferait encore mieux.
 
 ---
 
