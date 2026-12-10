@@ -5,12 +5,14 @@ import { initSiteNav } from './modules/site-nav.js';
 import { initLangMenu } from './modules/lang-menu.js';
 import { initDonateBeacon } from './modules/donate-beacon.js';
 import { initLightbox } from './modules/lightbox.js';
+import { initPhotoGrids } from './modules/photo-grid.js';
 
 await loadPopoverPolyfill();
 initSiteNav(document.querySelector('[data-site-header]'));
 initLangMenu(document.querySelector('.lang-menu'));
 initDonateBeacon(document.querySelectorAll('[data-donate-link]'));
 initLightbox(document.querySelector('[data-lightbox-gallery]'), document.querySelector('[data-lightbox]'));
+initPhotoGrids(document.querySelectorAll('.photo-grid'));
 
 // Couche de mouvement : téléchargée seulement si le visiteur accepte les animations
 // (classe .motion posée dans le <head>). Les autres ne chargent ni GSAP ni Lenis.
