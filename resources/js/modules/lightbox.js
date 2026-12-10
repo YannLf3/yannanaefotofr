@@ -12,6 +12,7 @@ export function initLightbox(gallery, dialog) {
   const img = dialog.querySelector('[data-lightbox-img]');
   const avif = dialog.querySelector('[data-lightbox-avif]');
   const caption = dialog.querySelector('[data-lightbox-caption]');
+  const meta = dialog.querySelector('[data-lightbox-meta]');
   const position = dialog.querySelector('[data-lightbox-position]');
   const template = dialog.dataset.positionTemplate || ':n / :total';
   let index = 0;
@@ -31,6 +32,11 @@ export function initLightbox(gallery, dialog) {
     img.alt = thumb ? thumb.alt : '';
 
     caption.textContent = link.dataset.caption || '';
+    // Lieu · date : ligne masquée quand la photo n'a ni l'un ni l'autre
+    if (meta) {
+      meta.textContent = link.dataset.meta || '';
+      meta.hidden = !link.dataset.meta;
+    }
     position.textContent = template.replace(':n', String(index + 1)).replace(':total', String(links.length));
   }
 

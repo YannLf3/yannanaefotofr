@@ -26,6 +26,9 @@ final class Picture
     /** @var array<int, float> id de photo => rapport largeur / hauteur */
     private static array $ratios = [];
 
+    /** @var array<int, array{0: int, 1: int}> id de photo => point focal (%) quand il n'est pas au centre */
+    private static array $focals = [];
+
     /**
      * @param array<string, mixed> $photo  ligne de la table photos (id, file_key, width, height, dominant_color, has_avif)
      * @param array{alt?: string, class?: string, eager?: bool, priority?: bool, imgClass?: string, reveal?: bool} $opts
@@ -40,6 +43,12 @@ final class Picture
         // Valeur relue en base : on la revalide avant de l'écrire dans du CSS.
         if (preg_match('/^#[0-9a-f]{6}$/i', $color)) {
             self::$colors[$id] = strtolower($color);
+        }
+        // Point focal choisi dans le BO : le recadrage (object-fit: cover) le garde visible
+        $focalX = (int) ($photo['focal_x'] ?? 50);
+        $focalY = (int) ($photo['focal_y'] ?? 50);
+        if (($focalX !== 50 || $focalY !== 50) && $focalX >= 0 && $focalX <= 100 && $focalY >= 0 && $focalY <= 100) {
+            self::$focals[$id] = [$focalX, $focalY];
         }
 
         $eager = !empty($opts['eager']) || !empty($opts['priority']);
@@ -109,6 +118,9 @@ final class Picture
         $css = '';
         foreach (self::$colors as $id => $color) {
             $css .= '.ph-' . $id . '{background-color:' . $color . '}';
+        }
+        foreach (self::$focals as $id => [$x, $y]) {
+            $css .= '.ph-' . $id . ' img{object-position:' . $x . '% ' . $y . '%}'; // entiers 0-100 revérifiés
         }
         foreach (self::$ratios as $id => $ratio) {
             $css .= '.ar-' . $id . '{--ar:' . $ratio . '}'; // nombre calculé en PHP : rien d'injectable

@@ -6,6 +6,7 @@
  * Échap, fond inerte pour les lecteurs d'écran. Le bouton « Fermer » est dans un
  * <form method="dialog"> : il ferme la fenêtre même si le script plante en route.
  * La position « Photo 3 sur 12 » est annoncée (aria-live) à chaque changement.
+ * Sous la légende : lieu et date de prise de vue (saisis dans le BO, fiche de la photo).
  */
 ?>
 <dialog class="lightbox" aria-label="<?= e(t('lightbox.label')) ?>" data-lightbox
@@ -16,7 +17,10 @@
             <img class="lightbox__img" alt="" sizes="100vw" data-lightbox-img>
         </picture>
         <figcaption class="lightbox__caption">
-            <span data-lightbox-caption></span>
+            <span class="lightbox__text">
+                <span data-lightbox-caption></span>
+                <span class="lightbox__meta" data-lightbox-meta></span>
+            </span>
             <span class="lightbox__position" aria-live="polite" data-lightbox-position></span>
         </figcaption>
     </figure>

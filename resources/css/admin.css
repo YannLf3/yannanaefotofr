@@ -1027,6 +1027,50 @@ input[type="radio"] {
   border-radius: 8px;
 }
 
+/* Point focal : le script pose un repère sur l'aperçu ; un clic le déplace */
+.photo-edit__preview[data-focal-ready] {
+  position: relative;
+  cursor: crosshair;
+}
+
+.focal__marker {
+  position: absolute;
+  inline-size: 28px;
+  block-size: 28px;
+  translate: -50% -50%;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--c-ink), inset 0 0 0 2px var(--c-ink);
+  pointer-events: none;
+}
+
+.focal {
+  border: 0;
+  padding: 0;
+  margin-inline: 0;
+}
+
+.focal legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.focal__inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  margin-top: var(--s-2);
+}
+
+.focal__inputs label {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.focal__inputs input {
+  inline-size: 7rem;
+}
+
 .photo-edit__preview figcaption {
   margin-top: var(--s-2);
   font-size: .875rem;

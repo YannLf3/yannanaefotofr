@@ -215,6 +215,15 @@
   color: var(--c-taupe); /* 8,5:1 sur --c-ink */
 }
 
+.lightbox__text {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.lightbox__meta {
+  letter-spacing: .04em; /* même couleur que la légende : contraste 8,5:1 conservé */
+}
+
 .lightbox__position {
   flex-shrink: 0;
   font-weight: 500;

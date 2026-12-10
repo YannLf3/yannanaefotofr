@@ -151,8 +151,8 @@ final class Project
     public static function sitePhotos(int $projectId, string $lang): array
     {
         return Database::query(
-            'SELECT p.id, p.file_key, p.width, p.height, p.dominant_color, p.has_avif, '
-            . Translation::coalesce(['alt', 'caption']) . '
+            'SELECT ' . Photo::SITE_COLUMNS . ', '
+            . Translation::coalesce(['alt', 'caption', 'place']) . '
              FROM project_photos pp
              JOIN photos p ON p.id = pp.photo_id
              JOIN photo_translations f ON f.photo_id = p.id AND f.lang = ?

@@ -26,7 +26,12 @@ final class PhotoController extends AdminController
                       'help' => 'Ce que montre la photo, pour les personnes aveugles et pour Google. Ex. : « Lac de Braies au lever du soleil, barque en bois au premier plan ».'],
         'caption' => ['label' => 'Légende (facultative)', 'type' => 'text', 'max' => 500, 'required' => false,
                       'help' => 'Affichée sous la photo quand on l’ouvre en grand.'],
+        'place'   => ['label' => 'Lieu (facultatif)', 'type' => 'text', 'max' => 120, 'required' => false,
+                      'help' => 'Affiché avec la date sous la légende. Ex. : « Lac de Braies, Dolomites ».'],
     ];
+
+    /** Date de prise de vue : année seule, année et mois, ou date complète. */
+    private const TAKEN_ON_PATTERN = '/^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/';
 
     public function index(Request $request): Response
     {
@@ -91,11 +96,22 @@ final class PhotoController extends AdminController
             $validator->addError('category_id', 'Catégorie inconnue.');
         }
 
+        $takenOn = trim($this->input($request, 'taken_on'));
+        if ($takenOn !== '' && (!preg_match(self::TAKEN_ON_PATTERN, $takenOn) || !self::realDate($takenOn))) {
+            $validator->addError('taken_on', 'Date de prise de vue : écrivez 2025, 2025-08 ou 2025-08-14.');
+        }
+        // Point focal : pourcentages 0 à 100 ; une valeur absente ou fausse revient au centre
+        $focal = static fn (string $v): int => ctype_digit($v) ? min(100, (int) $v) : 50;
+        $focalX = $focal($this->input($request, 'focal_x'));
+        $focalY = $focal($this->input($request, 'focal_y'));
+
         if ($validator->fails()) {
-            return $this->form(array_merge($photo, ['category_id' => $categoryId]), $translations, $validator->errors(), 422);
+            return $this->form(array_merge($photo, ['category_id' => $categoryId, 'taken_on' => $takenOn, 'focal_x' => $focalX, 'focal_y' => $focalY]),
+                $translations, $validator->errors(), 422);
         }
 
-        Photo::update((int) $photo['id'], $categoryId, $this->input($request, 'is_visible') === '1', $translations);
+        Photo::update((int) $photo['id'], $categoryId, $this->input($request, 'is_visible') === '1', $translations,
+            $takenOn !== '' ? $takenOn : null, $focalX, $focalY);
 
         return $this->redirectWith('/admin/photos?categorie=' . ($categoryId ?? 'sans'), 'success', 'Photo enregistrée.');
     }
@@ -176,6 +192,14 @@ final class PhotoController extends AdminController
         $base = $this->app->basePath;
 
         return new ImageProcessor($base . '/public/uploads/photos', $base . '/storage/masters', $base . '/storage/tmp');
+    }
+
+    /** Refuse le 31 février et autres dates impossibles (le motif ne vérifie que la forme). */
+    private static function realDate(string $value): bool
+    {
+        $parts = array_map('intval', explode('-', $value));
+
+        return count($parts) < 3 || checkdate($parts[1], $parts[2], $parts[0]);
     }
 
     private function form(array $photo, array $translations, array $errors = [], int $status = 200): Response

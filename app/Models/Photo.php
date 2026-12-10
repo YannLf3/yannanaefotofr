@@ -83,8 +83,11 @@ final class Photo
         return $id;
     }
 
-    /** @param array<string, array{alt: string, caption: ?string}> $translations */
-    public static function update(int $id, ?int $categoryId, bool $visible, array $translations): void
+    /**
+     * @param array<string, array{alt: string, caption: ?string, place: ?string}> $translations
+     * @param string|null $takenOn « AAAA », « AAAA-MM » ou « AAAA-MM-JJ » (validé par le contrôleur)
+     */
+    public static function update(int $id, ?int $categoryId, bool $visible, array $translations, ?string $takenOn, int $focalX, int $focalY): void
     {
         $pdo = Database::pdo();
         $pdo->beginTransaction();
@@ -96,8 +99,9 @@ final class Photo
                 ? (int) Database::query('SELECT COALESCE(MAX(position) + 1, 0) FROM photos WHERE category_id <=> ?', [$categoryId])->fetchColumn()
                 : null;
             Database::query(
-                'UPDATE photos SET category_id = ?, is_visible = ?, position = COALESCE(?, position) WHERE id = ?',
-                [$categoryId, (int) $visible, $position, $id],
+                'UPDATE photos SET category_id = ?, is_visible = ?, position = COALESCE(?, position),
+                        taken_on = ?, focal_x = ?, focal_y = ? WHERE id = ?',
+                [$categoryId, (int) $visible, $position, $takenOn, $focalX, $focalY, $id],
             );
             foreach ($translations as $lang => $fields) {
                 Translation::save(self::TABLE_TR, 'photo_id', $id, $lang, $fields);
@@ -164,7 +168,7 @@ final class Photo
     // ---- Site public -------------------------------------------------------
 
     /** Colonnes utiles à l'affichage (Picture::render + textes traduits). */
-    private const SITE_COLUMNS = 'p.id, p.category_id, p.file_key, p.width, p.height, p.dominant_color, p.has_avif';
+    public const SITE_COLUMNS = 'p.id, p.category_id, p.file_key, p.width, p.height, p.dominant_color, p.has_avif, p.taken_on, p.focal_x, p.focal_y';
 
     /**
      * Photos d'une catégorie affichées sur le site, dans l'ordre du BO.
@@ -177,7 +181,7 @@ final class Photo
     public static function visibleInCategory(int $categoryId, string $lang): array
     {
         return Database::query(
-            'SELECT ' . self::SITE_COLUMNS . ', ' . Translation::coalesce(['alt', 'caption']) . '
+            'SELECT ' . self::SITE_COLUMNS . ', ' . Translation::coalesce(['alt', 'caption', 'place']) . '
              FROM photos p
              JOIN photo_translations f ON f.photo_id = p.id AND f.lang = ?
              LEFT JOIN photo_translations t ON t.photo_id = p.id AND t.lang = ?
@@ -201,7 +205,7 @@ final class Photo
         }
         $in = implode(', ', array_fill(0, count($ids), '?'));
         $rows = Database::query(
-            'SELECT ' . self::SITE_COLUMNS . ', ' . Translation::coalesce(['alt', 'caption']) . '
+            'SELECT ' . self::SITE_COLUMNS . ', ' . Translation::coalesce(['alt', 'caption', 'place']) . '
              FROM photos p
              LEFT JOIN photo_translations f ON f.photo_id = p.id AND f.lang = ?
              LEFT JOIN photo_translations t ON t.photo_id = p.id AND t.lang = ?

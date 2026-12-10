@@ -135,3 +135,35 @@ if (!function_exists('date_long')) {
         return $date->format('d/m/Y'); // extension intl absente : format numérique neutre
     }
 }
+
+if (!function_exists('date_partial')) {
+    /**
+     * Date de prise de vue d'une photo, à la précision saisie dans le BO :
+     * « 2025 » → 2025 ; « 2025-08 » → août 2025 ; « 2025-08-14 » → 14 août 2025.
+     */
+    function date_partial(?string $value): string
+    {
+        $value = (string) $value;
+        if (preg_match('/^\d{4}$/', $value)) {
+            return $value;
+        }
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return date_long($value);
+        }
+        if (!preg_match('/^\d{4}-\d{2}$/', $value)) {
+            return '';
+        }
+        $date = new \DateTimeImmutable($value . '-01');
+        $lang = \App\Core\App::instance()->i18n->current();
+        if (class_exists(\IntlDatePatternGenerator::class)) {
+            $locale = (string) (config('langs')[$lang]['locale'] ?? $lang);
+            // Motif « mois en toutes lettres + année » propre à chaque langue (« agosto de 2025 »)
+            $pattern = (string) (new \IntlDatePatternGenerator($locale))->getBestPattern('yMMMM');
+            $formatter = new \IntlDateFormatter($locale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, null, null, $pattern);
+
+            return (string) $formatter->format($date);
+        }
+
+        return $date->format('m/Y');
+    }
+}

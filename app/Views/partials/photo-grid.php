@@ -20,7 +20,8 @@ use App\Models\Photo;
            data-srcset-avif="<?= e(Photo::srcset($photo, 'avif')) ?>"
 <?php endif; ?>
            data-width="<?= (int) $photo['width'] ?>" data-height="<?= (int) $photo['height'] ?>"
-           data-caption="<?= e((string) $photo['caption']) ?>">
+           data-caption="<?= e((string) $photo['caption']) ?>"
+           data-meta="<?= e(implode(' · ', array_filter([trim((string) ($photo['place'] ?? '')), date_partial($photo['taken_on'] ?? null)]))) ?>">
             <?= Picture::render($photo, '(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw', ['alt' => (string) $photo['alt'], 'eager' => $i < ($eagerCount ?? 3)]) ?>
         </a>
     </li>
