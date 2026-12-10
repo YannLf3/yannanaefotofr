@@ -2,6 +2,10 @@
 carte de profondeur. À lancer dans un Blender ouvert sur une scène vide :
 
     blender --background --factory-startup --python build_blender.py -- montagne-detouree.png depth.npz montagne.glb
+    blender --background --factory-startup --python build_blender.py -- brentei_10.jpg depth_refuge.npz refuge.glb 13.0 6.161
+
+Les deux derniers arguments, facultatifs, sont la focale réelle et la largeur de capteur
+utilisée, en mm (EXIF). Par défaut : ceux de XII-apostoli_9.jpg.
 
 Étapes préalables (voir docs/JOURNAL.md) : sky.py, bleed.py, depth.py.
 
@@ -16,12 +20,19 @@ import bpy
 import numpy as np
 from bpy_extras.object_utils import world_to_camera_view
 
-png, npz, out = sys.argv[sys.argv.index('--') + 1:][:3]
+args = sys.argv[sys.argv.index('--') + 1:]
+png, npz, out = args[:3]
 
-SENSOR_W, LENS = 6.17, 21.4   # Panasonic FZ300 : capteur 1/2,3", focale réelle 21,4 mm (EXIF)
-IMG_W, IMG_H = 4000, 2248     # photo recadrée par Lightroom (largeur du capteur conservée)
+# Panasonic FZ300 : capteur 1/2,3" de 6,17 mm de large. Focale réelle et largeur de capteur
+# réellement couverte par la photo recadrée (largeur en px / 4000 × 6,17).
+LENS = float(args[3]) if len(args) > 3 else 21.4        # XII-apostoli_9.jpg : 21,4 mm
+SENSOR_W = float(args[4]) if len(args) > 4 else 6.17    # 4000 px de large : capteur entier
 D = 34.7                      # distance de base : le massif fait ~10 unités de large
 TEX_W = 2560                  # texture web : assez pour un hero plein écran en DPR 1,5
+
+img = bpy.data.images.load(png)
+img.colorspace_settings.name = 'sRGB'
+IMG_W, IMG_H = img.size        # photo recadrée par Lightroom
 
 scn = bpy.context.scene
 scn.render.resolution_x, scn.render.resolution_y = IMG_W, IMG_H
@@ -37,8 +48,6 @@ scn.collection.objects.link(cam)
 cam.rotation_euler = (math.radians(90), 0, 0)
 scn.camera = cam
 
-img = bpy.data.images.load(png)
-img.colorspace_settings.name = 'sRGB'
 cam_data.show_background_images = True
 bg = cam_data.background_images.new()
 bg.image, bg.alpha, bg.display_depth = img, 0.6, 'FRONT'
@@ -69,7 +78,10 @@ ob = bpy.data.objects.new('Montagne', me)
 scn.collection.objects.link(ob)
 me.shade_smooth()
 
-# UV : position de chaque sommet dans l'image vue par la caméra
+# UV : position de chaque sommet dans l'image vue par la caméra. En --background, les
+# matrices monde ne sont recalculées qu'à la mise à jour du view layer : sans elle, la
+# caméra serait encore à sa rotation d'origine et les UV partiraient à l'infini.
+bpy.context.view_layer.update()
 uv = me.uv_layers.new(name='UVMap')
 for loop in me.loops:
     p = world_to_camera_view(scn, cam, ob.matrix_world @ me.vertices[loop.vertex_index].co)
