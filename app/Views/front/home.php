@@ -3,7 +3,7 @@
  * Accueil (maquette V4). Ordre : hero, grille du nom, À propos, galerie en bandes,
  * citation, projets, soutien.
  *
- * Hero : l'image fixe de la montagne (public/3d/) est dans le HTML. C'est elle que voient les
+ * Hero : l'image fixe du refuge (public/3d/) est dans le HTML. C'est elle que voient les
  * visiteurs qui refusent les animations, et c'est l'élément LCP (fetchpriority="high",
  * jamais loading="lazy"). La scène three.js (hero-3d.js) vient en fondu par-dessus.
  *
@@ -30,8 +30,8 @@ $donatePhoto = $photo($donate['photo_id']);
 <section class="hero" aria-labelledby="hero-title">
     <div class="hero__scene" data-hero-scene>
         <picture>
-            <source media="(orientation: portrait)" srcset="/3d/montagne-fallback-portrait.webp" width="720" height="1280">
-            <img class="hero__still" src="/3d/montagne-fallback.webp" width="1920" height="1080" alt="" fetchpriority="high">
+            <source media="(orientation: portrait)" srcset="/3d/refuge-fallback-portrait.webp" width="720" height="1280">
+            <img class="hero__still" src="/3d/refuge-fallback.webp" width="1920" height="1198" alt="" fetchpriority="high">
         </picture>
     </div>
     <div class="hero__content container">

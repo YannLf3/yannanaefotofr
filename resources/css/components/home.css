@@ -26,7 +26,7 @@
   color: var(--c-cream);
 }
 
-/* Scène 3D derrière le texte : image fixe de la montagne, puis le canvas three.js en fondu */
+/* Scène 3D derrière le texte : image fixe du refuge, puis le canvas three.js en fondu */
 .hero__scene {
   position: absolute;
   inset: 0;
@@ -54,12 +54,17 @@
   opacity: 1;
 }
 
-/* Voile d'encre à gauche, sous le titre : garde le terracotta lisible sur la roche claire */
+/* Voile d'encre à gauche, sous le titre, posé sur un assombrissement uniforme de toute la
+   photo. La photo du refuge est claire (nuages, calcaire gris) : sans ce calque à 50 %,
+   le mot en terracotta clair tombe à 2,5:1 et le titre crème descend vers 2:1 sur les
+   nuages. Avec lui : mot 4,3:1 en médiane (100 % du mot à 3:1 ou plus), titre 9:1. */
 .hero__scene::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to right, rgb(33 29 32 / .6), rgb(33 29 32 / 0) 65%);
+  background:
+    linear-gradient(to right, rgb(33 29 32 / .6), rgb(33 29 32 / 0) 65%),
+    rgb(33 29 32 / .5);
 }
 
 .hero__content {
