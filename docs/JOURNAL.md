@@ -4,6 +4,40 @@
 
 ---
 
+## 2026-12-10 — Hero, essai de traversée (branche `hero-traversee`)
+
+Demande de Yann : une animation au défilement « comme si on avancait vraiment presque jusqua en traverser les montagnes ». Choix de Yann pour l'essai : zones cachées comblées automatiquement (« Auto pour l'essai »), plutôt qu'à la main dans Photoshop. Branche à part, **pas fusionnée**.
+
+### Fait
+- **Cinq calques** (`pipeline/layers_refuge.py`) : fond (vallon, brouillard, aiguilles), sommet de droite, falaise de gauche, prairie, refuge. Chacun garde les vrais pixels de la photo là où il est visible. Ce qu'il cache est comblé automatiquement :
+  - falaise et sommet, prolongés sous la prairie : la roche du bas est reflétée vers le bas ;
+  - herbe derrière le refuge : recopiée depuis la prairie voisine ;
+  - fond : diffusion douce, comme du brouillard.
+
+  Au repos, l'empilement redonne la photo (écart moyen 0,02 sur 255).
+- **Modèle** `resources/3d/traversee.glb` (`pipeline/build_layers_blender.py`) : un maillage par calque, 754 Ko (contre 888 Ko pour `refuge.glb`), 157 000 triangles, cinq textures WebP.
+- **`hero-3d.js`** :
+  - la section reste épinglée pendant 250 % de la hauteur d'écran (avant : 120 %) ;
+  - la caméra avance de 76 unités : elle passe au-dessus du toit du refuge, entre la falaise et le sommet, puis redescend face à la paroi du fond ;
+  - un brouillard monte pendant la seconde moitié du trajet, puis vire à l'encre de la section ;
+  - le titre s'efface dès le début de l'avancée, et le voile d'encre posé pour sa lisibilité passe de 100 % à 20 % (`--hero-veil`, `home.css`).
+- L'image fixe, le mode « animations réduites » et le chargement ne changent pas : le temps d'affichage mobile reste celui de l'image fixe.
+
+### Vérifications
+- Défilement desktop (1440 × 768) et mobile (375 × 812) : la falaise et le sommet s'écartent, la paroi du fond arrive dans le brouillard, puis l'encre rejoint la section suivante.
+- Aucune erreur dans la console.
+
+### Écarts connus (dus au comblement automatique)
+- **Aplat gris** derrière la falaise et sous le fond du vallon : on le voit pendant le mouvement.
+- **Raccords visibles** dans l'herbe recopiée derrière le refuge, surtout sur mobile, où la caméra passe plus près.
+- **Petite chapelle** du fond du vallon : elle flotte un peu, seule sur le calque du fond.
+- **Fin floue** : en fin de trajet, la paroi du fond est agrandie environ 5 fois. Le brouillard la masque en grande partie.
+- **`refuge.glb`** n'est plus utilisé sur cette branche. Il faudra le retirer si la branche est fusionnée.
+
+Un remplissage génératif dans Photoshop, sur les cinq PNG produits par `layers_refuge.py`, ferait disparaître les trois premiers écarts.
+
+---
+
 ## 2026-12-10 — Hero, version 2 (branche `hero-refuge`) : le refuge Brentei
 
 Proposée sur une branche, puis **fusionnée dans `main` à la demande de Yann** (« Fusionner le refuge »). Les fichiers de la version 1 (`resources/3d/montagne.glb`, `public/3d/montagne-fallback*.webp`) sont retirés ; ils restent dans l'historique (commit `bc0467c`). Les scripts `sky.py`, `bleed.py` et `depth.py`, qui ont servi à la version 1, restent dans `pipeline/` comme exemple pour une photo à détourer.
