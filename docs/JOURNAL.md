@@ -4,6 +4,48 @@
 
 ---
 
+## 2026-12-10 — Phase 4 : mouvement et effets signature
+
+### Fait
+- **Chargement conditionnel** : un petit script du `<head>` pose la classe `.motion` seulement si le visiteur n'a pas demandé à réduire les animations. `front.js` importe alors à la demande `motion.js`, `letter-roll.js` et `cursor.js` (GSAP + ScrollTrigger + SplitText + Lenis, environ 56 Ko gzip). En mouvement réduit, aucun de ces fichiers n'est téléchargé.
+- **Défilement fluide** : Lenis (`lerp 0.1`) branché sur l'horloge de GSAP pour que ScrollTrigger lise la même position. Il s'arrête quand la visionneuse ou le menu mobile est ouvert, et gère les ancres (`#a-propos`).
+- **Apparitions** (attribut `data-reveal` dans les gabarits) : titres découpés en lignes masquées (110 % → 0, 0,06 s entre les lignes, `expo.out`) ; blocs de texte et liens qui montent de 24 px ; grilles (photos, cartes) par vagues de 80 ms ; photos en rideau + dézoom 1,15 → 1 (option `reveal` de `Picture::render`) ; bandes N&B qui se lèvent l'une après l'autre.
+- **Roll des lettres** sur la navigation et les liens d'action : lettres doublées, 400 ms, 20 ms par lettre, `--ease-out`. Souris seulement. Le lien reçoit son texte en `aria-label`, les lettres sont `aria-hidden`. Le retard de chaque lettre passe par le CSSOM (`style.setProperty`), autorisé par la CSP.
+- **Grille du nom** : la photo glisse de −8 % à +8 % pendant le défilement, la grille de mots reste fixe.
+- **Curseur** : anneau qui suit la souris et grossit au-dessus de ce qui se clique. Le curseur du système reste affiché. Absent au tactile, en mouvement réduit et en mode contraste forcé.
+- **Transitions de page** (View Transitions entre documents) : l'ancienne page s'efface en remontant, la nouvelle s'ouvre en rideau du bas vers le haut (`--ease-inout`, `--dur-page`). L'en-tête reste en place. `<link rel="expect" href="#contenu" blocking="render">` attend le contenu principal.
+- **Visionneuse** : fondu + léger zoom à l'ouverture et à la fermeture (`@starting-style`, `transition-behavior: allow-discrete`). Repli `data-closing` pour Safari et Firefox. Échap et le bouton Fermer passent par la fermeture animée.
+
+### Vérifications
+| Critère | Résultat |
+|---|---|
+| 60 fps | ✅ 60,0 fps mesurés pendant un défilement de toute l'accueil (Chrome, fenêtre 1440 × 900), aucune image au-delà de 19 ms. À refaire sur le MacBook Air M3 avec l'onglet Performance. |
+| Contenu jamais bloqué | ✅ Après défilement complet, aucun élément `data-reveal` ne reste transparent (bureau et mobile). Un élément atteint au clavier avant son apparition s'affiche tout de suite. Sans script, `.motion` est retiré au bout de 3 s. |
+| Lecteurs d'écran | ✅ Titres découpés lus d'un bloc (`aria-label`), liens « roll » lus normalement (« Accueil »). |
+| Visionneuse | ✅ Fondu + zoom mesurés pendant l'ouverture, défilement bloqué pendant l'ouverture, focus rendu à la vignette. |
+| Transitions de page | ✅ Rideau visible entre deux pages, plus d'erreur console (voir Décisions). |
+| Mobile 375 px | ✅ Pas de roll, pas de curseur, pas de débordement horizontal, toutes les apparitions terminées. |
+| Mouvement réduit | ⚠️ Vérifié dans le code, pas émulé dans le navigateur : pas de classe `.motion`, aucun fichier de mouvement chargé, `@view-transition { navigation: none }`, transitions CSS à 200 ms. À tester dans Réglages système > Accessibilité > Écran > Réduire les animations. |
+| Détecteur impeccable | ✅ 0 défaut sur les nouveaux fichiers. |
+| Tests unitaires | ✅ 31 tests passent. |
+
+### Décisions
+- **Script de la classe `.motion` placé après la feuille de style.** Modifier `<html>` avant le chargement du CSS faisait recalculer les styles sans la règle `@view-transition`, et Chrome annulait la transition (« ViewTransition opt-in disabled »).
+- **Curseur du système conservé**, l'anneau s'ajoute par-dessus : masquer le curseur gênerait les personnes qui l'ont grossi ou contrasté.
+- **SplitText** (plugin GSAP, gratuit depuis la 3.13) plutôt qu'un découpage maison : il recoupe les lignes au redimensionnement et garde le texte lisible par les lecteurs d'écran.
+- **Attente à `opacity: 0`**, jamais `visibility: hidden`, pour que les éléments restent atteignables au clavier.
+
+### Écarts
+- Le critère « 60 fps sur MacBook Air M3 » est mesuré sur la machine de développement, pas sur un Air M3.
+- Firefox ne gère pas encore les transitions entre documents : la navigation y reste instantanée.
+- Un seul commit pour la phase : les sous-étapes partagent `front.js`, `front.php` et les gabarits.
+
+### Commandes utiles
+- `npm run build` puis recharger : les modules de mouvement sont dans `public/build/assets/motion-*.js`.
+- Pour tester le mouvement réduit dans Chrome : DevTools > ⋮ > More tools > Rendering > « Emulate CSS media feature prefers-reduced-motion ».
+
+---
+
 ## 2026-12-10 — Phase 3 : structure et contenu du site public
 
 ### Fait
