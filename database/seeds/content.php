@@ -19,7 +19,7 @@ return [
         'contact_email'    => 'yann.dev-web@ikmail.com',
         'social_facebook'  => '',
         'social_x'         => '',
-        'social_instagram' => '',
+        'social_instagram' => 'https://www.instagram.com/yannanaefotofr/',
     ],
 
     // code, position, nom FR, slug FR

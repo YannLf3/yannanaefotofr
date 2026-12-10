@@ -59,6 +59,12 @@ final class HomeController extends Controller
                 'name'     => brand('name'),
                 'url'      => $baseUrl . route('home'),
                 'logo'     => $baseUrl . '/icons/icon-512.png',
+                // Comptes officiels (Réglages du BO) : relie le site à ses réseaux
+                'sameAs'   => array_values(array_filter([
+                    Setting::get('social_instagram'),
+                    Setting::get('social_facebook'),
+                    Setting::get('social_x'),
+                ])),
             ]],
             's'           => $s,
             'categories'  => $categories,
