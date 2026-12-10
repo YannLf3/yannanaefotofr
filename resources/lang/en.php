@@ -19,7 +19,7 @@ return [
         'name'           => 'À Travers Nos Yeux',
         'tagline'        => 'Amateur photographers',
         'footer_tagline' => 'Amateur photographers — France',
-        'home_link'      => ':name, back to home page',
+        'home_link'      => ':name :tagline, back to home page', // repeats the visible text (WCAG 2.5.3)
     ],
 
     'nav' => [
@@ -123,6 +123,7 @@ return [
     ],
 
     'contact' => [
+        'description'  => 'Write to Anaé and Yann: the site’s contact form.',
         'name'         => 'Your name',
         'email'        => 'Your email address',
         'email_help'   => 'Only used to reply to you.',

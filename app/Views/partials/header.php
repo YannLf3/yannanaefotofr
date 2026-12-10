@@ -23,7 +23,7 @@ $section = explode('.', (string) ($routeName ?? ''))[0];
 ?>
 <header class="site-header" data-site-header>
     <div class="site-header__inner" data-site-header-inner>
-        <a class="brand" href="<?= e(route('home')) ?>" aria-label="<?= e(t('brand.home_link', ['name' => brand('name')])) ?>">
+        <a class="brand" href="<?= e(route('home')) ?>" aria-label="<?= e(t('brand.home_link', ['name' => brand('name'), 'tagline' => brand('tagline')])) ?>">
             <span class="brand__name" aria-hidden="true"><?= e(brand('name')) ?></span>
             <span class="brand__tagline" aria-hidden="true"><?= e(brand('tagline')) ?></span>
         </a>

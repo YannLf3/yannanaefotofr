@@ -19,7 +19,7 @@ return [
         'name'           => 'À Travers Nos Yeux',
         'tagline'        => 'Fotógrafos aficionados',
         'footer_tagline' => 'Fotógrafos aficionados — Francia',
-        'home_link'      => ':name, volver al inicio',
+        'home_link'      => ':name :tagline, volver al inicio', // repite el texto visible (WCAG 2.5.3)
     ],
 
     'nav' => [
@@ -123,6 +123,7 @@ return [
     ],
 
     'contact' => [
+        'description'  => 'Escribir a Anaé y Yann: el formulario de contacto del sitio.',
         'name'         => 'Su nombre',
         'email'        => 'Su correo electrónico',
         'email_help'   => 'Solo para responderle.',

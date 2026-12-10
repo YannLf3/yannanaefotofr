@@ -96,7 +96,8 @@ final class ContactController extends FrontController
 
         return $this->render('front/contact', [
             'title'       => ($errors !== [] ? t('contact.errors_title') . ' — ' : '') . t('nav.contact'),
-            'description' => mb_strimwidth((string) $section['body'], 0, 160, '…') ?: null,
+            // Texte d'intro du BO s'il existe, sinon une description fixe (jamais de page sans)
+            'description' => mb_strimwidth(trim(strip_tags((string) $section['body'])), 0, 160, '…') ?: t('contact.description'),
             // La page « message envoyé » n'a rien à faire dans les moteurs
             'noindex'     => $sent,
             'section'     => $section,

@@ -90,7 +90,10 @@ function revealLines(el) {
     mask: 'lines',
     linesClass: 'reveal-line',
     autoSplit: true,
-    aria: 'auto', // le titre reste lu d'un bloc par les lecteurs d'écran
+    // Titres : aria-label sur le titre, lignes masquées aux lecteurs d'écran (lu d'un bloc).
+    // Ailleurs (citation…), un aria-label est interdit par ARIA : les lignes restent lisibles
+    // telles quelles, le découpage par lignes ne coupe aucun mot.
+    aria: /^H[1-6]$/.test(el.tagName) ? 'auto' : 'none',
     onSplit(self) {
       ready(el);
       return gsap.from(self.lines, {

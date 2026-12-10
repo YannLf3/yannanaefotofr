@@ -25,7 +25,7 @@ return [
         'name'           => 'À Travers Nos Yeux',
         'tagline'        => 'Photographes amateurs',
         'footer_tagline' => 'Photographes amateurs — France',
-        'home_link'      => ':name, retour à l’accueil',
+        'home_link'      => ':name :tagline, retour à l’accueil', // reprend le texte visible (WCAG 2.5.3)
     ],
 
     'nav' => [
@@ -129,6 +129,7 @@ return [
     ],
 
     'contact' => [
+        'description'  => 'Écrire à Anaé et Yann : le formulaire de contact du site.',
         'name'         => 'Votre nom',
         'email'        => 'Votre adresse e-mail',
         'email_help'   => 'Pour vous répondre, rien d’autre.',
