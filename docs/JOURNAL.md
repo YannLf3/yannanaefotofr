@@ -4,6 +4,44 @@
 
 ---
 
+## 2026-12-10 — Phase 5 : 3D
+
+### Fait
+- **Relief (Blender via MCP)** : massif inspiré de la photo de la Brenta fournie par Yann (dôme central, épaule à gauche, dix campaniles irréguliers à droite, éboulis, plateau rocheux au premier plan). Carte de hauteurs procédurale, 43 078 triangles, couleurs peintes sur les sommets (encre → roche → taupe → sable, crème sur les replats). Captures validées par Yann avant l'export. `resources/3d/relief.glb` (Draco, 185 Ko) et le `.blend` source.
+- **Hero three.js** (`hero-3d.js`) : la section s'épingle pendant 120 % de la hauteur d'écran ; la caméra suit une courbe CatmullRom (du ras du lac, face au massif, jusqu'à une vue de trois quarts en surplomb) avec `scrub: 1`. Le titre HTML reste par-dessus et s'efface dans la seconde moitié du trajet.
+- **Lac** : plan miroir (`Reflector`) avec un shader qui assombrit le reflet, le ride à peine et le fond dans la brume. Ajouté à la demande de Yann, comme sur sa photo.
+- **Image de repli** : `public/3d/relief-fallback.webp` (1920 × 1080, 26 Ko) et `-portrait.webp` (900 × 1600, 15 Ko), capturées depuis la scène three.js elle-même pour que le fondu canvas ↔ image soit invisible. Dans le HTML avec `fetchpriority="high"` : c'est l'élément LCP et la version mouvement réduit.
+- **Galerie WebGL** (commit précédent) : plans alignés sur la grille HTML, courbure selon la vitesse de défilement, onde au clic avant l'ouverture de la visionneuse.
+- **Rendu à la demande** : la scène du hero ne se redessine que si la caméra bouge ou si la taille change ; pause hors écran et onglet caché.
+
+### Vérifications
+| Critère | Résultat |
+|---|---|
+| Aucun three.js sans 3D | ✅ Page projet : aucun fichier three / hero-3d / gallery-webgl / .glb, aucun canvas. |
+| LCP < 2,5 s en 4G | ✅ 1,69 s (Chrome, « Slow 4G », CPU ×4, mobile 412 × 915). CLS 0,00. Serveur PHP local : à refaire sur Hostinger. |
+| Mouvement réduit | ✅ Émulé (`matchMedia` forcé) : pas de classe `.motion`, image fixe affichée, aucun fichier 3D chargé. |
+| Fluidité | ✅ 60 fps pendant le trajet caméra (1440 × 900), aucune image au-delà de 17,5 ms. |
+| Triangles / poids | ✅ 43 078 triangles, GLB 185 Ko. |
+| Tests unitaires | ✅ 31 tests passent. |
+
+### Décisions
+- **Ton dérivé `#7A6D63`** (roche des parois, entre `--c-taupe` et `--c-muted`) et `#2B2629` (pied du relief, proche de `--c-ink`), utilisés seulement dans les couleurs de sommet du modèle. Signalés ici parce qu'ils ne sont pas dans le design system.
+- **CSP** : `'wasm-unsafe-eval'` (compilation WebAssembly seulement, pas `eval()`) et `worker-src 'self' blob:`, nécessaires au décodeur Draco de three.js qui tourne dans un worker.
+- **Décodeur Draco** : three.js 0.187 le déclare avec `new URL(…, import.meta.url)`, Vite le copie donc dans le build. Rien à configurer.
+- **Images de repli dans `public/3d/`** et non `resources/3d/` comme prévu au cadrage : elles sont servies telles quelles dans le HTML, sans passer par Vite.
+- **Caméra à distance du massif** : de trop près, la carte de hauteurs paraît molle (pas de surplomb possible).
+
+### Écarts
+- Le build contient aussi les variantes du décodeur Draco que la scène n'utilise pas (`draco_decoder.js`, environ 1 Mo en tout) : elles ne sont jamais téléchargées par les visiteurs, mais alourdissent le zip de déploiement.
+- three.js pèse 144 Ko gzip (partagé entre le hero et la galerie).
+- L'addon Blender MCP est en retard (protocole 15, attendu 19) : `uvx mcp-for-blender install-addon` pour le mettre à jour.
+
+### Commandes utiles
+- Retoucher le relief : ouvrir `resources/3d/relief.blend`, puis exporter en glTF binaire avec la compression Draco (couleurs de sommet actives, sans UV).
+- Recapturer les images de repli : charger l'accueil en 1920 × 1080 puis en 900 × 1600, masquer l'en-tête et le titre, capture, `cwebp -q 72 -m 6`.
+
+---
+
 ## 2026-12-10 — Phase 4 : mouvement et effets signature
 
 ### Fait
