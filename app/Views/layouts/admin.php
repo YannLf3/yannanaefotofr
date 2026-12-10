@@ -33,6 +33,7 @@ $menu = [
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title><?= e(($title ?? 'Administration') . ' — À Travers Nos Yeux') ?></title>
+    <link rel="icon" href="data:,">
     <meta name="csrf-token" content="<?= e(Csrf::token()) ?>">
     <?= $vite->css('resources/css/admin.css') ?>
 

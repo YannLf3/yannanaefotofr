@@ -16,6 +16,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title><?= e(($title ?? '') . ' — ' . t('brand.name')) ?></title>
+    <link rel="icon" href="data:,">
     <?php
     // Si même le manifest Vite manque, la page reste lisible sans CSS.
     try {

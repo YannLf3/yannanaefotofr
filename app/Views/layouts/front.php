@@ -42,6 +42,8 @@ $jsonFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JS
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?></title>
+    <?php /* Pas encore de logo (Q5) : icône vide, pour que le navigateur ne demande pas /favicon.ico (404) */ ?>
+    <link rel="icon" href="data:,">
 <?php if (!empty($description)): ?>
     <meta name="description" content="<?= e($description) ?>">
 <?php endif; ?>
