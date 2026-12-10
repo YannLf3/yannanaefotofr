@@ -28,6 +28,11 @@
   padding-block-end: var(--section-pad);
 }
 
+/* Sans récit, la série suit directement la couverture ou l'en-tête */
+.project__series:not(.project__story + .project__series) {
+  padding-block-start: var(--section-pad);
+}
+
 .project__series .section-title {
   margin-block-end: var(--s-7);
 }
@@ -226,8 +231,17 @@
   object-fit: cover;
 }
 
-.post__body .prose {
+/* Même colonne que l'en-tête (60 rem) : le texte s'aligne à gauche sur le titre */
+.post__body {
+  max-inline-size: 60rem;
   margin-inline: auto;
+}
+
+.post__cover + .post__body {
+  padding-block-start: var(--s-8);
+}
+
+.post__body .prose {
   font-size: 1.125rem;
 }
 

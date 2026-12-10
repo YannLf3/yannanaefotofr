@@ -31,13 +31,11 @@ $langAttr = $contentLang !== null ? ' lang="' . e($contentLang) . '"' : '';
     </div>
 <?php endif; ?>
 
-    <div class="container project__story section">
 <?php if ($storyHtml !== ''): ?>
+    <div class="container project__story section">
         <div class="prose" data-reveal="up"><?= $storyHtml ?></div>
-<?php else: ?>
-        <p class="empty-state"><?= e(t('projects.story_soon')) ?></p>
-<?php endif; ?>
     </div>
+<?php endif; ?>
 
 <?php if ($series !== []): ?>
     <section class="container project__series" aria-labelledby="series-title">

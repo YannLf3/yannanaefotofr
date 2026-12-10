@@ -98,7 +98,6 @@ return [
         'series'  => 'The series',
         'all'     => 'All projects',
         'next'    => 'Next project',
-        'story_soon' => 'The story of this project is coming soon.',
     ],
 
     'blog' => [

@@ -147,6 +147,12 @@ h2 em {
   padding-block: var(--s-9) var(--s-8);
 }
 
+/* Le bas de l'en-tête (--s-8) sert déjà d'espace : sans ça, en-tête sans intro
+   + haut de section = 10 à 14 rem de vide (page contact, pages légales). */
+.page-head + .section:not(.section--dark) {
+  padding-block-start: 0;
+}
+
 .page-head__title {
   font-size: var(--fs-h1);
   line-height: 1;

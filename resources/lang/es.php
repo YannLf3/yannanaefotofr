@@ -98,7 +98,6 @@ return [
         'series'  => 'La serie',
         'all'     => 'Todos los proyectos',
         'next'    => 'Proyecto siguiente',
-        'story_soon' => 'El relato de este proyecto llegará pronto.',
     ],
 
     'blog' => [
