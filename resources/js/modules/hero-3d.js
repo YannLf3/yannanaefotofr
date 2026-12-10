@@ -1,15 +1,15 @@
-// Scène 3D du hero : une photo de la Brenta (refuge XII Apostoli) projetée depuis la
-// caméra sur une géométrie construite pour elle dans Blender (resources/3d/montagne.glb,
-// méthode et scripts dans resources/3d/pipeline/).
+// Scène 3D du hero : une photo de la Brenta (le refuge Brentei sous le Crozzon) projetée
+// depuis la caméra sur une géométrie construite pour elle dans Blender
+// (resources/3d/refuge.glb, méthode et scripts dans resources/3d/pipeline/).
 //
 // Principe de la projection : le maillage a été bâti autour d'une caméra placée à
 // l'origine et qui regarde vers -z. Depuis ce point exact, on voit la photo à l'identique ;
-// en s'en écartant un peu, ses plans de profondeur (massif, aiguilles, paroi de premier
-// plan) glissent les uns par rapport aux autres. Les mouvements restent donc petits, et on
+// en s'en écartant un peu, ses plans de profondeur (prairie et refuge, falaise, sommet,
+// fond du vallon) glissent les uns par rapport aux autres. Les mouvements restent donc petits, et on
 // cadre 8 % plus serré que la photo pour ne jamais voir les bords du maillage.
 //
 // Ce module n'est chargé que si le visiteur accepte les animations et que WebGL 2 existe
-// (voir front.js). Sinon, l'image fixe (public/3d/montagne-fallback*.webp) reste affichée :
+// (voir front.js). Sinon, l'image fixe (public/3d/refuge-fallback*.webp) reste affichée :
 // c'est aussi elle qui compte pour le LCP, car elle est dans le HTML dès le départ. Elle est
 // cadrée comme la caméra au repos, donc le fondu vers le canvas ne fait rien bouger.
 //
@@ -28,7 +28,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import modelUrl from '../../3d/montagne.glb?url';
+import modelUrl from '../../3d/refuge.glb?url';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -37,13 +37,13 @@ gsap.registerPlugin(ScrollTrigger);
 // le build avec un nom hashé. En dev, three est exclu du pré-bundling (vite.config.js)
 // pour que ce chemin relatif reste valide.
 
-// Caméra de la photo : Panasonic FZ300, capteur de 6,17 mm de large, focale réelle 21,4 mm,
-// image recadrée en 4000 x 2248. Ces valeurs sont celles du script Blender : les changer
-// désaligne la photo et la géométrie.
-const PHOTO_ASPECT = 4000 / 2248;
-const HALF_TAN_H = 6.17 / 21.4 / 2; // tangente du demi-champ horizontal
+// Caméra de la photo (brentei_10.jpg) : Panasonic FZ300, focale réelle 13 mm, image
+// recadrée en 3994 x 2493, soit 6,161 mm de capteur en largeur. Ces valeurs sont celles
+// passées au script Blender : les changer désaligne la photo et la géométrie.
+const PHOTO_ASPECT = 3994 / 2493;
+const HALF_TAN_H = 6.161 / 13.0 / 2; // tangente du demi-champ horizontal
 const HALF_TAN_V = HALF_TAN_H / PHOTO_ASPECT;
-const BASE_DEPTH = 34.7; // distance du massif (il fait ~10 unités de large)
+const BASE_DEPTH = 34.7; // distance du refuge (point visé par la caméra)
 const OVERSCAN = 1.08; // marge de cadrage pour la parallaxe (même valeur que les images de repli)
 
 // Amplitude des mouvements, en unités de scène
