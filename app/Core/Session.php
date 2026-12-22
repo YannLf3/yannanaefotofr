@@ -12,7 +12,7 @@ namespace App\Core;
  *   par un formulaire d'un autre site) ;
  * - préfixe « __Host- » en HTTPS : le navigateur refuse ce cookie s'il n'est pas
  *   Secure, sur « / », sans attribut Domain → impossible à injecter depuis un
- *   autre sous-domaine de yannleflohic.fr ;
+ *   autre sous-domaine du site ;
  * - use_strict_mode : un identifiant de session inventé par un attaquant est refusé ;
  * - fichiers de session dans storage/sessions (pas le /tmp partagé du mutualisé).
  */

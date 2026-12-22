@@ -2,7 +2,7 @@
 
 Site photo de Yann et Anaé, couple de photographes amateurs : galerie par catégories, projets (récit + série), blog, page « Nous », contact. Trois langues (français, anglais, espagnol). Un back office (BO) permet à Yann et Anaé de tout modifier sans toucher au code.
 
-- Production prévue : **https://photo.yannleflohic.fr** (hébergement mutualisé Hostinger, sans SSH ni cron).
+- Production prévue : **https://yannanaefoto.fr** (hébergement mutualisé Hostinger, sans SSH ni cron).
 - Mise en ligne : voir **[docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md)**.
 
 ---
@@ -136,7 +136,7 @@ Dans l'application Claude, la configuration `php-dev` de `.claude/launch.json` l
 
 ```
 Photo/
-├── .htaccess              « Require all denied » : rien n'est servi depuis la racine du projet
+├── .htaccess              force HTTPS et le domaine nu, renvoie tout vers public/
 ├── app/                   Code PHP (espace de noms App\, autoload PSR-4)
 │   ├── Controllers/
 │   │   ├── Front/         Pages publiques
@@ -155,7 +155,7 @@ Photo/
 ├── docs/                  Cadrage, design system, journal, déploiement, logo
 ├── public/                SEULE racine web
 │   ├── index.php          Contrôleur frontal : toute requête passe par lui
-│   ├── .htaccess          HTTPS forcé, réécriture, en-têtes, cache, types MIME
+│   ├── .htaccess          réécriture, en-têtes, cache, types MIME
 │   ├── build/             Assets compilés par Vite (généré, ignoré par git)
 │   ├── 3d/                Images de repli du hero 3D
 │   ├── uploads/photos/    Photos importées (générées, ignorées par git)
@@ -184,7 +184,7 @@ Ce qui n'est **pas** dans git : `config/.env`, `vendor/`, `node_modules/`, `publ
 
 ## 5. Comment une page est servie
 
-1. **Apache** (`public/.htaccess`) force HTTPS en production, sert directement un fichier qui existe (asset, photo, favicon) et envoie tout le reste à `public/index.php`.
+1. **Apache** (`.htaccess` racine puis `public/.htaccess`) force HTTPS en production, renvoie vers `public/`, sert directement un fichier qui existe (asset, photo, favicon) et envoie tout le reste à `public/index.php`.
 2. **`public/index.php`** charge l'autoload Composer et démarre `App\Core\App`.
 3. **`App::boot`** lit `config/.env` (`Env`), la configuration (`Config`), installe le gestionnaire d'erreurs (`ErrorHandler` : tout warning devient une exception) et le journal (`Logger`).
 4. **`Router`** cherche la route dans `config/routes.php`. Les routes publiques sont préfixées par la langue (`/fr/…`) et leurs segments sont traduits (`/en/gallery`, `/es/galeria`). Une URL non normalisée reçoit une redirection 301 (`RedirectException`).
@@ -303,7 +303,7 @@ Variables de `.env` :
 |---|---|---|
 | `APP_ENV` | `local` | `production` |
 | `APP_DEBUG` | `true` | `false` |
-| `APP_URL` | `http://localhost:8000` | `https://photo.yannleflohic.fr` |
+| `APP_URL` | `http://localhost:8000` | `https://yannanaefoto.fr` |
 | `APP_KEY` | 64 caractères hexadécimaux | **une autre clé**, propre à la production |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` | base locale | base Hostinger |
 | `VITE_DEV_SERVER` | vide ou `http://localhost:5173` | vide |
@@ -429,7 +429,7 @@ Les fichiers publics vont dans `public/uploads/photos/`, dont le `.htaccess` int
 
 ## 13. Sécurité
 
-- **Seul `public/` est exposé.** Le `.htaccess` à la racine du projet refuse tout, au cas où le dossier serait atteint par une autre URL.
+- **Seul `public/` est exposé.** Le `.htaccess` à la racine du projet renvoie toute requête dans `public/` (et refuse tout si la réécriture est absente).
 - **Secrets** uniquement dans `config/.env` (droits 600 en production), jamais dans git.
 - **En-têtes** : CSP stricte avec nonce (scripts et styles), HSTS en production, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `X-Frame-Options: DENY`. Pas de `X-Powered-By`.
 - **BO** : session durcie (cookie `__Host-` en production, `HttpOnly`, `Secure`, `SameSite=Lax`), mots de passe Argon2id (bcrypt en repli), verrouillage après échecs, temps de réponse constant (pas d'énumération des comptes), CSRF + vérification de l'origine sur tout POST, `Cache-Control: no-store` et `X-Robots-Tag: noindex`.
@@ -486,7 +486,7 @@ PHPUnit couvre les parties les plus sensibles (`tests/`) : lecture du `.env`, la
 
 | Fichier | Contenu |
 |---|---|
-| `DEPLOIEMENT.md` | Mise en ligne sur Hostinger : sous-domaine, base, paquet, mises à jour, vérifications |
+| `DEPLOIEMENT.md` | Mise en ligne sur Hostinger : ajout du site, base, paquet, mises à jour, vérifications |
 | `design-system.md` | Couleurs, typographie, espacements, mouvement, logo. Source de vérité visuelle |
 | `CADRAGE.md` | Décisions de cadrage (questions Q1…), test d'utilisabilité du BO |
 | `JOURNAL.md` | Journal de bord daté, entrée la plus récente en haut |

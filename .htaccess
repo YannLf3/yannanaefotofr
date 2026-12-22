@@ -1,7 +1,26 @@
-# Racine du projet : RIEN ne doit être servi d'ici.
-#
-# Sur Hostinger, le projet est placé dans public_html/… et seul public/ sert de
-# document root au sous-domaine. Mais le domaine principal pourrait atteindre ce
-# dossier par une autre URL (yannleflohic.fr/photo-app/config/.env !).
-# Ce verrou interdit tout accès ; public/.htaccess le rouvre pour public/ seulement.
-Require all denied
+# Racine du projet = dossier web du domaine sur Hostinger (non modifiable pour un
+# domaine principal). Toute requête est renvoyée dans public/ : app/, config/,
+# storage/… ne sont donc jamais servis (/config/.env cherche public/config/.env → 404).
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Les redirections sont ICI : après le renvoi vers public/, REQUEST_URI contiendrait /public/…
+    # Une seule adresse : www → domaine nu
+    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+    RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+    # HTTPS forcé (sauf en local)
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Sans réécriture d'URL, on ferme tout plutôt que d'exposer le projet.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

@@ -1,4 +1,4 @@
-# Déploiement sur Hostinger — photo.yannleflohic.fr
+# Déploiement sur Hostinger — yannanaefoto.fr
 
 > Hébergement mutualisé Hostinger, **sans SSH ni cron** (décision de Yann) : tout se fait depuis **hPanel**, le **Gestionnaire de fichiers** et **phpMyAdmin**.
 > Pas de Node en production : les assets sont compilés en local et envoyés tout prêts.
@@ -9,7 +9,7 @@
 Premier déploiement, dans cet ordre :
 
 1. Relever la configuration PHP (§1).
-2. Créer le sous-domaine `photo.yannleflohic.fr` (§2).
+2. Ajouter le site `yannanaefoto.fr` (§2).
 3. Créer la base, les tables, le contenu de départ et les comptes (§3).
 4. Fabriquer le paquet en local (§4), l'envoyer et l'extraire (§5).
 5. Créer `config/.env` sur le serveur (§6).
@@ -38,7 +38,7 @@ npm install && composer install
 
 ## 1. Relever la configuration PHP de Hostinger
 
-hPanel → **Sites web** → *yannleflohic.fr* → **Avancé** → **Configuration PHP**.
+hPanel → **Sites web** → *yannanaefoto.fr* → **Avancé** (après le §2) → **Configuration PHP**.
 
 1. Onglet **Version PHP** : choisir **8.3**.
 2. Onglet **Extensions PHP** : vérifier que ces extensions sont cochées, puis reporter le résultat ci-dessous.
@@ -64,43 +64,20 @@ hPanel → **Sites web** → *yannleflohic.fr* → **Avancé** → **Configurati
 
 ---
 
-## 2. Créer le sous-domaine
+## 2. Ajouter le site `yannanaefoto.fr`
 
-### 2.1 Vérifier s'il existe déjà
+Le domaine est acheté chez Hostinger. Il faut aussi un **plan d'hébergement** avec une place libre pour un site (le plan de `yannleflohic.fr` convient s'il autorise plusieurs sites).
 
-hPanel → **Sites web** → *yannleflohic.fr* → **Tableau de bord** → **Domaines** → **Sous-domaines** (selon la version de hPanel, le menu peut aussi être directement **Domaines** → **Sous-domaines**).
-
-- `photo.yannleflohic.fr` n'apparaît pas : passer au §2.2.
-- Il apparaît avec le dossier `public_html/photo-app/public` : rien à faire, passer au §2.3.
-- Il apparaît avec **un autre dossier** (par exemple `public_html/photo`) : hPanel ne permet en général pas de changer le dossier d'un sous-domaine. Vérifier que ce dossier ne contient rien d'utile, **supprimer** le sous-domaine (icône corbeille), puis le recréer au §2.2. La suppression du sous-domaine ne supprime pas son dossier : l'effacer ensuite à la main dans le Gestionnaire de fichiers s'il ne sert plus.
-
-### 2.2 Le créer
-
-Dans le même écran **Sous-domaines** :
-
-1. Nom : `photo` (domaine `yannleflohic.fr`).
-2. Cocher **Dossier personnalisé** et saisir : `photo-app/public`.
-3. Valider. Le site sera servi depuis `public_html/photo-app/public/`.
-4. Ouvrir ce dossier dans le Gestionnaire de fichiers : si Hostinger y a placé un fichier d'accueil par défaut (`default.php` ou `index.html`), le supprimer. Il serait servi à la place du site.
-
-### 2.3 Vérifier le DNS
-
-- **Le domaine utilise les serveurs DNS de Hostinger** (hPanel → **Domaines** → *yannleflohic.fr* → **DNS / Serveurs de noms**, serveurs du type `ns1.dns-parking.com`) : l'enregistrement du sous-domaine est créé automatiquement. Rien à faire.
-- **Le DNS est géré ailleurs** (chez le registraire du domaine) : y ajouter un enregistrement `A` de nom `photo` qui pointe vers l'adresse IP de l'hébergement (hPanel → **Sites web** → *yannleflohic.fr* → **Tableau de bord** → détails du plan, « Adresse IP »).
-
-La propagation prend de quelques minutes à 24 h. Vérification en local :
+1. hPanel → **Sites web** → **Ajouter un site web** (ou « Créer ou migrer un site »).
+2. Choisir un site **vide / PHP-HTML** (ni WordPress ni créateur de site), puis le domaine `yannanaefoto.fr`.
+3. Le dossier du site est `domains/yannanaefoto.fr/public_html/`. Ouvrir ce dossier dans le Gestionnaire de fichiers et supprimer le fichier d'accueil par défaut (`default.php` ou `index.html`).
+4. DNS : le domaine utilise déjà les serveurs de Hostinger (`*.dns-parking.com`), les enregistrements sont créés automatiquement. La propagation peut prendre jusqu'à 24 h. Vérification :
 
 ```bash
-dig +short photo.yannleflohic.fr
+dig +short yannanaefoto.fr
 ```
 
-La commande doit afficher l'adresse IP de l'hébergement.
-
-### 2.4 Version de PHP
-
-La version de PHP se règle par site web dans hPanel (§1). Si le sous-domaine dépend du site `yannleflohic.fr`, passer en PHP 8.3 s'applique aussi au site principal : vérifier d'abord que celui-ci le supporte.
-
-**Pourquoi ce chemin `photo-app/public` ?** Seul `public/` doit être visible. Le reste du projet (`app/`, `config/`, `storage/`…) est dans `photo-app/`, hors de portée du sous-domaine. Comme `photo-app/` se trouve quand même sous `public_html/`, le fichier `.htaccess` à la racine du projet (`Require all denied`) bloque tout accès par le domaine principal, par exemple `yannleflohic.fr/photo-app/config/.env`. → Test au §7.
+Le dossier d'un domaine principal ne peut pas être changé. Le projet entier va donc dans `public_html/`, et le `.htaccess` de la racine renvoie toute requête vers `public/` : `app/`, `config/` et `storage/` ne sont jamais servis (test au §7). Il redirige aussi `www` et `http` vers `https://yannanaefoto.fr`.
 
 ---
 
@@ -166,12 +143,11 @@ Le script crée `deploy/photo-AAAAMMJJ-HHMM.zip` à partir du code **commité**.
 
 ## 5. Envoyer les fichiers
 
-hPanel → **Gestionnaire de fichiers** → `public_html/`.
+hPanel → **Gestionnaire de fichiers** → `domains/yannanaefoto.fr/public_html/`.
 
-1. Créer le dossier `photo-app` (premier envoi seulement).
-2. Entrer dans `photo-app/` → **Importer** le zip → clic droit → **Extraire** ici.
-3. Supprimer le zip après l'extraction.
-4. Vérifier la présence de `photo-app/.htaccess`, `photo-app/public/.htaccess` et `photo-app/public/uploads/.htaccess`. Les fichiers cachés s'affichent via l'option « Afficher les fichiers cachés ».
+1. **Importer** le zip → clic droit → **Extraire** ici (directement dans `public_html/`, sans sous-dossier).
+2. Supprimer le zip après l'extraction.
+3. Vérifier la présence de `public_html/.htaccess`, `public/.htaccess` et `public/uploads/.htaccess`. Les fichiers cachés s'affichent via l'option « Afficher les fichiers cachés ». **Sans le premier, le projet entier serait exposé.**
 
 **Mise à jour** : même procédure (détail au §10). L'extraction écrase le code mais ne touche **pas** à `config/.env` (absent du zip), ni à `public/uploads/` et `storage/`.
 
@@ -179,12 +155,12 @@ hPanel → **Gestionnaire de fichiers** → `public_html/`.
 
 ## 6. Créer `config/.env` sur le serveur
 
-Dans le Gestionnaire de fichiers : `photo-app/config/` → **Nouveau fichier** `.env`. Contenu (modèle : `config/.env.example`) :
+Dans le Gestionnaire de fichiers : `public_html/config/` → **Nouveau fichier** `.env`. Contenu (modèle : `config/.env.example`) :
 
 ```ini
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://photo.yannleflohic.fr
+APP_URL=https://yannanaefoto.fr
 APP_KEY=
 DB_HOST=localhost
 DB_PORT=3306
@@ -207,27 +183,27 @@ php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'
 
 ## 7. SSL et vérifications
 
-hPanel → **Sécurité** → **SSL** : vérifier que le certificat (gratuit) couvre `photo.yannleflohic.fr`, sinon l'installer. Hostinger l'émet en général tout seul quelques minutes après la création du sous-domaine, une fois le DNS propagé (§2.3). Le passage en HTTPS est forcé par `public/.htaccess`.
+hPanel → **Sécurité** → **SSL** : vérifier que le certificat (gratuit) couvre `yannanaefoto.fr`, sinon l'installer. Hostinger l'émet en général tout seul quelques minutes après la création du site, une fois le DNS propagé (§2.3). Le passage en HTTPS est forcé par `public/.htaccess`.
 
 Checklist après chaque mise en ligne :
 
 | Test | Résultat attendu |
 |---|---|
-| `http://photo.yannleflohic.fr/` | redirige vers `https://…/fr/` (ou `/en/`, `/es/` selon le navigateur) |
-| `https://photo.yannleflohic.fr/en/` et `/es/` | page dans la bonne langue |
-| `https://photo.yannleflohic.fr/fr/page-qui-nexiste-pas` | page 404 en français |
-| `https://yannleflohic.fr/photo-app/config/.env` | **403 Interdit** (jamais le contenu !) |
-| `https://photo.yannleflohic.fr/.env` | 403 ou 404 |
-| `https://photo.yannleflohic.fr/build/.vite/manifest.json` | 403 |
+| `http://yannanaefoto.fr/` | redirige vers `https://…/fr/` (ou `/en/`, `/es/` selon le navigateur) |
+| `https://yannanaefoto.fr/en/` et `/es/` | page dans la bonne langue |
+| `https://yannanaefoto.fr/fr/page-qui-nexiste-pas` | page 404 en français |
+| `https://yannanaefoto.fr/config/.env` | **403 Interdit** (jamais le contenu !) |
+| `https://yannanaefoto.fr/.env` | 403 ou 404 |
+| `https://yannanaefoto.fr/build/.vite/manifest.json` | 403 |
 | En-têtes (outil de dev du navigateur → Réseau) | `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options` présents |
 | En-têtes de la page d'accueil | **pas** de `X-Powered-By` (la version de PHP ne doit pas apparaître) |
-| `https://photo.yannleflohic.fr/build/assets/traversee-….glb` (onglet Réseau) | `Cache-Control: public, max-age=31536000, immutable` ; type `model/gltf-binary` |
+| `https://yannanaefoto.fr/build/assets/traversee-….glb` (onglet Réseau) | `Cache-Control: public, max-age=31536000, immutable` ; type `model/gltf-binary` |
 | Accueil sur téléphone | l'image fixe du refuge s'affiche tout de suite, puis la scène 3D ; le défilement traverse le vallon |
 | Formulaire de contact (message d'essai) | « Message envoyé », puis le message apparaît dans le BO → Messages (aucun e-mail n'est envoyé) |
-| `https://photo.yannleflohic.fr/sitemap.xml` | liste les pages dans les trois langues |
-| `https://photo.yannleflohic.fr/robots.txt` | répond, exclut `/admin` et indique le sitemap |
+| `https://yannanaefoto.fr/sitemap.xml` | liste les pages dans les trois langues |
+| `https://yannanaefoto.fr/robots.txt` | répond, exclut `/admin` et indique le sitemap |
 | Onglet du navigateur | le favicon (« À » sur carré encre) s'affiche ; `/favicon.ico` et `/site.webmanifest` répondent 200 |
-| `https://photo.yannleflohic.fr/admin` | redirige vers la page de connexion ; la connexion avec un compte créé au §3 fonctionne |
+| `https://yannanaefoto.fr/admin` | redirige vers la page de connexion ; la connexion avec un compte créé au §3 fonctionne |
 | Pied de page | le lien Instagram mène à `@yannanaefotofr` |
 | BO → **Sauvegarde** → « Télécharger la base » | un fichier `atny-base-AAAA-MM-JJ.sql` se télécharge (si l'archive des photos échoue : activer l'extension `zip` dans hPanel → Avancé → Configuration PHP) |
 | BO → fiche d'un article en brouillon → **Aperçu sur le site** | la page s'affiche avec le bandeau « Aperçu » ; la même adresse publique répond 404 |
@@ -257,7 +233,7 @@ Le BO envoie les photos une par une : seule la limite **par fichier** compte. R�
 Le code est prêt (phase 6 terminée). Restent les contenus et les comptes, à faire dans cet ordre :
 
 1. Créer le premier compte (§3, « Comptes de Yann et d'Anaé »). Le second peut ensuite se créer depuis le BO, page **Comptes**.
-2. Relire dans le BO les textes rédigés en premier jet le 10/12/2026 : page Nous, pied de page, mentions légales et confidentialité (vérifier en particulier le code postal 36250 de Saint-Maur et l'adresse e-mail). Écrire l'intro de la page Contact. Les mentions légales sont obligatoires avant l'ouverture au public.
+2. Relire dans le BO les textes rédigés en premier jet le 10/12/2026 : page Nous, pied de page, mentions légales et confidentialité (vérifier en particulier le téléphone de Hostinger auprès de son support, le code postal 36250 de Saint-Maur et l'adresse e-mail). Écrire l'intro de la page Contact. Les mentions légales sont obligatoires avant l'ouverture au public.
 3. Donner une description française à chaque photo importée : sans elle, la photo reste invisible sur le site.
 4. Faire passer le test d'utilisabilité du BO à Anaé (`CADRAGE.md` §2) et corriger ce qui bloque.
 5. Envoyer le paquet (§4 et §5), puis dérouler la checklist du §7.
@@ -267,7 +243,7 @@ Le code est prêt (phase 6 terminée). Restent les contenus et les comptes, à f
 
 ## 9. En cas de problème
 
-- **Page blanche ou erreur 500** : lire `photo-app/storage/logs/app-AAAA-MM-JJ.log` (une ligne JSON par erreur, avec l'identifiant `request_id` qu'on retrouve dans l'en-tête `X-Request-Id`).
+- **Page blanche ou erreur 500** : lire `public_html/storage/logs/app-AAAA-MM-JJ.log` (une ligne JSON par erreur, avec l'identifiant `request_id` qu'on retrouve dans l'en-tête `X-Request-Id`).
 - **Erreur 503** : la base ne répond pas → vérifier `DB_*` dans `.env`.
 - **Styles absents** : le dossier `public/build/` manque. Refaire `npm run package` et renvoyer le zip.
 
@@ -304,6 +280,6 @@ Le code est prêt (phase 6 terminée). Restent les contenus et les comptes, à f
 
 Pour suivre l'indexation et accélérer la prise en compte du site :
 
-1. Aller sur https://search.google.com/search-console et ajouter une propriété de type **Préfixe de l'URL** : `https://photo.yannleflohic.fr/`.
-2. Choisir la validation par **enregistrement DNS** : copier la valeur `TXT` fournie par Google, puis l'ajouter dans hPanel → **Domaines** → *yannleflohic.fr* → **DNS** (type `TXT`, nom `@` ou `photo` selon ce que Google indique). Cette méthode ne demande aucune modification du code.
+1. Aller sur https://search.google.com/search-console et ajouter une propriété de type **Préfixe de l'URL** : `https://yannanaefoto.fr/`.
+2. Choisir la validation par **enregistrement DNS** : copier la valeur `TXT` fournie par Google, puis l'ajouter dans hPanel → **Domaines** → *yannanaefoto.fr* → **DNS** (type `TXT`, nom `@`). Cette méthode ne demande aucune modification du code.
 3. Une fois la propriété validée : **Sitemaps** → saisir `sitemap.xml` → **Envoyer**.

@@ -1,4 +1,4 @@
-# Document root du sous-domaine photo.yannleflohic.fr
+# Dossier public de yannanaefoto.fr (tout y est renvoyé par le .htaccess de la racine)
 # (Hostinger = LiteSpeed, compatible avec ces directives Apache)
 
 Options -Indexes -MultiViews
@@ -9,12 +9,6 @@ Require all granted
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-
-    # HTTPS forcé (sauf en local)
-    RewriteCond %{HTTPS} !=on
-    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
-    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
-    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
     # Fichiers cachés (.env, .git…) interdits, sauf .well-known (certificat SSL)
     RewriteRule (^|/)\.(?!well-known/) - [F,L]

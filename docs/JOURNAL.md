@@ -4,6 +4,15 @@
 
 ---
 
+## 22/12/2026 — Vérification avant mise en ligne (yannanaefoto.fr)
+
+- Domaine : yannanaefoto.fr (domaine principal) au lieu du sous-domaine. Le `.htaccess` racine renvoie tout vers `public/` ; redirections www et HTTPS déplacées à la racine. Testé avec Apache local.
+- Lighthouse (12 pages, mobile et bureau) : accessibilité, bonnes pratiques et SEO à 100.
+- Légal : hébergeur complet, droit à l'image, bases légales, journaux et empreinte IP ; textes de présentation revus.
+- Performance mobile (Apache local compressé) : 99-100. Texte légal et grille photo plus masqués avant l'animation, GSAP/three.js chargés après la page, photo principale en priorité haute.
+- Projets d'exemple du contenu de départ passés en brouillon (photos d'exemple).
+- Reste à faire par Yann : photos personnelles seulement, confirmer le téléphone de Hostinger.
+
 ## 2026-12-10 — Editor.js sur tous les textes longs du BO
 
 Constat (demande de Yann de vérifier) : Editor.js n'était branché que sur le récit des projets et le corps des articles. Les autres textes longs étaient des `<textarea>` en texte brut avec des conventions à connaître (ligne vide, « ## », `*italique*`).

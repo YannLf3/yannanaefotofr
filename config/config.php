@@ -13,7 +13,7 @@ return [
         'env'      => Env::get('APP_ENV', 'production'),
         'debug'    => Env::bool('APP_DEBUG', false),
         // URL canonique : sert aux <link rel="canonical">, hreflang, sitemap.
-        'url'      => rtrim(Env::get('APP_URL', 'https://photo.yannleflohic.fr'), '/'),
+        'url'      => rtrim(Env::get('APP_URL', 'https://yannanaefoto.fr'), '/'),
         'key'      => Env::get('APP_KEY', ''),
         'timezone' => 'Europe/Paris',
     ],
