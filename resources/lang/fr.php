@@ -45,6 +45,12 @@ return [
         'list'   => 'Langues disponibles',
     ],
 
+    'wip' => [
+        'title' => 'Site en construction',
+        'text'  => 'Notre site est en cours de création. Il sera bientôt complet, avec tout son contenu.',
+        'close' => 'J’ai compris',
+    ],
+
     'a11y' => [
         'skip_to_content' => 'Aller au contenu',
         'external_link'   => '(s’ouvre dans un nouvel onglet)',

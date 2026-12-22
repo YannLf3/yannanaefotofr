@@ -39,6 +39,12 @@ return [
         'list'   => 'Idiomas disponibles',
     ],
 
+    'wip' => [
+        'title' => 'Sitio en construcción',
+        'text'  => 'Nuestro sitio está en construcción. Pronto estará completo, con todo su contenido.',
+        'close' => 'Entendido',
+    ],
+
     'a11y' => [
         'skip_to_content' => 'Ir al contenido',
         'external_link'   => '(se abre en una pestaña nueva)',

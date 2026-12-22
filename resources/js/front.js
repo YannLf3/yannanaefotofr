@@ -6,8 +6,10 @@ import { initLangMenu } from './modules/lang-menu.js';
 import { initDonateBeacon } from './modules/donate-beacon.js';
 import { initLightbox } from './modules/lightbox.js';
 import { initPhotoGrids } from './modules/photo-grid.js';
+import { initWip } from './modules/wip.js';
 
 await loadPopoverPolyfill();
+initWip(document.querySelector('[data-wip]'));
 initSiteNav(document.querySelector('[data-site-header]'));
 initLangMenu(document.querySelector('.lang-menu'));
 initDonateBeacon(document.querySelectorAll('[data-donate-link]'));

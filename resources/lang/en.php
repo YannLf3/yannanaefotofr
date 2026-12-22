@@ -39,6 +39,12 @@ return [
         'list'   => 'Available languages',
     ],
 
+    'wip' => [
+        'title' => 'Site under construction',
+        'text'  => 'Our website is still being built. It will soon be complete, with all its content.',
+        'close' => 'Got it',
+    ],
+
     'a11y' => [
         'skip_to_content' => 'Skip to content',
         'external_link'   => '(opens in a new tab)',

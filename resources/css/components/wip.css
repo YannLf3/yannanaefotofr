@@ -1,0 +1,24 @@
+/* Annonce « site en construction » (partials/wip.php) */
+.wip {
+  inline-size: min(28rem, 100% - 2 * var(--margin));
+  margin: auto;
+  padding: var(--s-7) var(--s-6);
+  border: 1px solid var(--c-taupe);
+  background: var(--c-cream);
+  color: var(--c-ink);
+  text-align: center;
+}
+
+.wip::backdrop {
+  background: rgb(33 29 32 / .6);
+}
+
+.wip__title {
+  margin-block-end: var(--s-4);
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+}
+
+.wip .button {
+  margin-block-start: var(--s-6);
+}
