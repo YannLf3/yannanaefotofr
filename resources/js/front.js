@@ -17,6 +17,15 @@ initPhotoGrids(document.querySelectorAll('.photo-grid'));
 // Couche de mouvement : téléchargée seulement si le visiteur accepte les animations
 // (classe .motion posée dans le <head>). Les autres ne chargent ni GSAP ni Lenis.
 if (document.documentElement.classList.contains('motion')) {
+  // GSAP et Lenis après la page et ses polices (1,5 s au plus) : sinon ils retardent
+  // l'affichage du texte sur mobile. En dessous des 3 s du filet de sécurité du <head>.
+  await Promise.race([
+    // Dans l'ordre : page chargée, une image peinte (les polices sont alors demandées),
+    // polices prêtes, texte repeint.
+    pageLoaded().then(painted).then(() => document.fonts.ready).then(painted),
+    new Promise((done) => setTimeout(done, 1500)),
+  ]);
+  await idle();
   const [{ initMotion }, { initLetterRoll }, { initCursor }] = await Promise.all([
     import('./modules/motion.js'),
     import('./modules/letter-roll.js'),
@@ -40,10 +49,28 @@ if (document.documentElement.classList.contains('motion')) {
       });
     }
     if (galleryGrid) {
+      // Effet décoratif et lourd (three.js) : après le chargement de la page, au repos.
+      await pageLoaded();
+      await idle();
       const { initGalleryWebGL } = await import('./modules/gallery-webgl.js');
       initGalleryWebGL(galleryGrid, lenis);
     }
   }
+}
+
+function pageLoaded() {
+  if (document.readyState === 'complete') return Promise.resolve();
+  return new Promise((done) => window.addEventListener('load', done, { once: true }));
+}
+
+function painted() {
+  return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+}
+
+function idle() {
+  return new Promise((done) => ('requestIdleCallback' in window
+    ? requestIdleCallback(done, { timeout: 500 })
+    : setTimeout(done, 100)));
 }
 
 function supportsWebGL2() {
