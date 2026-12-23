@@ -6,12 +6,11 @@
  *
  * @var list<array<string, mixed>> $photos
  * @var int|null                   $eagerCount nombre de vignettes chargées tout de suite (haut de page)
- * @var bool|null                  $webgl      rendu WebGL par-dessus la grille (pages catégories, voir gallery-webgl.js)
  */
 use App\Core\Picture;
 use App\Models\Photo;
 ?>
-<ul class="photo-grid" <?= ($eagerCount ?? 3) > 0 ? '' : 'data-reveal="grid" ' ?>role="list" data-lightbox-gallery<?= !empty($webgl) ? ' data-gallery-webgl' : '' ?>>
+<ul class="photo-grid" <?= ($eagerCount ?? 3) > 0 ? '' : 'data-reveal="grid" ' ?>role="list" data-lightbox-gallery>
 <?php foreach ($photos as $i => $photo): ?>
     <li class="photo-grid__item <?= e(Picture::ratioClass($photo)) ?>">
         <a class="photo-grid__link" href="<?= e(Photo::url((string) $photo['file_key'], 2400)) ?>"

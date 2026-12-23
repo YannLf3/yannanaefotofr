@@ -4,6 +4,10 @@
 
 ---
 
+## 23/12/2026 — Galerie : effet de déformation retiré
+
+- Plus de rendu WebGL sur les pages de catégorie (`gallery-webgl.js` supprimé) : la déformation au défilement provoquait un saut visible. La scène 3D de l'accueil reste.
+
 ## 23/12/2026 — Site lisible par les agents IA
 
 - `/llms.txt`, Markdown sur demande (`Accept: text/markdown`), en-tête `Link`, `Content-Signal` (recherche oui, entraînement non), `lastmod` sur tout le sitemap.
