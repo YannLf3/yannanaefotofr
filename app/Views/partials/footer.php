@@ -20,7 +20,8 @@ $credits = trim((string) ($footer['credits'] ?? ''));
 $donateLabel = trim((string) ($footer['donate_label'] ?? ''));
 $donationUrl = (string) Setting::get('donation_url');
 
-$navItems = ['about' => 'nav.about', 'gallery' => 'nav.gallery', 'projects' => 'nav.projects', 'blog' => 'nav.blog', 'contact' => 'nav.contact'];
+$contactEmail = (string) Setting::get('contact_email');
+$navItems = ['about' => 'footer.about', 'gallery' => 'nav.gallery', 'projects' => 'nav.projects', 'blog' => 'nav.blog', 'contact' => 'nav.contact'];
 $socials = array_filter([
     'facebook'  => Setting::get('social_facebook'),
     'x'         => Setting::get('social_x'),
@@ -72,6 +73,9 @@ $socials = array_filter([
                 <a href="<?= e(route('legal')) ?>"><?= e(t('footer.legal')) ?></a>
                 <a href="<?= e(route('privacy')) ?>"><?= e(t('footer.privacy')) ?></a>
             </nav>
+<?php if ($contactEmail !== ''): ?>
+            <p class="site-footer__contact"><a href="mailto:<?= e($contactEmail) ?>"><?= e($contactEmail) ?></a></p>
+<?php endif; ?>
             <p class="site-footer__copyright"><?= e(t('footer.copyright', ['year' => date('Y'), 'name' => brand('name')])) ?></p>
 <?php if ($credits !== ''): ?>
             <p class="site-footer__credits"><?= e($credits) ?></p>

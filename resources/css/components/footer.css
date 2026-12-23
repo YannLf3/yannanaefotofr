@@ -111,6 +111,14 @@
   flex-basis: 100%;
 }
 
+.site-footer__contact {
+  flex-basis: 100%;
+}
+
+.site-footer__contact a {
+  font-size: var(--fs-small);
+}
+
 @media (max-width: 52rem) {
   .site-footer__inner {
     grid-template-columns: 1fr 1fr;

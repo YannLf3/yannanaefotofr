@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Controllers\Admin;
+use App\Controllers\Front\AgentController;
 use App\Controllers\Front\BeaconController;
 use App\Controllers\Front\BlogController;
 use App\Controllers\Front\ContactController;
@@ -44,6 +45,11 @@ return static function (Router $router): void {
 
     $router->global('GET', '/sitemap.xml', 'sitemap', [SeoController::class, 'sitemap']);
     $router->global('GET', '/robots.txt', 'robots', [SeoController::class, 'robots']);
+
+    // Agents IA : résumé du site, fiche et serveur MCP en lecture seule (sans session ni cookie)
+    $router->global('GET', '/llms.txt', 'llms', [AgentController::class, 'llms']);
+    $router->global('GET', '/.well-known/mcp/server-card.json', 'mcp.card', [AgentController::class, 'serverCard']);
+    $router->global('POST', '/mcp', 'mcp', [AgentController::class, 'mcp']);
 
     // Compteur de clics Patreon (sendBeacon, sans cookie)
     $router->global('POST', '/api/beacon/donate', 'beacon.donate', [BeaconController::class, 'donate']);

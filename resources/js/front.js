@@ -7,7 +7,9 @@ import { initDonateBeacon } from './modules/donate-beacon.js';
 import { initLightbox } from './modules/lightbox.js';
 import { initPhotoGrids } from './modules/photo-grid.js';
 import { initWip } from './modules/wip.js';
+import { initWebMcp } from './modules/webmcp.js';
 
+initWebMcp(); // au plus tôt : les agents lisent les outils au chargement
 await loadPopoverPolyfill();
 initWip(document.querySelector('[data-wip]'));
 initSiteNav(document.querySelector('[data-site-header]'));

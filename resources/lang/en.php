@@ -51,6 +51,7 @@ return [
     ],
 
     'footer' => [
+        'about'     => 'About us',
         'nav'       => 'Site map',
         'copyright' => '© :year :name. All rights reserved.',
         'legal'     => 'Legal notice',

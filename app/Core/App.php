@@ -116,7 +116,7 @@ final class App
                 }
             }
 
-            return $this->privateHeaders($response, $route);
+            return $this->agentFriendly($this->privateHeaders($response, $route), $request, $route);
         } catch (RedirectException $e) {
             return Response::redirect($e->location, 301);
         } catch (HttpException $e) {
@@ -130,6 +130,30 @@ final class App
 
             return $this->errorResponse(500, $request, [], $e);
         }
+    }
+
+    /**
+     * Pages publiques : annonce /llms.txt (en-tête Link) et sert le Markdown aux
+     * agents qui le demandent. Les navigateurs ne le demandent jamais.
+     *
+     * @param array<string, mixed> $route
+     */
+    private function agentFriendly(Response $response, Request $request, array $route): Response
+    {
+        if ($route['lang'] === null && $route['name'] !== 'root') {
+            return $response;
+        }
+        $response->withHeader('Link', '</llms.txt>; rel="describedby"; type="text/markdown", </sitemap.xml>; rel="sitemap"; type="application/xml"');
+        if ($route['lang'] === null || $response->status !== 200 || !in_array($request->method, ['GET', 'HEAD'], true)) {
+            return $response;
+        }
+        $response->withHeader('Vary', 'Accept');
+        if (str_contains($request->header('accept'), 'text/markdown')) {
+            $response->body = Markdown::fromHtml($response->body, (string) Config::get('app.url'));
+            $response->withHeader('Content-Type', 'text/markdown; charset=UTF-8');
+        }
+
+        return $response;
     }
 
     /**

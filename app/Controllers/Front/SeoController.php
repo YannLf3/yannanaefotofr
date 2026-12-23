@@ -9,6 +9,7 @@ use App\Core\Config;
 use App\Core\Request;
 use App\Core\Response;
 use App\Models\Category;
+use App\Models\LastModified;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Translation;
@@ -33,12 +34,13 @@ final class SeoController extends Controller
         $codes = $this->app->i18n->codes();
         $groups = []; // chaque groupe : [lang => chemin], + lastmod facultatif
 
+        $pageDates = LastModified::pages();
         foreach (self::STATIC_ROUTES as $route) {
             $urls = [];
             foreach ($codes as $lang) {
                 $urls[$lang] = $router->url($route, [], $lang);
             }
-            $groups[] = ['urls' => $urls, 'lastmod' => null];
+            $groups[] = ['urls' => $urls, 'lastmod' => $pageDates[$route] ?? null];
         }
 
         // Slugs lus en une requête par type (et non une par catégorie, projet ou article)
@@ -46,14 +48,16 @@ final class SeoController extends Controller
 
         $categories = Category::all();
         $slugs = Translation::slugsMany(Category::TABLE_TR, 'category_id', $ids($categories));
+        $dates = LastModified::categories();
         foreach ($categories as $cat) {
-            $groups[] = ['urls' => $this->slugUrls('gallery.category', $slugs[(int) $cat['id']] ?? []), 'lastmod' => null];
+            $groups[] = ['urls' => $this->slugUrls('gallery.category', $slugs[(int) $cat['id']] ?? []), 'lastmod' => $dates[(int) $cat['id']] ?? null];
         }
 
         $projects = Project::published($this->app->i18n->default());
         $slugs = Translation::slugsMany(Project::TABLE_TR, 'project_id', $ids($projects));
+        $dates = LastModified::projects();
         foreach ($projects as $project) {
-            $groups[] = ['urls' => $this->slugUrls('projects.show', $slugs[(int) $project['id']] ?? []), 'lastmod' => null];
+            $groups[] = ['urls' => $this->slugUrls('projects.show', $slugs[(int) $project['id']] ?? []), 'lastmod' => $dates[(int) $project['id']] ?? null];
         }
 
         $posts = Post::onlineIds();
@@ -91,7 +95,7 @@ final class SeoController extends Controller
     public function robots(Request $request): Response
     {
         $base = rtrim((string) Config::get('app.url'), '/');
-        $body = "User-agent: *\nDisallow: /admin\nDisallow: /api/\n\nSitemap: {$base}/sitemap.xml\n";
+        $body = "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nDisallow: /admin\nDisallow: /api/\n\nSitemap: {$base}/sitemap.xml\n";
 
         return (new Response($body, 200, ['Content-Type' => 'text/plain; charset=UTF-8']))
             ->withHeader('Cache-Control', 'public, max-age=86400');

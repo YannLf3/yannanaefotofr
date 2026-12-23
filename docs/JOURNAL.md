@@ -4,6 +4,13 @@
 
 ---
 
+## 23/12/2026 — Site lisible par les agents IA
+
+- `/llms.txt`, Markdown sur demande (`Accept: text/markdown`), en-tête `Link`, `Content-Signal` (recherche oui, entraînement non), `lastmod` sur tout le sitemap.
+- Serveur MCP en lecture seule (`POST /mcp`, fiche dans `/.well-known/mcp/server-card.json`) et deux outils WebMCP.
+- Pied de page : lien « À propos » et e-mail de contact cliquable (réglage `contact_email`). JSON-LD enrichi.
+- Pas de téléphone ni d'adresse publiés : aucun n'est défini pour le site, on n'en invente pas.
+
 ## 23/12/2026 — Blog : galerie de 15 photos par article
 
 - Migration 011 (`post_photos`), cases à cocher dans le formulaire d'article (limite contrôlée en JS et côté serveur), galerie avec visionneuse sous le texte.

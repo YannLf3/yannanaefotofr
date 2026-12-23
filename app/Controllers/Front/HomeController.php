@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Front;
 
 use App\Controllers\Controller;
+use App\Core\Picture;
 use App\Core\Request;
 use App\Core\Response;
 use App\Models\Category;
@@ -41,6 +42,24 @@ final class HomeController extends Controller
 
         $baseUrl = rtrim((string) config('app.url'), '/');
 
+        $email = (string) Setting::get('contact_email');
+
+        // Photos de l'accueil et projets mis en avant, décrits pour les moteurs et les agents
+        $gallery = array_values(array_map(static fn (array $p): array => [
+            '@type'      => 'ImageObject',
+            'contentUrl' => Picture::absoluteUrl($p),
+            'name'       => (string) ($p['alt'] ?? ''),
+        ], array_slice($photos, 0, 12)));
+        $projectItems = [];
+        foreach ($projects as $i => $project) {
+            $projectItems[] = [
+                '@type'    => 'ListItem',
+                'position' => $i + 1,
+                'name'     => (string) $project['title'],
+                'url'      => $baseUrl . route('projects.show', ['slug' => (string) $project['slug']]),
+            ];
+        }
+
         return $this->render('front/home', [
             'title'       => null, // accueil : « Nom du site — sous-titre »
             // Texte du BO non traduit : description fixe dans la langue de la page
@@ -65,6 +84,26 @@ final class HomeController extends Controller
                     Setting::get('social_facebook'),
                     Setting::get('social_x'),
                 ])),
+            ] + ($email === '' ? [] : [
+                'email'        => $email,
+                'contactPoint' => [
+                    '@type'             => 'ContactPoint',
+                    'contactType'       => 'customer support',
+                    'email'             => $email,
+                    'url'               => $baseUrl . route('contact'),
+                    'availableLanguage' => $this->app->i18n->codes(),
+                ],
+            ]), [
+                '@context' => 'https://schema.org',
+                '@type'    => 'ImageGallery',
+                'name'     => brand('name'),
+                'url'      => $baseUrl . route('gallery'),
+                'image'    => $gallery,
+            ], [
+                '@context'        => 'https://schema.org',
+                '@type'           => 'ItemList',
+                'name'            => t('nav.projects'),
+                'itemListElement' => $projectItems,
             ]],
             's'           => $s,
             'categories'  => $categories,

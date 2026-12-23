@@ -28,6 +28,12 @@ final class PageController extends FrontController
                 ? t('about.description')
                 : (RichText::plainText((string) $s['intro']['body']) ?: t('about.description')),
             'ogImage'     => $photos[(int) ($s['intro']['photo_id'] ?? 0)] ?? null,
+            'jsonLd'      => [[
+                '@context' => 'https://schema.org',
+                '@type'    => 'AboutPage',
+                'name'     => t('about.title'),
+                'url'      => rtrim((string) config('app.url'), '/') . route('about'),
+            ]],
             's'           => $s,
             'photos'      => $photos,
             'default'     => $this->app->i18n->default(),
