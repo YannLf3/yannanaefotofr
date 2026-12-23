@@ -39,10 +39,10 @@ return [
         'pass' => Env::get('DB_PASS', ''),
     ],
 
-    // Traduction proposée dans l'admin (Azure Translator). Clé vide = bouton masqué.
+    // Traduction proposée dans l'admin (script Google Apps Script). Vide = bouton masqué.
     'translator' => [
-        'key'    => Env::get('AZURE_TRANSLATOR_KEY', ''),
-        'region' => Env::get('AZURE_TRANSLATOR_REGION', ''),
+        'url' => Env::get('TRANSLATOR_URL', ''),
+        'key' => Env::get('TRANSLATOR_KEY', ''),
     ],
 
     'vite' => [

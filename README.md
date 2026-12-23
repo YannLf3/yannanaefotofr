@@ -307,7 +307,7 @@ Variables de `.env` :
 | `APP_KEY` | 64 caractères hexadécimaux | **une autre clé**, propre à la production |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` | base locale | base Hostinger |
 | `VITE_DEV_SERVER` | vide ou `http://localhost:5173` | vide |
-| `AZURE_TRANSLATOR_KEY`, `AZURE_TRANSLATOR_REGION` | facultatif (vide = pas de traduction) | clé Azure Translator |
+| `TRANSLATOR_URL`, `TRANSLATOR_KEY` | facultatif (vide = pas de traduction) | script Google Apps Script |
 
 ---
 

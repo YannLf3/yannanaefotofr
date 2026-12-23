@@ -183,18 +183,19 @@ php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'
 
 ### Traduction automatique (facultatif)
 
-Le bouton « Proposer la traduction » de l'admin utilise Azure Translator. Sans clé, il est masqué.
+Le bouton « Proposer la traduction » de l'admin utilise un script Google Apps Script personnel (gratuit, quota quotidien). Sans configuration, il est masqué.
 
-1. Sur <https://portal.azure.com> (compte étudiant) : **Créer une ressource** → **Translator** → niveau tarifaire **Free F0**, région **Global** (ou une région proche si « Global » est refusée).
-2. Dans la ressource : **Clés et point de terminaison** → copier **CLÉ 1** et **Emplacement/Région**.
-3. Ajouter dans `config/.env` du serveur :
+1. Générer une clé (Terminal) : `openssl rand -hex 24`.
+2. Sur <https://script.google.com> : **Nouveau projet**, coller le contenu de `docs/traduction-apps-script.gs`, remplacer `COLLEZ_ICI_VOTRE_CLE` par la clé, enregistrer.
+3. **Déployer** → **Nouveau déploiement** → type **Application Web**. Exécuter en tant que : **Moi**. Qui a accès : **Tout le monde**. Puis autoriser le script (« Paramètres avancés » → « Accéder au projet » : c'est votre propre script).
+4. Copier l'URL de l'application Web (elle finit par `/exec`) et ajouter dans `config/.env` du serveur :
 
 ```ini
-AZURE_TRANSLATOR_KEY=
-AZURE_TRANSLATOR_REGION=
+TRANSLATOR_URL=
+TRANSLATOR_KEY=
 ```
 
-La clé ne se partage pas et ne se commite jamais. En cas de fuite : **Régénérer la clé** dans Azure.
+L'URL et la clé ne se partagent pas et ne se commitent jamais. En cas de fuite : changer la clé dans le script, **redéployer** (nouvelle version) et mettre `.env` à jour.
 
 ---
 

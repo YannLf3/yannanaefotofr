@@ -14,14 +14,15 @@ final class TranslatorTest extends TestCase
     {
         $calls = [];
 
-        return new Translator('cle', 'francecentral', function (string $url, array $headers, string $body) use (&$calls): array {
-            $calls[] = ['url' => $url, 'headers' => $headers, 'body' => $body];
-            preg_match_all('/to=([a-z]+)/', $url, $m);
-            $items = array_map(fn (array $item) => [
-                'translations' => array_map(fn ($to) => ['to' => $to, 'text' => $to . ':' . $item['Text']], $m[1]),
-            ], json_decode($body, true));
+        return new Translator('https://script.google.com/x/exec', 'cle', function (string $url, string $body) use (&$calls): array {
+            $calls[] = ['url' => $url, 'body' => $body];
+            $data = json_decode($body, true);
+            $translations = [];
+            foreach ($data['to'] as $to) {
+                $translations[$to] = array_map(fn (string $text) => $to . ':' . $text, $data['texts']);
+            }
 
-            return [200, (string) json_encode($items)];
+            return [200, (string) json_encode(['translations' => $translations])];
         });
     }
 
@@ -50,7 +51,8 @@ final class TranslatorTest extends TestCase
         self::assertSame('es:deux', $es[1]['data']['items'][0]['items'][0]['content']);
         self::assertSame('es:cité', $es[2]['data']['text']);
         self::assertSame('', $es[2]['data']['caption']);
-        self::assertContains('Ocp-Apim-Subscription-Region: francecentral', $calls[0]['headers']);
+        self::assertSame('cle', json_decode($calls[0]['body'], true)['key']);
+        self::assertStringNotContainsString('cle', $calls[0]['url']);
     }
 
     public function testLongContentIsSplitIntoSeveralCalls(): void
@@ -67,14 +69,14 @@ final class TranslatorTest extends TestCase
 
     public function testServiceErrorThrowsWithoutLeakingTheKey(): void
     {
-        $translator = new Translator('secret', '', fn () => [401, '{"error":{}}']);
+        $translator = new Translator('https://script.google.com/x/exec', 'secret', fn () => [200, '{"error":"forbidden"}']);
 
         try {
             $translator->fields([['name' => 'a', 'rich' => false, 'value' => 'x']], ['en']);
             self::fail('Exception attendue.');
         } catch (\RuntimeException $e) {
             self::assertStringNotContainsString('secret', $e->getMessage());
-            self::assertSame(401, $e->getCode());
+            self::assertSame(403, $e->getCode());
         }
     }
 }

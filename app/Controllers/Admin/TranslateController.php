@@ -36,8 +36,8 @@ final class TranslateController extends AdminController
         } catch (\RuntimeException $e) {
             Logger::error($e->getMessage());
             $message = match ($e->getCode()) {
-                401, 403 => 'La clé de traduction est refusée : vérifiez la clé et la région dans config/.env.',
-                429      => 'Trop de demandes de traduction : réessayez dans une minute.',
+                403      => 'La clé de traduction est refusée : elle doit être identique dans le script et dans config/.env.',
+                429      => 'Quota de traduction atteint : réessayez demain.',
                 default  => 'Le service de traduction ne répond pas. Réessayez plus tard.',
             };
 

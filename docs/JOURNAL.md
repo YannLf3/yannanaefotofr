@@ -4,11 +4,11 @@
 
 ---
 
-## 23/12/2026 — BO : traduction proposée (Azure Translator)
+## 23/12/2026 — BO : traduction proposée (Google Apps Script)
 
 - Bouton « Proposer la traduction » sur les formulaires multilingues : remplit les champs vides EN/ES à partir du français (texte riche compris), sans rien enregistrer.
-- Appel depuis le serveur (`app/Core/Translator.php`, `POST /admin/traduire`, connexion + CSRF) ; la clé reste dans `config/.env`. Sans clé, le bouton est masqué.
-- Vérifié avec un faux service (tests) et une fausse clé (message d'erreur) ; pas encore avec une vraie clé.
+- Appel depuis le serveur (`app/Core/Translator.php`, `POST /admin/traduire`, connexion + CSRF) vers `docs/traduction-apps-script.gs`, protégé par une clé partagée dans `config/.env`. Azure abandonné (restrictions de région du compte étudiant).
+- Vérifié avec de faux services (tests) ; pas encore avec le vrai script déployé.
 
 ## 23/12/2026 — BO : lieux des photos reproposés
 

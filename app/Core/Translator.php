@@ -5,41 +5,42 @@ declare(strict_types=1);
 namespace App\Core;
 
 /**
- * Traduction proposée dans le back office, via Azure Translator (API v3.0).
+ * Traduction proposée dans le back office, via un script Google Apps Script
+ * déployé par le propriétaire du site (docs/traduction-apps-script.gs).
  *
- * L'appel part du serveur : la clé (config/.env) n'atteint jamais le navigateur.
- * Seuls les textes saisis dans l'admin sont envoyés, jamais de donnée de visiteur.
+ * L'appel part du serveur : l'adresse et la clé (config/.env) n'atteignent jamais
+ * le navigateur. Seuls les textes saisis dans l'admin sont envoyés.
  */
 final class Translator
 {
-    private const ENDPOINT = 'https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&textType=html';
-    /** Caractères par appel : le service en accepte 50 000, toutes langues cumulées. */
+    /** Caractères par appel, pour qu'un long article tienne dans le délai d'exécution. */
     private const CHUNK = 20000;
 
-    /** @var (\Closure(string, list<string>, string): array{int, string})|null */
+    /** @var (\Closure(string, string): array{int, string})|null */
     private ?\Closure $http;
 
-    /** @param (callable(string, list<string>, string): array{int, string})|null $http remplaçable pour les tests */
-    public function __construct(private readonly string $key, private readonly string $region, ?callable $http = null)
+    /** @param (callable(string, string): array{int, string})|null $http remplaçable pour les tests */
+    public function __construct(private readonly string $url, private readonly string $key, ?callable $http = null)
     {
         $this->http = $http === null ? null : $http(...);
     }
 
     public static function configured(): bool
     {
-        return (string) Config::get('translator.key') !== '';
+        return str_starts_with((string) Config::get('translator.url'), 'https://script.google.com/')
+            && (string) Config::get('translator.key') !== '';
     }
 
     public static function fromConfig(): self
     {
-        return new self((string) Config::get('translator.key'), (string) Config::get('translator.region'));
+        return new self((string) Config::get('translator.url'), (string) Config::get('translator.key'));
     }
 
     /**
      * @param list<array{name: string, rich: bool, value: string}> $fields textes français
      * @param list<string> $to langues cibles
      * @return array<string, array<string, string>> [lang => [champ => traduction]]
-     * @throws \RuntimeException si le service refuse ou ne répond pas (code = statut HTTP)
+     * @throws \RuntimeException si le service échoue (code 403 : clé refusée, 429 : quota, sinon statut HTTP)
      */
     public function fields(array $fields, array $to): array
     {
@@ -99,14 +100,6 @@ final class Translator
     private function translate(array $texts, array $to): array
     {
         $result = array_fill_keys($to, []);
-        $url = self::ENDPOINT . '&from=' . rawurlencode((string) (Config::get('default_lang') ?? 'fr'));
-        foreach ($to as $lang) {
-            $url .= '&to=' . rawurlencode($lang);
-        }
-        $headers = ['Ocp-Apim-Subscription-Key: ' . $this->key, 'Content-Type: application/json; charset=UTF-8'];
-        if ($this->region !== '') {
-            $headers[] = 'Ocp-Apim-Subscription-Region: ' . $this->region;
-        }
 
         $chunks = [];
         $size = 0;
@@ -116,38 +109,54 @@ final class Translator
                 $chunks[] = [];
                 $size = 0;
             }
-            $chunks[array_key_last($chunks)][] = ['Text' => $text];
+            $chunks[array_key_last($chunks)][] = $text;
             $size += $length;
         }
 
         foreach ($chunks as $chunk) {
-            [$status, $body] = ($this->http ?? $this->send(...))($url, $headers, (string) json_encode($chunk, JSON_UNESCAPED_UNICODE));
-            $items = $status === 200 ? json_decode($body, true) : null;
-            if (!is_array($items) || count($items) !== count($chunk)) {
-                throw new \RuntimeException('Le service de traduction a répondu ' . $status . '.', $status);
-            }
-            foreach ($items as $item) {
-                $byLang = array_column($item['translations'] ?? [], 'text', 'to');
-                foreach ($to as $lang) {
-                    $result[$lang][] = (string) ($byLang[$lang] ?? '');
+            // La clé voyage dans le corps, jamais dans l'adresse (journaux, proxys).
+            $body = (string) json_encode([
+                'key'   => $this->key,
+                'from'  => (string) (Config::get('default_lang') ?? 'fr'),
+                'to'    => $to,
+                'texts' => $chunk,
+            ], JSON_UNESCAPED_UNICODE);
+            [$status, $response] = ($this->http ?? $this->send(...))($this->url, $body);
+            $data = $status === 200 ? json_decode($response, true) : null;
+
+            foreach ($to as $lang) {
+                $translated = $data['translations'][$lang] ?? null;
+                if (!is_array($translated) || count($translated) !== count($chunk)) {
+                    // Apps Script répond toujours 200 : la cause est dans le champ « error ».
+                    $code = match ($data['error'] ?? null) {
+                        'forbidden' => 403,
+                        'quota'     => 429,
+                        default     => $status,
+                    };
+                    throw new \RuntimeException('Le service de traduction a échoué (' . $code . ').', $code);
                 }
+                array_push($result[$lang], ...array_map('strval', array_values($translated)));
             }
         }
 
         return $result;
     }
 
-    /** @param list<string> $headers @return array{int, string} */
-    private function send(string $url, array $headers, string $body): array
+    /** @return array{int, string} */
+    private function send(string $url, string $body): array
     {
         $curl = curl_init($url);
         curl_setopt_array($curl, [
             CURLOPT_POST           => true,
-            CURLOPT_HTTPHEADER     => $headers,
+            CURLOPT_HTTPHEADER     => ['Content-Type: application/json; charset=UTF-8'],
             CURLOPT_POSTFIELDS     => $body,
             CURLOPT_RETURNTRANSFER => true,
+            // Apps Script répond par une redirection vers script.googleusercontent.com (HTTPS seulement).
+            CURLOPT_FOLLOWLOCATION  => true,
+            CURLOPT_MAXREDIRS       => 3,
+            CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
             CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_TIMEOUT        => 15,
+            CURLOPT_TIMEOUT        => 60,
         ]);
         $response = curl_exec($curl);
 
