@@ -155,6 +155,21 @@ final class Photo
         return (string) $key;
     }
 
+    /**
+     * Lieux déjà saisis, avec leurs traductions, les plus récents d'abord (sans doublons).
+     *
+     * @return list<array<string, string>> [['fr' => …, 'en' => …], …]
+     */
+    public static function knownPlaces(): array
+    {
+        $byPhoto = [];
+        foreach (Database::query('SELECT photo_id, lang, place FROM photo_translations WHERE place <> \'\' ORDER BY photo_id DESC')->fetchAll() as $row) {
+            $byPhoto[(int) $row['photo_id']][(string) $row['lang']] = (string) $row['place'];
+        }
+
+        return array_values(array_unique($byPhoto, SORT_REGULAR));
+    }
+
     /** URL publique d'une variante. */
     public static function url(string $fileKey, int $width, string $ext = 'webp'): string
     {

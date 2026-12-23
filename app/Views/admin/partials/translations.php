@@ -16,7 +16,7 @@ $default = $i18n->default();
 <div class="lang-tabs" data-lang-tabs>
     <div class="lang-tabs__list" role="tablist" aria-label="Langue du contenu" data-tablist hidden>
 <?php foreach ($i18n->codes() as $lang):
-    $empty = array_filter($values[$lang] ?? [], fn ($v) => $v !== null && $v !== '') === [];
+    $empty = array_filter($values[$lang] ?? [], fn ($v, $k) => $v !== null && $v !== '' && isset($fields[$k]) && empty($fields[$k]['alone']), ARRAY_FILTER_USE_BOTH) === [];
     $hasError = array_filter(array_keys($errors), fn ($k) => str_starts_with($k, $lang . '.')) !== [];
 ?>
         <button type="button" role="tab" id="tab-<?= e($lang) ?>" aria-controls="panel-<?= e($lang) ?>" data-lang="<?= e($lang) ?>">

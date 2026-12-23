@@ -4,6 +4,11 @@
 
 ---
 
+## 23/12/2026 — BO : lieux des photos reproposés
+
+- Le champ « Lieu » propose les lieux déjà saisis ; un lieu connu remplit aussi les autres langues (sans écraser un texte tapé à la main).
+- Un lieu seul dans une langue n'oblige plus à saisir la description dans cette langue.
+
 ## 23/12/2026 — Galerie : effet de déformation retiré
 
 - Plus de rendu WebGL sur les pages de catégorie (`gallery-webgl.js` supprimé) : la déformation au défilement provoquait un saut visible. La scène 3D de l'accueil reste.

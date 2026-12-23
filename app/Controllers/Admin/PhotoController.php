@@ -26,7 +26,7 @@ final class PhotoController extends AdminController
                       'help' => 'Ce que montre la photo, pour les personnes aveugles et pour Google. Ex. : « Lac de Braies au lever du soleil, barque en bois au premier plan ».'],
         'caption' => ['label' => 'Légende (facultative)', 'type' => 'text', 'max' => 500, 'required' => false,
                       'help' => 'Affichée sous la photo quand on l’ouvre en grand.'],
-        'place'   => ['label' => 'Lieu (facultatif)', 'type' => 'text', 'max' => 120, 'required' => false,
+        'place'   => ['alone' => true, 'label' => 'Lieu (facultatif)', 'type' => 'text', 'max' => 120, 'required' => false,
                       'help' => 'Affiché avec la date sous la légende. Ex. : « Lac de Braies, Dolomites ».'],
     ];
 
@@ -217,6 +217,7 @@ final class PhotoController extends AdminController
             'fields'       => self::FIELDS,
             'categories'   => Category::options(),
             'usage'        => Photo::usage((int) $photo['id']),
+            'places'       => Photo::knownPlaces(),
             'errors'       => $errors,
         ], $status);
     }

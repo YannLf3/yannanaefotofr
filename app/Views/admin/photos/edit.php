@@ -3,6 +3,7 @@
  * @var array<string, mixed> $photo @var array<string, mixed> $translations
  * @var array<string, array<string, mixed>> $fields @var array<int, string> $categories
  * @var int $usage @var array<string, string> $errors
+ * @var list<array<string, string>> $places
  */
 use App\Core\Csrf;
 use App\Models\Photo;
@@ -22,7 +23,7 @@ $categoryId = $photo['category_id'] !== null ? (int) $photo['category_id'] : nul
         <figcaption><?= (int) $photo['width'] ?> × <?= (int) $photo['height'] ?> px<?= $photo['has_avif'] ? ' · WebP + AVIF' : ' · WebP' ?></figcaption>
     </figure>
 
-    <form method="post" action="/admin/photos/<?= (int) $photo['id'] ?>" class="form">
+    <form method="post" action="/admin/photos/<?= (int) $photo['id'] ?>" class="form" data-places="<?= e((string) json_encode($places, JSON_UNESCAPED_UNICODE)) ?>">
         <?= Csrf::field() ?>
         <div class="field">
             <label for="f-category-id">Catégorie</label>

@@ -99,7 +99,9 @@ abstract class AdminController extends Controller
                 $value = Validator::scalar($data[$name] ?? '');
                 $values[$name] = ($def['type'] ?? 'text') === 'richtext' ? RichText::sanitize($value) : $value;
             }
-            $started = array_filter($values, fn ($v) => $v !== '') !== [];
+            // Un champ « alone » (lieu d'une photo, rempli automatiquement) ne suffit pas à
+            // commencer une traduction : il n'impose pas les champs obligatoires de la langue.
+            $started = array_filter($values, fn ($v, $k) => $v !== '' && empty($fields[$k]['alone']), ARRAY_FILTER_USE_BOTH) !== [];
 
             foreach ($fields as $name => $def) {
                 $type = $def['type'] ?? 'text';
