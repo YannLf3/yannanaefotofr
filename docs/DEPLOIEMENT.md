@@ -181,6 +181,23 @@ php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'
 
 ---
 
+### Traduction automatique (facultatif)
+
+Le bouton « Proposer la traduction » de l'admin utilise Azure Translator. Sans clé, il est masqué.
+
+1. Sur <https://portal.azure.com> (compte étudiant) : **Créer une ressource** → **Translator** → niveau tarifaire **Free F0**, région **Global** (ou une région proche si « Global » est refusée).
+2. Dans la ressource : **Clés et point de terminaison** → copier **CLÉ 1** et **Emplacement/Région**.
+3. Ajouter dans `config/.env` du serveur :
+
+```ini
+AZURE_TRANSLATOR_KEY=
+AZURE_TRANSLATOR_REGION=
+```
+
+La clé ne se partage pas et ne se commite jamais. En cas de fuite : **Régénérer la clé** dans Azure.
+
+---
+
 ## 7. SSL et vérifications
 
 hPanel → **Sécurité** → **SSL** : vérifier que le certificat (gratuit) couvre `yannanaefoto.fr`, sinon l'installer. Hostinger l'émet en général tout seul quelques minutes après la création du site, une fois le DNS propagé (§2.3). Le passage en HTTPS est forcé par `public/.htaccess`.

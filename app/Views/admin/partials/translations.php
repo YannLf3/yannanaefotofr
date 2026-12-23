@@ -29,6 +29,12 @@ $default = $i18n->default();
         </button>
 <?php endforeach; ?>
     </div>
+<?php if (\App\Core\Translator::configured()): ?>
+    <div class="translate" data-translate hidden>
+        <button type="button" class="btn btn--primary btn--small">Proposer la traduction</button>
+        <p role="status">Remplit les champs vides des autres langues à partir du français.</p>
+    </div>
+<?php endif; ?>
 
 <?php foreach ($i18n->codes() as $lang): ?>
     <fieldset class="lang-panel" id="panel-<?= e($lang) ?>" role="tabpanel" aria-labelledby="tab-<?= e($lang) ?>" data-panel="<?= e($lang) ?>">

@@ -5,6 +5,7 @@ import { initDropzone } from './admin/dropzone.js';
 import { initSortable } from './admin/sortable.js';
 import { initFocalPicker } from './admin/focal.js';
 import { initPlaces } from './admin/places.js';
+import { initTranslate } from './admin/translate.js';
 import { initConfirm, initSlugs, initCounters, initMaxChoices, focusErrorSummary } from './admin/forms.js';
 
 focusErrorSummary();
@@ -13,6 +14,7 @@ document.querySelectorAll('[data-dropzone]').forEach(initDropzone);
 document.querySelectorAll('[data-sortable]').forEach(initSortable);
 document.querySelectorAll('[data-focal-picker]').forEach(initFocalPicker);
 document.querySelectorAll('[data-places]').forEach(initPlaces);
+document.querySelectorAll('[data-lang-tabs]').forEach(initTranslate);
 initConfirm();
 initSlugs();
 initCounters();

@@ -39,6 +39,12 @@ return [
         'pass' => Env::get('DB_PASS', ''),
     ],
 
+    // Traduction proposée dans l'admin (Azure Translator). Clé vide = bouton masqué.
+    'translator' => [
+        'key'    => Env::get('AZURE_TRANSLATOR_KEY', ''),
+        'region' => Env::get('AZURE_TRANSLATOR_REGION', ''),
+    ],
+
     'vite' => [
         'dev_server' => Env::get('VITE_DEV_SERVER'), // null en production
         'manifest'   => 'public/build/.vite/manifest.json',

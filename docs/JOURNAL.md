@@ -4,6 +4,12 @@
 
 ---
 
+## 23/12/2026 — BO : traduction proposée (Azure Translator)
+
+- Bouton « Proposer la traduction » sur les formulaires multilingues : remplit les champs vides EN/ES à partir du français (texte riche compris), sans rien enregistrer.
+- Appel depuis le serveur (`app/Core/Translator.php`, `POST /admin/traduire`, connexion + CSRF) ; la clé reste dans `config/.env`. Sans clé, le bouton est masqué.
+- Vérifié avec un faux service (tests) et une fausse clé (message d'erreur) ; pas encore avec une vraie clé.
+
 ## 23/12/2026 — BO : lieux des photos reproposés
 
 - Le champ « Lieu » propose les lieux déjà saisis ; un lieu connu remplit aussi les autres langues (sans écraser un texte tapé à la main).

@@ -67,6 +67,7 @@ return static function (Router $router): void {
     $router->global('POST', '/admin/deconnexion', 'admin.logout', [Admin\AuthController::class, 'logout'], $admin);
 
     $router->global('GET', '/admin', 'admin.dashboard', [Admin\DashboardController::class, 'index'], $admin);
+    $router->global('POST', '/admin/traduire', 'admin.translate', [Admin\TranslateController::class, 'translate'], $admin);
 
     $router->global('GET', '/admin/sections', 'admin.sections', [Admin\SectionController::class, 'index'], $admin);
     $router->global('GET', '/admin/sections/{id}', 'admin.sections.edit', [Admin\SectionController::class, 'edit'], $admin);

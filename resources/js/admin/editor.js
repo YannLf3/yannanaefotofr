@@ -62,6 +62,8 @@ export function initEditors() {
       },
     });
 
+    source.editorInstance = editor; // relu et rempli par « Proposer la traduction »
+
     const form = source.closest('form');
     if (!form) return;
     if (!byForm.has(form)) byForm.set(form, []);

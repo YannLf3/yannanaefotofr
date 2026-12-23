@@ -661,6 +661,20 @@ input[type="radio"] {
   clear: both;
 }
 
+.translate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) 0;
+}
+
+.translate p {
+  margin: 0;
+  font-size: .875rem;
+  color: var(--c-muted);
+}
+
 /* ---------- Éditeur de texte riche ---------- */
 .editor {
   min-height: 12rem;
