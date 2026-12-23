@@ -6,6 +6,7 @@
  * @var array<string, mixed>|null         $cover
  * @var list<array<string, mixed>>        $tags
  * @var string                            $bodyHtml
+ * @var list<array<string, mixed>>        $gallery
  * @var string|null                       $contentLang
  */
 use App\Core\Picture;
@@ -43,4 +44,15 @@ $langAttr = $contentLang !== null ? ' lang="' . e($contentLang) . '"' : '';
     <div class="container post__body section">
         <div class="prose" data-reveal="up"><?= $bodyHtml ?></div>
     </div>
+
+<?php if ($gallery !== []): ?>
+    <section class="container post__gallery section" aria-labelledby="gallery-title">
+        <h2 data-reveal="lines" class="section-title" id="gallery-title"><?= e(t('blog.gallery')) ?></h2>
+        <?= $view->partial('partials/photo-grid', ['photos' => $gallery, 'eagerCount' => 0]) ?>
+    </section>
+<?php endif; ?>
 </article>
+
+<?php if ($gallery !== []): ?>
+<?= $view->partial('partials/lightbox') ?>
+<?php endif; ?>

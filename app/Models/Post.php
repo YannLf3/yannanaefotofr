@@ -11,6 +11,7 @@ use App\Core\Database;
 final class Post
 {
     public const TABLE_TR = 'post_translations';
+    public const MAX_PHOTOS = 15;
 
     /** @return list<array<string, mixed>> */
     public static function all(): array
@@ -34,6 +35,7 @@ final class Post
         }
         $row['translations'] = Translation::forEntity(self::TABLE_TR, 'post_id', $id);
         $row['tag_ids'] = array_map('intval', Database::query('SELECT tag_id FROM post_tags WHERE post_id = ?', [$id])->fetchAll(\PDO::FETCH_COLUMN));
+        $row['photo_ids'] = array_map('intval', Database::query('SELECT photo_id FROM post_photos WHERE post_id = ? ORDER BY position', [$id])->fetchAll(\PDO::FETCH_COLUMN));
 
         return $row;
     }
@@ -41,9 +43,10 @@ final class Post
     /**
      * @param array<string, array<string, string|null>> $translations
      * @param list<int>                                  $tagIds
+     * @param list<int>                                  $photoIds galerie, dans l'ordre d'affichage
      * @return int|null id, ou null si conflit de version
      */
-    public static function save(?int $id, int $version, string $status, ?string $publishedAt, ?int $coverId, array $translations, array $tagIds, int $userId): ?int
+    public static function save(?int $id, int $version, string $status, ?string $publishedAt, ?int $coverId, array $translations, array $tagIds, int $userId, array $photoIds = []): ?int
     {
         $pdo = Database::pdo();
         $pdo->beginTransaction();
@@ -71,6 +74,10 @@ final class Post
             Database::query('DELETE FROM post_tags WHERE post_id = ?', [$id]);
             foreach (array_unique($tagIds) as $tagId) {
                 Database::query('INSERT INTO post_tags (post_id, tag_id) SELECT ?, id FROM tags WHERE id = ?', [$id, $tagId]);
+            }
+            Database::query('DELETE FROM post_photos WHERE post_id = ?', [$id]);
+            foreach (array_values(array_unique($photoIds)) as $position => $photoId) {
+                Database::query('INSERT INTO post_photos (post_id, photo_id, position) SELECT ?, id, ? FROM photos WHERE id = ?', [$id, $position, $photoId]);
             }
             $pdo->commit();
         } catch (\Throwable $e) {
@@ -142,6 +149,26 @@ final class Post
         )->fetch();
 
         return $row ?: null;
+    }
+
+    /**
+     * Galerie d'un article pour le site : photos visibles avec description, dans l'ordre.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function sitePhotos(int $postId, string $lang): array
+    {
+        return Database::query(
+            'SELECT ' . Photo::SITE_COLUMNS . ', '
+            . Translation::coalesce(['alt', 'caption', 'place']) . '
+             FROM post_photos pp
+             JOIN photos p ON p.id = pp.photo_id
+             JOIN photo_translations f ON f.photo_id = p.id AND f.lang = ?
+             LEFT JOIN photo_translations t ON t.photo_id = p.id AND t.lang = ?
+             WHERE pp.post_id = ? AND p.is_visible = 1 AND f.alt <> \'\'
+             ORDER BY pp.position, p.id',
+            [Config::get('default_lang'), $lang, $postId],
+        )->fetchAll();
     }
 
     /** @return list<array<string, mixed>> articles en ligne, pour le sitemap */

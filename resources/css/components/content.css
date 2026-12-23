@@ -231,6 +231,10 @@
   object-fit: cover;
 }
 
+.post__gallery .section-title {
+  margin-block-end: var(--s-7);
+}
+
 /* Même colonne que l'en-tête (60 rem) : le texte s'aligne à gauche sur le titre */
 .post__body {
   max-inline-size: 60rem;

@@ -51,6 +51,26 @@ $date = $post['published_at'] ? date('Y-m-d\TH:i', strtotime((string) $post['pub
 
     <?= $view->partial('admin/partials/photo-picker', ['name' => 'cover_photo_id', 'label' => 'Photo de couverture', 'selected' => $post['cover_photo_id'] !== null ? (int) $post['cover_photo_id'] : null, 'photos' => $photos, 'errors' => $errors]) ?>
 
+    <fieldset class="photo-picker" id="f-photo-ids" data-max="<?= \App\Models\Post::MAX_PHOTOS ?>">
+        <legend>Galerie de l’article (<?= \App\Models\Post::MAX_PHOTOS ?> photos maximum)</legend>
+        <p class="field__help">Cochez les photos à afficher sous le texte. Elles apparaissent dans l’ordre ci-dessous. Une photo masquée ou sans description n’est pas affichée.</p>
+        <p class="field__help" data-max-status role="status"></p>
+<?php if (isset($errors['photo_ids'])): ?><p class="field__error"><?= e($errors['photo_ids']) ?></p><?php endif; ?>
+<?php if ($photos === []): ?>
+        <p class="empty">La médiathèque est vide. <a href="/admin/photos">Importez d’abord des photos</a>, puis revenez ici.</p>
+<?php else: ?>
+        <div class="photo-picker__grid">
+<?php foreach ($photos as $p): ?>
+            <label class="photo-picker__item">
+                <input type="checkbox" name="photo_ids[]" value="<?= (int) $p['id'] ?>"<?= in_array((int) $p['id'], $post['photo_ids'], true) ? ' checked' : '' ?>>
+                <img src="<?= e(\App\Models\Photo::url($p['file_key'], 640)) ?>" alt="" width="160" height="<?= (int) round(160 * $p['height'] / max(1, $p['width'])) ?>" loading="lazy" decoding="async">
+                <span class="visually-hidden"><?= e(($p['alt'] ?? '') !== '' ? $p['alt'] : 'Photo n° ' . $p['id']) ?></span>
+            </label>
+<?php endforeach; ?>
+        </div>
+<?php endif; ?>
+    </fieldset>
+
     <div class="form-actions"><button type="submit" class="btn btn--primary"><?= $isNew ? 'Créer l’article' : 'Enregistrer' ?></button></div>
 </form>
 

@@ -119,6 +119,7 @@ return [
     ],
 
     'blog' => [
+        'gallery'    => 'En images',
         'title'      => 'Blog',
         'intro'      => 'Carnets de sorties, coulisses des prises de vue et matériel.',
         'description' => 'Le blog d’Anaé et Yann, photographes amateurs : carnets de sorties, coulisses des prises de vue et matériel photo.',

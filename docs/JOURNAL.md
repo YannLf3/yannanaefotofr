@@ -4,6 +4,12 @@
 
 ---
 
+## 23/12/2026 — Blog : galerie de 15 photos par article
+
+- Migration 011 (`post_photos`), cases à cocher dans le formulaire d'article (limite contrôlée en JS et côté serveur), galerie avec visionneuse sous le texte.
+- Ordre d'affichage : celui de la médiathèque. Les photos masquées ou sans description française ne sont pas affichées.
+- Production : importer `php bin/migrate.php --export 11` dans phpMyAdmin avant d'envoyer les fichiers.
+
 ## 23/12/2026 — BO : « Enregistrer » muet sur les pages avec éditeur
 
 - Sur un vrai clic, `requestSubmit()` était appelé avant la fin de l'envoi annulé : le navigateur l'ignorait sans erreur. Un `setTimeout(0)` corrige (`resources/js/admin/editor.js`). Un test par `click()` en JavaScript ne reproduit pas le bug.

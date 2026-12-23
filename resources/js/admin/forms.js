@@ -47,3 +47,19 @@ export function initCounters() {
 export function focusErrorSummary() {
   document.querySelector('[data-error-summary]')?.focus();
 }
+
+// Choix multiple limité (galerie d'article) : à la limite, les autres cases se bloquent.
+export function initMaxChoices() {
+  document.querySelectorAll('fieldset[data-max]').forEach((set) => {
+    const max = Number(set.dataset.max);
+    const boxes = [...set.querySelectorAll('input[type="checkbox"]')];
+    const status = set.querySelector('[data-max-status]');
+    const update = () => {
+      const count = boxes.filter((box) => box.checked).length;
+      boxes.forEach((box) => { box.disabled = !box.checked && count >= max; });
+      if (status) status.textContent = `${count} / ${max} photos choisies`;
+    };
+    set.addEventListener('change', update);
+    update();
+  });
+}

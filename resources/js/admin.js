@@ -4,7 +4,7 @@ import { initLangTabs } from './admin/lang-tabs.js';
 import { initDropzone } from './admin/dropzone.js';
 import { initSortable } from './admin/sortable.js';
 import { initFocalPicker } from './admin/focal.js';
-import { initConfirm, initSlugs, initCounters, focusErrorSummary } from './admin/forms.js';
+import { initConfirm, initSlugs, initCounters, initMaxChoices, focusErrorSummary } from './admin/forms.js';
 
 focusErrorSummary();
 document.querySelectorAll('[data-lang-tabs]').forEach(initLangTabs);
@@ -14,6 +14,7 @@ document.querySelectorAll('[data-focal-picker]').forEach(initFocalPicker);
 initConfirm();
 initSlugs();
 initCounters();
+initMaxChoices();
 
 if (document.querySelector('[data-editor]')) {
   const { initEditors } = await import('./admin/editor.js');

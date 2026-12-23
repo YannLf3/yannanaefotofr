@@ -113,6 +113,7 @@ return [
     ],
 
     'blog' => [
+        'gallery'    => 'En imágenes',
         'title'      => 'Blog',
         'intro'      => 'Cuadernos de salidas, entresijos de las tomas y material.',
         'description' => 'El blog de Anaé y Yann, fotógrafos aficionados: cuadernos de salidas, entresijos de las tomas y material fotográfico.',

@@ -33,7 +33,7 @@ final class PostController extends AdminController
 
     public function create(Request $request): Response
     {
-        return $this->form(['id' => null, 'status' => 'draft', 'published_at' => null, 'cover_photo_id' => null, 'version' => 1, 'tag_ids' => []], []);
+        return $this->form(['id' => null, 'status' => 'draft', 'published_at' => null, 'cover_photo_id' => null, 'version' => 1, 'tag_ids' => [], 'photo_ids' => []], []);
     }
 
     public function store(Request $request): Response
@@ -69,6 +69,10 @@ final class PostController extends AdminController
         $status = $validator->in('status', $this->input($request, 'status'), ['draft', 'published'], 'Statut');
         $coverId = (int) $this->input($request, 'cover_photo_id') ?: null;
         $tagIds = array_map('intval', array_filter((array) ($request->post['tag_ids'] ?? []), 'is_string'));
+        $photoIds = array_values(array_unique(array_map('intval', array_filter((array) ($request->post['photo_ids'] ?? []), 'is_string'))));
+        if (count($photoIds) > Post::MAX_PHOTOS) {
+            $validator->addError('photo_ids', 'La galerie est limitée à ' . Post::MAX_PHOTOS . ' photos.');
+        }
 
         // Date de publication : vide → maintenant (si publié). Date future = publication programmée.
         $rawDate = $this->input($request, 'published_at');
@@ -81,14 +85,14 @@ final class PostController extends AdminController
         }
 
         $version = (int) $this->input($request, 'version');
-        $draft = ['id' => $post['id'] ?? null, 'status' => $status, 'published_at' => $publishedAt, 'cover_photo_id' => $coverId, 'version' => $version, 'tag_ids' => $tagIds];
+        $draft = ['id' => $post['id'] ?? null, 'status' => $status, 'published_at' => $publishedAt, 'cover_photo_id' => $coverId, 'version' => $version, 'tag_ids' => $tagIds, 'photo_ids' => $photoIds];
 
         if ($validator->fails()) {
             return $this->form($draft, $translations, $validator->errors(), 422);
         }
 
         try {
-            $id = Post::save($post['id'] ?? null, $version, $status, $publishedAt, $coverId, $translations, $tagIds, Auth::id());
+            $id = Post::save($post['id'] ?? null, $version, $status, $publishedAt, $coverId, $translations, $tagIds, Auth::id(), $photoIds);
         } catch (\PDOException $e) {
             if (!$this->isDuplicate($e)) {
                 throw $e;

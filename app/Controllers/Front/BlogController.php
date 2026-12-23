@@ -91,6 +91,7 @@ final class BlogController extends FrontController
             'cover'       => $cover,
             'tags'        => $tags,
             'bodyHtml'    => RichText::toHtml($post['body']),
+            'gallery'     => Post::sitePhotos($id, $lang),
             'contentLang' => $post['translated'] ? null : $this->app->i18n->default(),
         ]);
     }

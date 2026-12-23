@@ -113,6 +113,7 @@ return [
     ],
 
     'blog' => [
+        'gallery'    => 'In pictures',
         'title'      => 'Blog',
         'intro'      => 'Field notes, behind-the-scenes stories and gear.',
         'description' => 'The blog of Anaé and Yann, amateur photographers: field notes, behind-the-scenes stories and photo gear.',

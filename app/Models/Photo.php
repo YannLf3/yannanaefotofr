@@ -134,11 +134,12 @@ final class Photo
     {
         return (int) Database::query(
             'SELECT (SELECT COUNT(*) FROM project_photos WHERE photo_id = ?)
+                  + (SELECT COUNT(*) FROM post_photos WHERE photo_id = ?)
                   + (SELECT COUNT(*) FROM sections WHERE photo_id = ?)
                   + (SELECT COUNT(*) FROM projects WHERE cover_photo_id = ?)
                   + (SELECT COUNT(*) FROM posts WHERE cover_photo_id = ?)
                   + (SELECT COUNT(*) FROM categories WHERE cover_photo_id = ?)',
-            [$id, $id, $id, $id, $id],
+            [$id, $id, $id, $id, $id, $id],
         )->fetchColumn();
     }
 
