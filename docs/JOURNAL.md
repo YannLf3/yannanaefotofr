@@ -4,6 +4,10 @@
 
 ---
 
+## 23/12/2026 — BO : « Enregistrer » muet sur les pages avec éditeur
+
+- Sur un vrai clic, `requestSubmit()` était appelé avant la fin de l'envoi annulé : le navigateur l'ignorait sans erreur. Un `setTimeout(0)` corrige (`resources/js/admin/editor.js`). Un test par `click()` en JavaScript ne reproduit pas le bug.
+
 ## 22/12/2026 — Annonce « site en construction »
 
 - Pop-up en FR, EN et ES, une fois par visite (sessionStorage, aucun cookie). Pour la retirer : la ligne `partials/wip` de `layouts/front.php`, `partials/wip.php`, `modules/wip.js`, `components/wip.css` et les clés `wip` des langues.

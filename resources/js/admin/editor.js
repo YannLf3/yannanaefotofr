@@ -81,6 +81,9 @@ export function initEditors() {
         const output = await editor.save();
         source.value = output.blocks.length ? JSON.stringify(output) : '';
       }));
+      // Attendre la fin de l'envoi annulé : sur un vrai clic, l'éditeur peut répondre avant,
+      // et le navigateur ignore alors requestSubmit() sans la moindre erreur.
+      await new Promise((done) => setTimeout(done, 0));
       ready = true;
       form.requestSubmit(submitter && form.contains(submitter) ? submitter : null);
       ready = false; // si l'envoi est annulé (ex. confirmation refusée), on recommencera
