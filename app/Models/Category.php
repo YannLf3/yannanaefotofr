@@ -7,7 +7,7 @@ namespace App\Models;
 use App\Core\Config;
 use App\Core\Database;
 
-/** Les 6 catégories fixes de la galerie. */
+/** Les catégories fixes de la galerie (ajout par migration). */
 final class Category
 {
     public const TABLE_TR = 'category_translations';
@@ -63,7 +63,7 @@ final class Category
     // ---- Site public -------------------------------------------------------
 
     /**
-     * Les 6 catégories dans la langue demandée (repli FR champ par champ), avec
+     * Les catégories dans la langue demandée (repli FR champ par champ), avec
      * l'id de l'image de bande : celle choisie dans le BO, sinon la première photo affichable.
      *
      * @return list<array<string, mixed>>

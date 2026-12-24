@@ -13,7 +13,7 @@ use App\Models\Photo;
 use App\Models\Section;
 use App\Models\Translation;
 
-/** Galerie : index des 6 catégories, puis une page par catégorie. */
+/** Galerie : index des catégories, puis une page par catégorie. */
 final class GalleryController extends FrontController
 {
     public function index(Request $request): Response

@@ -85,8 +85,8 @@ return [
         'back_home' => 'Retour à l’accueil',
     ],
     'home' => [
-        'description'    => 'Les photos d’Anaé et Yann, deux photographes amateurs : montagne, nature, ville, monuments, animaux et littoral, nos projets et notre blog.',
-        'gallery_intro'  => 'Six thèmes, six bandes : survolez ou parcourez-les au clavier.',
+        'description'    => 'Les photos d’Anaé et Yann, deux photographes amateurs : montagne, nature, ville, monuments, animaux, littoral et portraits, nos projets et notre blog.',
+        'gallery_intro'  => 'Sept thèmes, sept bandes : survolez ou parcourez-les au clavier.',
         'photo_count'    => ':count photo|:count photos',
         'projects_all'   => 'Tous nos projets',
         'donate_icon'    => 'Soutien',
@@ -98,7 +98,7 @@ return [
         'all'         => 'Toutes les catégories',
         'others'      => 'Les autres catégories',
         'open'        => 'Agrandir la photo',
-        'description' => 'Les photos d’Anaé et Yann, classées en six thèmes : montagne, nature, ville, monuments, animaux et littoral.',
+        'description' => 'Les photos d’Anaé et Yann, classées en sept thèmes : montagne, nature, ville, monuments, animaux, littoral et portraits.',
         'category_description' => ':name : une sélection de photos d’Anaé et Yann, photographes amateurs. Cliquez sur une image pour la voir en grand.',
     ],
 

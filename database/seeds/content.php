@@ -30,6 +30,7 @@ return [
         ['monuments', 4, 'Monuments', 'monuments'],
         ['animaux', 5, 'Animaux', 'animaux'],
         ['littoral', 6, 'Littoral', 'littoral'],
+        ['portraits', 7, 'Portraits', 'portraits'],
     ],
 
     'sections' => [

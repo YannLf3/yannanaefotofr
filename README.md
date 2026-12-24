@@ -243,7 +243,7 @@ Une classe par table ou thème, SQL écrit à la main et toujours préparé.
 | `User.php` | Comptes du BO (Yann, Anaé) |
 | `Setting.php` | Réglages clé/valeur : lien Patreon, réseaux sociaux… |
 | `Section.php` | Blocs de texte éditables des pages (déclarés dans `config/sections.php`), repli sur le français |
-| `Category.php` | Les 6 catégories fixes de la galerie et leur photo de couverture |
+| `Category.php` | Les catégories fixes de la galerie et leur photo de couverture |
 | `Photo.php` | Médiathèque (fichiers produits par `ImageProcessor`) |
 | `Project.php` | Projets : récit + série de photos ordonnée |
 | `Post.php` / `Tag.php` | Blog (visible si publié **et** date passée) et ses tags |

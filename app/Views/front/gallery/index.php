@@ -1,6 +1,6 @@
 <?php
 /**
- * Index de la galerie : les 6 catégories, en couleur, avec leur nombre de photos.
+ * Index de la galerie : les catégories, en couleur, avec leur nombre de photos.
  *
  * @var array<string, mixed>              $section    contenu de gallery.index
  * @var list<array<string, mixed>>        $categories

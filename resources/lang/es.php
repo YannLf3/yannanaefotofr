@@ -79,8 +79,8 @@ return [
         'back_home' => 'Volver al inicio',
     ],
     'home' => [
-        'description'    => 'Las fotos de Anaé y Yann, dos fotógrafos aficionados: montaña, naturaleza, ciudad, monumentos, animales y litoral, nuestros proyectos y nuestro blog.',
-        'gallery_intro'  => 'Seis temas, seis franjas: páselas con el ratón o recórralas con el teclado.',
+        'description'    => 'Las fotos de Anaé y Yann, dos fotógrafos aficionados: montaña, naturaleza, ciudad, monumentos, animales, litoral y retratos, nuestros proyectos y nuestro blog.',
+        'gallery_intro'  => 'Siete temas, siete franjas: páselas con el ratón o recórralas con el teclado.',
         'photo_count'    => ':count foto|:count fotos',
         'projects_all'   => 'Todos nuestros proyectos',
         'donate_icon'    => 'Apoyo',
@@ -92,7 +92,7 @@ return [
         'all'         => 'Todas las categorías',
         'others'      => 'Las demás categorías',
         'open'        => 'Ampliar la foto',
-        'description' => 'Las fotos de Anaé y Yann en seis temas: montaña, naturaleza, ciudad, monumentos, animales y litoral.',
+        'description' => 'Las fotos de Anaé y Yann en siete temas: montaña, naturaleza, ciudad, monumentos, animales, litoral y retratos.',
         'category_description' => ':name: una selección de fotos de Anaé y Yann, fotógrafos aficionados. Haz clic en una imagen para verla en grande.',
     ],
 

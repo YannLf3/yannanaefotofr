@@ -4,6 +4,10 @@
 
 ---
 
+## 24/12/2026 — Galerie : catégorie Portraits
+
+- Septième catégorie (migration `012_category_portraits.sql`, noms FR/EN/ES), bande en terracotta, textes « six » passés à « sept ».
+
 ## 23/12/2026 — BO : traduction proposée (Google Apps Script)
 
 - Bouton « Proposer la traduction » sur les formulaires multilingues : remplit les champs vides EN/ES à partir du français (texte riche compris), sans rien enregistrer.

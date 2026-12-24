@@ -246,6 +246,7 @@
 .band--monuments { --tab: var(--c-sand); }
 .band--animaux   { --tab: var(--c-muted); }
 .band--littoral  { --tab: var(--c-cream); }
+.band--portraits { --tab: var(--c-terra); }
 
 .band__link {
   position: relative;

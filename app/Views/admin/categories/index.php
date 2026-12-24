@@ -6,7 +6,7 @@ $title = 'Catégories';
 $view->share('title', $title);
 ?>
 <header class="page-head"><h1>Catégories de la galerie</h1></header>
-<p class="lead">Les six catégories correspondent aux six bandes de la galerie sur l’accueil. Vous pouvez changer leur nom, leur texte et leur photo de bande.</p>
+<p class="lead">Les sept catégories correspondent aux sept bandes de la galerie sur l’accueil. Vous pouvez changer leur nom, leur texte et leur photo de bande.</p>
 <ul class="cards-list">
 <?php foreach ($categories as $c): $cover = $c['cover_photo_id'] ? Photo::find((int) $c['cover_photo_id']) : null; ?>
     <li class="cat-row">

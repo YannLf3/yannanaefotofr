@@ -79,8 +79,8 @@ return [
         'back_home' => 'Back to home page',
     ],
     'home' => [
-        'description'    => 'Photos by Anaé and Yann, two amateur photographers: mountains, nature, cities, monuments, animals and coastline, plus our projects and blog.',
-        'gallery_intro'  => 'Six themes, six strips: hover over them or browse them with the keyboard.',
+        'description'    => 'Photos by Anaé and Yann, two amateur photographers: mountains, nature, cities, monuments, animals, coastline and portraits, plus our projects and blog.',
+        'gallery_intro'  => 'Seven themes, seven strips: hover over them or browse them with the keyboard.',
         'photo_count'    => ':count photo|:count photos',
         'projects_all'   => 'All our projects',
         'donate_icon'    => 'Support',
@@ -92,7 +92,7 @@ return [
         'all'         => 'All categories',
         'others'      => 'Other categories',
         'open'        => 'Enlarge photo',
-        'description' => 'Photos by Anaé and Yann in six themes: mountains, nature, cities, monuments, animals and coastline.',
+        'description' => 'Photos by Anaé and Yann in seven themes: mountains, nature, cities, monuments, animals, coastline and portraits.',
         'category_description' => ':name: a selection of photos by Anaé and Yann, amateur photographers. Click any picture to see it full size.',
     ],
 
