@@ -26,6 +26,11 @@ final class Auth
     private const IDLE_SECONDS = 7200;
     private const ABSOLUTE_SECONDS = 43200;
 
+    // Faux hashs précalculés (mot de passe aléatoire jeté), aux paramètres par défaut de
+    // User::algo(). Les générer à chaque fois doublait le temps de réponse d'un e-mail inconnu.
+    private const DUMMY_ARGON2ID = '$argon2id$v=19$m=65536,t=4,p=1$M2FzUWxtZUhtLlR2ZHNpMw$qfmn+SLhcQ+gsamyiv8nHxYMTznzH2nhGKp9If02Kic';
+    private const DUMMY_BCRYPT = '$2y$10$lqSUsCVRRiDO19pQu1fc5OrTo3wtsHtTKGtQkU4OiEQxo1wFiRdTa';
+
     /** @var array<string, mixed>|null|false false = pas encore chargé */
     private static array|null|false $user = false;
 
@@ -36,7 +41,7 @@ final class Auth
         // La collation de la base ignore les accents : « yánn@… » trouverait « yann@… » et
         // ouvrirait un nouveau quota d'échecs à chaque variante. On exige l'adresse exacte.
         if ($user === null || User::normalizeEmail((string) $user['email']) !== User::normalizeEmail($email)) {
-            password_verify($password, password_hash('leurre-temps-constant', User::algo()));
+            password_verify($password, self::dummyHash());
 
             return false;
         }
@@ -66,6 +71,12 @@ final class Auth
         self::$user = false;
 
         return true;
+    }
+
+    /** Faux hash vérifié quand l'e-mail est inconnu : même coût qu'un vrai. */
+    public static function dummyHash(): string
+    {
+        return User::algo() === PASSWORD_BCRYPT ? self::DUMMY_BCRYPT : self::DUMMY_ARGON2ID;
     }
 
     /** Sujet du quota d'échecs (haché par RateLimiter) : une IP et une adresse normalisée. */
