@@ -58,6 +58,15 @@
   text-underline-offset: .2em;
 }
 
+/* Zone cliquable de 24 px de haut au minimum (WCAG 2.5.8) */
+.site-footer__nav a,
+.site-footer__legal a,
+.site-footer__contact a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.5rem;
+}
+
 .site-footer__donate {
   display: inline-flex;
   align-items: center;
