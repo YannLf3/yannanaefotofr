@@ -4,6 +4,10 @@
 
 ---
 
+## 27/12/2026 — Fenêtre « Site en construction » retirée
+
+- L'annonce affichée à la première visite est supprimée (vue, script, style et textes dans les trois langues).
+
 ## 24/12/2026 — Galerie : catégorie Portraits
 
 - Septième catégorie (migration `012_category_portraits.sql`, noms FR/EN/ES), bande en terracotta, textes « six » passés à « sept ».
