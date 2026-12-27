@@ -9,7 +9,9 @@ use App\Core\Database;
 /** Comptes du back office (Yann, Anaé). */
 final class User
 {
-    public const LOCK_AFTER = 5;          // échecs consécutifs avant verrouillage
+    // Filet contre une attaque répartie sur de nombreuses IP. La limite courante (5 échecs par
+    // IP et par e-mail, AuthController) ne bloque que l'attaquant, jamais le compte.
+    public const LOCK_AFTER = 50;         // échecs consécutifs avant verrouillage du compte
     public const LOCK_MINUTES = 15;
 
     /** Algorithme de hachage : Argon2id si le PHP du serveur le propose, sinon bcrypt. */
@@ -54,7 +56,7 @@ final class User
         return $user['locked_until'] !== null && strtotime((string) $user['locked_until']) > time();
     }
 
-    /** Échec de connexion : +1 ; au 5e, verrou de 15 minutes et remise à zéro du compteur. */
+    /** Échec de connexion : +1 ; au LOCK_AFTER-ième, verrou de LOCK_MINUTES et remise à zéro du compteur. */
     public static function recordFailure(int $id): void
     {
         Database::query(

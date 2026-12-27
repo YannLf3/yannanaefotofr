@@ -13,7 +13,9 @@ use App\Models\User;
  * - un seul message d'erreur, que l'e-mail existe ou non (pas d'énumération des comptes) ;
  * - si l'e-mail est inconnu, on vérifie quand même un faux hash : le temps de réponse
  *   est le même dans les deux cas (pas de fuite par chronométrage) ;
- * - verrouillage du compte 15 min après 5 échecs + limite par IP (20 essais / 15 min) ;
+ * - 5 échecs / 15 min par couple IP + e-mail et 20 essais / 15 min par IP (AuthController) :
+ *   un inconnu qui connaît l'e-mail ne peut pas bloquer le compte à distance ;
+ * - en dernier filet, compte verrouillé 15 min après 50 échecs consécutifs (User) ;
  * - nouvel identifiant de session à la connexion ; expiration après 2 h d'inactivité
  *   ou 12 h au total ;
  * - la session retient l'empreinte du hash du mot de passe : quand il change (page
@@ -31,7 +33,9 @@ final class Auth
     {
         $user = User::findByEmail($email);
 
-        if ($user === null) {
+        // La collation de la base ignore les accents : « yánn@… » trouverait « yann@… » et
+        // ouvrirait un nouveau quota d'échecs à chaque variante. On exige l'adresse exacte.
+        if ($user === null || User::normalizeEmail((string) $user['email']) !== User::normalizeEmail($email)) {
             password_verify($password, password_hash('leurre-temps-constant', User::algo()));
 
             return false;
@@ -62,6 +66,12 @@ final class Auth
         self::$user = false;
 
         return true;
+    }
+
+    /** Sujet du quota d'échecs (haché par RateLimiter) : une IP et une adresse normalisée. */
+    public static function failureKey(string $ip, string $email): string
+    {
+        return $ip . '|' . User::normalizeEmail($email);
     }
 
     /** @return array<string, mixed>|null */

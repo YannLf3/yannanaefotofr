@@ -433,7 +433,7 @@ Les fichiers publics vont dans `public/uploads/photos/`, dont le `.htaccess` int
 - **Seul `public/` est exposé.** Le `.htaccess` à la racine du projet renvoie toute requête dans `public/` (et refuse tout si la réécriture est absente).
 - **Secrets** uniquement dans `config/.env` (droits 600 en production), jamais dans git.
 - **En-têtes** : CSP stricte avec nonce (scripts et styles), HSTS en production, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `X-Frame-Options: DENY`. Pas de `X-Powered-By`.
-- **BO** : session durcie (cookie `__Host-` en production, `HttpOnly`, `Secure`, `SameSite=Lax`), mots de passe Argon2id (bcrypt en repli), verrouillage après échecs, temps de réponse constant (pas d'énumération des comptes), CSRF + vérification de l'origine sur tout POST, `Cache-Control: no-store` et `X-Robots-Tag: noindex`.
+- **BO** : session durcie (cookie `__Host-` en production, `HttpOnly`, `Secure`, `SameSite=Lax`), mots de passe Argon2id (bcrypt en repli), 5 échecs / 15 min par IP + e-mail (et verrou du compte après 50 échecs), temps de réponse constant (pas d'énumération des comptes), CSRF + vérification de l'origine sur tout POST, `Cache-Control: no-store` et `X-Robots-Tag: noindex`.
 - **SQL** : toujours des requêtes préparées.
 - **Contenu** : tout affichage passe par `e()` ; le texte riche est nettoyé en liste blanche.
 - **Formulaire de contact** : pot de miel, jeton HMAC horodaté, limite de débit sans stockage d'IP.

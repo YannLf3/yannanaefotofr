@@ -65,7 +65,7 @@ Critère : chaque tâche réussie sans aide en moins de 3 minutes. Chaque blocag
 | Même photo importée deux fois | `source_sha256` unique → « déjà importée » |
 | Message de contact | aucun e-mail envoyé (Q8) : enregistré en base, compteur « non lus » sur le tableau de bord |
 | Spam sur le formulaire | honeypot + délai minimal de saisie + limite de débit par IP hachée ; même réponse visible que pour un vrai envoi |
-| Force brute sur la connexion | après 5 échecs : verrou de 15 min sur le compte + limite par IP hachée ; message d'erreur générique |
+| Force brute sur la connexion | 5 échecs / 15 min par IP + e-mail (hachés), limite par IP, verrou de 15 min après 50 échecs ; message d'erreur générique |
 | Cron jamais exécuté | « pseudo-cron » lancé au premier passage dans le BO du jour ; le tableau de bord affiche la date du dernier passage |
 | Deux admins modifient le même contenu | verrou optimiste (`version`) → « modifié entre-temps », jamais d'écrasement silencieux |
 | Traduction manquante | repli FR + `noindex` + page absente du sitemap et des `hreflang` pour cette langue |

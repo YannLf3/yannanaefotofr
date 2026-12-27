@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Core;
 
 /**
- * Limite de débit par adresse IP, sans jamais stocker l'IP : on garde
- * HMAC-SHA256(IP, APP_KEY). Sans la clé secrète, impossible de retrouver l'IP.
+ * Limite de débit, sans jamais stocker le sujet en clair (IP, ou IP + e-mail) : on garde
+ * HMAC-SHA256(sujet, APP_KEY). Sans la clé secrète, impossible de le retrouver.
  *
  * Fenêtre fixe : premier coup → fenêtre ouverte pour $window secondes ; au-delà de
  * $max coups dans la fenêtre → refus. Une seule requête SQL atomique (pas de course
@@ -15,9 +15,9 @@ namespace App\Core;
 final class RateLimiter
 {
     /** Enregistre un coup ; renvoie false si la limite est dépassée. */
-    public static function hit(string $bucket, string $ip, int $max, int $window): bool
+    public static function hit(string $bucket, string $subject, int $max, int $window): bool
     {
-        $key = hash_hmac('sha256', $ip, (string) Config::get('app.key'), true);
+        $key = self::key($subject);
 
         // Dans ON DUPLICATE KEY UPDATE, les affectations s'évaluent de gauche à droite :
         // `hits` est calculé avec l'ANCIEN window_start, puis window_start est mis à jour.
@@ -35,5 +35,16 @@ final class RateLimiter
         )->fetchColumn();
 
         return $hits <= $max;
+    }
+
+    /** Remet le quota à zéro (ex. après une connexion réussie). */
+    public static function clear(string $bucket, string $subject): void
+    {
+        Database::query('DELETE FROM rate_limits WHERE bucket = ? AND key_hash = ?', [$bucket, self::key($subject)]);
+    }
+
+    private static function key(string $subject): string
+    {
+        return hash_hmac('sha256', $subject, (string) Config::get('app.key'), true);
     }
 }

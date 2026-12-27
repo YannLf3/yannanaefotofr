@@ -12,7 +12,7 @@ use App\Core\Session;
 
 final class AuthController extends AdminController
 {
-    private const GENERIC_ERROR = 'E-mail ou mot de passe incorrect. Après 5 essais manqués, le compte est bloqué 15 minutes.';
+    private const GENERIC_ERROR = 'E-mail ou mot de passe incorrect. Après 5 essais manqués depuis cette connexion, patientez 15 minutes.';
 
     public function showLogin(Request $request): Response
     {
@@ -33,11 +33,22 @@ final class AuthController extends AdminController
             return $this->render('admin/login', ['flash' => Session::pullFlash(), 'email' => $email], 429, 'layouts/admin-bare');
         }
 
+        // Compté avant la vérification (des requêtes simultanées ne passent pas entre les
+        // mailles), puis effacé si elle réussit : seuls les échecs consomment le quota.
+        $failures = Auth::failureKey($request->ip, $email);
+        if (!RateLimiter::hit('login-fail', $failures, 5, 900)) {
+            Session::flash('error', self::GENERIC_ERROR);
+
+            return $this->render('admin/login', ['flash' => Session::pullFlash(), 'email' => $email], 429, 'layouts/admin-bare');
+        }
+
         if (!Auth::attempt($email, (string) ($request->post['password'] ?? ''))) {
             Session::flash('error', self::GENERIC_ERROR);
 
             return $this->render('admin/login', ['flash' => Session::pullFlash(), 'email' => $email], 422, 'layouts/admin-bare');
         }
+
+        RateLimiter::clear('login-fail', $failures);
 
         return Response::redirect('/admin', 303);
     }
