@@ -4,6 +4,14 @@
 
 ---
 
+## 27/12/2026 — Lot 2 de l'audit : robustesse
+
+Branche `fix/lot2-robustesse`. Aucune migration.
+
+- **PHP 8.5** : les 6 `imagedestroy()` sont retirés. `ErrorHandler` journalise les dépréciations au lieu de les lever ; les autres erreurs restent des exceptions.
+- **Nettoyage** : `Maintenance::purgeFiles` supprime les `sauvegarde-*.sql|zip` de plus de 24 h et les `app-*.log` de plus de 30 jours, en plus des dossiers temporaires.
+- **APP_KEY** : en production, 32 caractères minimum sans espace, sinon 503 et ligne « Démarrage refusé » dans le journal. Copié tel quel, `.env.example` donne le commentaire pour valeur, d'où le refus des espaces.
+
 ## 27/12/2026 — Lot 1 de l'audit : sécurité de la connexion et accessibilité
 
 Branche `fix/lot1-securite-accessibilite`. Aucune migration.
