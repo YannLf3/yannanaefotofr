@@ -290,3 +290,8 @@
     inset-inline-end: calc(50% - 3.5rem);
   }
 }
+
+/* Le filtre par lieu reste visible sous l'en-tête fixe */
+#photos {
+  scroll-margin-block-start: 7rem;
+}

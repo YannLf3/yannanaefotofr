@@ -87,6 +87,8 @@ return [
     ],
 
     'gallery' => [
+        'filter'      => 'Filtrer par lieu',
+        'all_places'  => 'Tous les lieux',
         'title'       => 'Galerie',
         'empty'       => 'Les photos de cette catégorie arrivent bientôt.',
         'all'         => 'Toutes les catégories',

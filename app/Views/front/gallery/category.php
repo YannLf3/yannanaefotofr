@@ -10,6 +10,9 @@
  * @var list<array<string, mixed>>  $photos
  * @var list<array<string, mixed>>  $others
  * @var string|null                 $contentLang
+ * @var array<string, array{label: string, count: int}> $places lieux proposés au filtre (vide = pas de filtre)
+ * @var string|null                 $place lieu filtré
+ * @var int                         $total photos de la catégorie, tous lieux confondus
  */
 $langAttr = $contentLang !== null ? ' lang="' . e($contentLang) . '"' : '';
 ?>
@@ -23,6 +26,17 @@ $langAttr = $contentLang !== null ? ' lang="' . e($contentLang) . '"' : '';
     <div data-reveal="up" class="page-head__intro prose"><?= richtext((string) $category['intro']) ?></div>
 <?php endif; ?>
 </header>
+
+<?php if ($places !== []): $url = route('gallery.category', ['slug' => (string) $category['slug']]); ?>
+<nav class="container tag-filter" id="photos" aria-label="<?= e(t('gallery.filter')) ?>">
+    <ul role="list">
+        <li><a class="tag" href="<?= e($url) ?>#photos"<?= $place === null ? ' aria-current="page"' : '' ?>><?= e(t('gallery.all_places')) ?> (<?= $total ?>)</a></li>
+<?php foreach ($places as $key => $item): ?>
+        <li><a class="tag" href="<?= e($url . '?lieu=' . $key) ?>#photos"<?= $place === (string) $key ? ' aria-current="page"' : '' ?>><?= e($item['label']) ?> (<?= $item['count'] ?>)</a></li>
+<?php endforeach; ?>
+    </ul>
+</nav>
+<?php endif; ?>
 
 <section class="container gallery" aria-labelledby="gallery-photos-title">
     <h2 class="visually-hidden" id="gallery-photos-title"><?= e(tc('home.photo_count', count($photos))) ?></h2>
