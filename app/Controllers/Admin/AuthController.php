@@ -42,13 +42,47 @@ final class AuthController extends AdminController
             return $this->render('admin/login', ['flash' => Session::pullFlash(), 'email' => $email], 429, 'layouts/admin-bare');
         }
 
-        if (!Auth::attempt($email, (string) ($request->post['password'] ?? ''))) {
+        $result = Auth::attempt($email, (string) ($request->post['password'] ?? ''));
+        if ($result === 'refused') {
             Session::flash('error', self::GENERIC_ERROR);
 
             return $this->render('admin/login', ['flash' => Session::pullFlash(), 'email' => $email], 422, 'layouts/admin-bare');
         }
 
         RateLimiter::clear('login-fail', $failures);
+
+        return Response::redirect($result === 'totp' ? '/admin/connexion/code' : '/admin', 303);
+    }
+
+    public function showCode(Request $request): Response
+    {
+        if (Auth::pendingId() === null) {
+            return Response::redirect('/admin/connexion');
+        }
+
+        return $this->render('admin/login-code', ['flash' => Session::pullFlash()], 200, 'layouts/admin-bare');
+    }
+
+    public function code(Request $request): Response
+    {
+        $id = Auth::pendingId();
+        if ($id === null) {
+            Session::flash('error', 'Délai dépassé. Saisissez à nouveau votre mot de passe.');
+
+            return Response::redirect('/admin/connexion', 303);
+        }
+        // Quota par compte : changer d'adresse IP ne donne pas plus d'essais sur les codes
+        if (!RateLimiter::hit('totp', (string) $id, 5, 900)) {
+            Session::flash('error', 'Trop de codes essayés. Réessayez dans 15 minutes.');
+
+            return $this->render('admin/login-code', ['flash' => Session::pullFlash()], 429, 'layouts/admin-bare');
+        }
+        if (!Auth::secondFactor($this->input($request, 'code'))) {
+            Session::flash('error', 'Code incorrect ou déjà utilisé.');
+
+            return $this->render('admin/login-code', ['flash' => Session::pullFlash()], 422, 'layouts/admin-bare');
+        }
+        RateLimiter::clear('totp', (string) $id);
 
         return Response::redirect('/admin', 303);
     }

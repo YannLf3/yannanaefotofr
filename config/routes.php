@@ -64,6 +64,8 @@ return static function (Router $router): void {
 
     $router->global('GET', '/admin/connexion', 'admin.login', [Admin\AuthController::class, 'showLogin'], $guest);
     $router->global('POST', '/admin/connexion', 'admin.login.post', [Admin\AuthController::class, 'login'], $guest);
+    $router->global('GET', '/admin/connexion/code', 'admin.login.code', [Admin\AuthController::class, 'showCode'], $guest);
+    $router->global('POST', '/admin/connexion/code', 'admin.login.code.post', [Admin\AuthController::class, 'code'], $guest);
     $router->global('POST', '/admin/deconnexion', 'admin.logout', [Admin\AuthController::class, 'logout'], $admin);
 
     $router->global('GET', '/admin', 'admin.dashboard', [Admin\DashboardController::class, 'index'], $admin);
@@ -130,4 +132,7 @@ return static function (Router $router): void {
     $router->global('POST', '/admin/comptes/{id}/mot-de-passe', 'admin.users.password', [Admin\UserController::class, 'resetPassword'], $admin);
     $router->global('GET', '/admin/compte', 'admin.account', [Admin\AccountController::class, 'edit'], $admin);
     $router->global('POST', '/admin/compte', 'admin.account.update', [Admin\AccountController::class, 'update'], $admin);
+    $router->global('POST', '/admin/compte/2fa/preparer', 'admin.account.2fa.prepare', [Admin\AccountController::class, 'prepareTotp'], $admin);
+    $router->global('POST', '/admin/compte/2fa/activer', 'admin.account.2fa.enable', [Admin\AccountController::class, 'enableTotp'], $admin);
+    $router->global('POST', '/admin/compte/2fa/desactiver', 'admin.account.2fa.disable', [Admin\AccountController::class, 'disableTotp'], $admin);
 };

@@ -36,6 +36,59 @@ final class User
         return $row ?: null;
     }
 
+    /** Données de double authentification, à part : find() et all() ne les exposent pas. */
+    public static function totp(int $id): ?array
+    {
+        $row = Database::query('SELECT password_hash, totp_secret, totp_recovery FROM users WHERE id = ?', [$id])->fetch();
+
+        return $row && $row['totp_secret'] !== null ? $row : null;
+    }
+
+    /** @param list<string> $recoveryCodes en clair : seules leurs empreintes sont gardées */
+    public static function enableTotp(int $id, string $encrypted, int $step, array $recoveryCodes): void
+    {
+        Database::query(
+            'UPDATE users SET totp_secret = ?, totp_last_step = ?, totp_recovery = ? WHERE id = ?',
+            [$encrypted, $step, json_encode(array_map(self::recoveryHash(...), $recoveryCodes)), $id],
+        );
+    }
+
+    public static function disableTotp(int $id): void
+    {
+        Database::query('UPDATE users SET totp_secret = NULL, totp_last_step = NULL, totp_recovery = NULL WHERE id = ?', [$id]);
+    }
+
+    /** Faux si ce code (ou un plus récent) a déjà servi : une seule requête, pas de course. */
+    public static function useTotpStep(int $id, int $step): bool
+    {
+        return Database::query(
+            'UPDATE users SET totp_last_step = ?, last_login_at = NOW() WHERE id = ? AND (totp_last_step IS NULL OR totp_last_step < ?)',
+            [$step, $id, $step],
+        )->rowCount() === 1;
+    }
+
+    /** Retire le code de secours utilisé. */
+    public static function useRecoveryCode(int $id, string $stored, string $code): bool
+    {
+        $hashes = json_decode($stored, true);
+        $hashes = is_array($hashes) ? $hashes : [];
+        $left = array_values(array_diff($hashes, [self::recoveryHash($code)]));
+        if (count($left) === count($hashes)) {
+            return false;
+        }
+
+        return Database::query(
+            'UPDATE users SET totp_recovery = ? WHERE id = ? AND totp_recovery = ?',
+            [json_encode($left), $id, $stored],
+        )->rowCount() === 1;
+    }
+
+    /** Codes aléatoires de 40 bits : une empreinte simple suffit (rien à deviner par dictionnaire). */
+    private static function recoveryHash(string $code): string
+    {
+        return hash('sha256', strtolower((string) preg_replace('/[^0-9a-fA-F]/', '', $code)));
+    }
+
     public static function normalizeEmail(string $email): string
     {
         return mb_strtolower(trim($email));
@@ -99,7 +152,8 @@ final class User
     public static function all(): array
     {
         return Database::query(
-            'SELECT id, email, display_name, last_login_at, locked_until, created_at FROM users ORDER BY id',
+            'SELECT id, email, display_name, last_login_at, locked_until, created_at, totp_secret IS NOT NULL AS has_totp
+             FROM users ORDER BY id',
         )->fetchAll();
     }
 }

@@ -16,6 +16,8 @@ use App\Models\User;
  * - 5 échecs / 15 min par couple IP + e-mail et 20 essais / 15 min par IP (AuthController) :
  *   un inconnu qui connaît l'e-mail ne peut pas bloquer le compte à distance ;
  * - en dernier filet, compte verrouillé 15 min après 50 échecs consécutifs (User) ;
+ * - double authentification facultative (Totp) : le mot de passe seul n'ouvre alors rien,
+ *   le code doit suivre dans les 5 minutes ;
  * - nouvel identifiant de session à la connexion ; expiration après 2 h d'inactivité
  *   ou 12 h au total ;
  * - la session retient l'empreinte du hash du mot de passe : quand il change (page
@@ -25,6 +27,8 @@ final class Auth
 {
     private const IDLE_SECONDS = 7200;
     private const ABSOLUTE_SECONDS = 43200;
+    private const PENDING_SECONDS = 300;
+    private const PENDING = 'totp_pending';
 
     // Faux hashs précalculés (mot de passe aléatoire jeté), aux paramètres par défaut de
     // User::algo(). Les générer à chaque fois doublait le temps de réponse d'un e-mail inconnu.
@@ -34,7 +38,8 @@ final class Auth
     /** @var array<string, mixed>|null|false false = pas encore chargé */
     private static array|null|false $user = false;
 
-    public static function attempt(string $email, string $password): bool
+    /** @return 'ok'|'totp'|'refused' « totp » : mot de passe bon, code à six chiffres attendu */
+    public static function attempt(string $email, string $password): string
     {
         $user = User::findByEmail($email);
 
@@ -43,17 +48,17 @@ final class Auth
         if ($user === null || User::normalizeEmail((string) $user['email']) !== User::normalizeEmail($email)) {
             password_verify($password, self::dummyHash());
 
-            return false;
+            return 'refused';
         }
         if (User::isLocked($user)) {
             password_verify($password, (string) $user['password_hash']); // même coût en temps
 
-            return false;
+            return 'refused';
         }
         if (!password_verify($password, (string) $user['password_hash'])) {
             User::recordFailure((int) $user['id']);
 
-            return false;
+            return 'refused';
         }
 
         // Le hash est mis à jour si l'algorithme ou ses paramètres ont changé (ex. bcrypt → Argon2id).
@@ -62,15 +67,61 @@ final class Auth
             : null;
         User::recordSuccess((int) $user['id'], $newHash);
 
+        $fingerprint = self::fingerprint($newHash ?? (string) $user['password_hash']);
+        if (($user['totp_secret'] ?? null) !== null) {
+            Session::regenerate();
+            Csrf::rotate();
+            Session::set(self::PENDING, ['id' => (int) $user['id'], 'pw' => $fingerprint, 'at' => time()]);
+
+            return 'totp';
+        }
+        self::open((int) $user['id'], $fingerprint);
+
+        return 'ok';
+    }
+
+    /** Compte en attente de son code (mot de passe validé il y a moins de 5 minutes). */
+    public static function pendingId(): ?int
+    {
+        $pending = Session::get(self::PENDING);
+
+        return is_array($pending) && time() - (int) $pending['at'] <= self::PENDING_SECONDS ? (int) $pending['id'] : null;
+    }
+
+    /** Code de l'application, ou code de secours. Chaque code ne sert qu'une fois. */
+    public static function secondFactor(string $code): bool
+    {
+        $id = self::pendingId();
+        $totp = $id !== null ? User::totp($id) : null;
+        $pending = Session::get(self::PENDING);
+        if ($totp === null || !hash_equals((string) $pending['pw'], self::fingerprint((string) $totp['password_hash']))) {
+            return false;
+        }
+
+        $secret = Totp::decrypt((string) $totp['totp_secret'], (string) Config::get('app.key'));
+        $step = $secret !== null ? Totp::matchingStep($secret, str_replace(' ', '', $code)) : null;
+        $accepted = $step !== null
+            ? User::useTotpStep($id, $step)
+            : User::useRecoveryCode($id, (string) $totp['totp_recovery'], $code);
+        if (!$accepted) {
+            return false;
+        }
+
+        Session::forget(self::PENDING);
+        self::open($id, (string) $pending['pw']);
+
+        return true;
+    }
+
+    private static function open(int $id, string $fingerprint): void
+    {
         Session::regenerate();
         Csrf::rotate();
-        Session::set('user_id', (int) $user['id']);
-        Session::set('pw', self::fingerprint($newHash ?? (string) $user['password_hash']));
+        Session::set('user_id', $id);
+        Session::set('pw', $fingerprint);
         Session::set('login_at', time());
         Session::set('seen_at', time());
         self::$user = false;
-
-        return true;
     }
 
     /** Faux hash vérifié quand l'e-mail est inconnu : même coût qu'un vrai. */

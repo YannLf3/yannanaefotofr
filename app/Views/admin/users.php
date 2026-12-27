@@ -50,7 +50,7 @@ $passwordHelp = '12 caractères minimum. Une phrase de quatre mots est facile à
             <td><?= e($u['display_name']) ?><?= (int) $u['id'] === $me ? ' (vous)' : '' ?></td>
             <td><?= e($u['email']) ?></td>
             <td><?= $u['last_login_at'] ? e(date('d/m/Y à H:i', strtotime((string) $u['last_login_at']))) : 'Jamais' ?></td>
-            <td><?= User::isLocked($u) ? 'Verrouillé jusqu’à ' . e(date('H:i', strtotime((string) $u['locked_until']))) . ' (trop d’essais)' : 'Actif' ?></td>
+            <td><?= User::isLocked($u) ? 'Verrouillé jusqu’à ' . e(date('H:i', strtotime((string) $u['locked_until']))) . ' (trop d’essais)' : 'Actif' ?><?= !empty($u['has_totp']) ? ', double authentification' : '' ?></td>
         </tr>
 <?php endforeach; ?>
     </tbody>
@@ -65,6 +65,9 @@ $passwordHelp = '12 caractères minimum. Une phrase de quatre mots est facile à
         <?= $input($prefix, 'password', 'Nouveau mot de passe pour ' . $u['display_name'], 'password', 'new-password', '', $passwordHelp) ?>
         <?= $input($prefix, 'confirm', 'Nouveau mot de passe, une seconde fois', 'password', 'new-password') ?>
         <?= $input($prefix, 'current', 'Votre mot de passe, pour confirmer', 'password', 'current-password') ?>
+<?php if (!empty($u['has_totp'])): ?>
+        <label><input type="checkbox" name="disable_totp" value="1"> Désactiver aussi sa double authentification (téléphone perdu)</label>
+<?php endif; ?>
         <div class="form-actions"><button type="submit" class="btn btn--primary">Enregistrer le nouveau mot de passe</button></div>
     </form>
 </details>

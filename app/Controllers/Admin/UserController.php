@@ -49,6 +49,9 @@ final class UserController extends AdminController
         }
 
         User::resetPassword((int) $target['id'], $password);
+        if (($request->post['disable_totp'] ?? '') === '1') {
+            User::disableTotp((int) $target['id']); // téléphone perdu et plus de code de secours
+        }
 
         return $this->redirectWith('/admin/comptes', 'success',
             'Nouveau mot de passe enregistré pour ' . $target['display_name'] . '. Transmettez-le de vive voix ou par un canal sûr, pas par e-mail.');
