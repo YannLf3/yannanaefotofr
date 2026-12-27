@@ -24,6 +24,7 @@ final class ProjectController extends FrontController
         return $this->render('front/projects/index', [
             'title'       => t('projects.title'),
             'description' => t('projects.description'),
+            'noindex'     => $projects === [],
             'ogImage'     => $photos[(int) ($projects[0]['cover_photo_id'] ?? 0)] ?? null,
             'projects'    => $projects,
             'photos'      => $photos,

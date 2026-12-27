@@ -20,6 +20,7 @@ $items = [
     'blog'    => 'nav.blog',
     'contact' => 'nav.contact',
 ];
+$items = array_diff_key($items, array_flip(\App\Models\Rubrics::empty()));
 // Rubrique active : « gallery.category » appartient à « gallery », etc.
 $section = explode('.', (string) ($routeName ?? ''))[0];
 ?>

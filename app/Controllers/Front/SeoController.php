@@ -12,6 +12,7 @@ use App\Models\Category;
 use App\Models\LastModified;
 use App\Models\Post;
 use App\Models\Project;
+use App\Models\Rubrics;
 use App\Models\Translation;
 
 /**
@@ -35,7 +36,7 @@ final class SeoController extends Controller
         $groups = []; // chaque groupe : [lang => chemin], + lastmod facultatif
 
         $pageDates = LastModified::pages();
-        foreach (self::STATIC_ROUTES as $route) {
+        foreach (array_diff(self::STATIC_ROUTES, Rubrics::empty()) as $route) {
             $urls = [];
             foreach ($codes as $lang) {
                 $urls[$lang] = $router->url($route, [], $lang);

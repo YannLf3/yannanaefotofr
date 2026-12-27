@@ -10,6 +10,7 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Models\Post;
 use App\Models\Project;
+use App\Models\Rubrics;
 use App\Models\Setting;
 
 /**
@@ -123,6 +124,9 @@ final class AgentController extends Controller
 
         $text = '# ' . brand('name') . "\n\n> " . t('home.description') . "\n\n## Pages\n\n";
         foreach (['home' => brand('name'), 'about' => t('footer.about'), 'gallery' => t('nav.gallery'), 'projects' => t('nav.projects'), 'blog' => t('nav.blog'), 'contact' => t('nav.contact'), 'legal' => t('footer.legal'), 'privacy' => t('footer.privacy')] as $route => $label) {
+            if (in_array($route, Rubrics::empty(), true)) {
+                continue;
+            }
             $text .= '- [' . $label . '](' . $url($route) . ")\n";
         }
         if (($projects = $this->projectLines($lang)) !== '') {

@@ -22,6 +22,7 @@ $donationUrl = (string) Setting::get('donation_url');
 
 $contactEmail = (string) Setting::get('contact_email');
 $navItems = ['about' => 'footer.about', 'gallery' => 'nav.gallery', 'projects' => 'nav.projects', 'blog' => 'nav.blog', 'contact' => 'nav.contact'];
+$navItems = array_diff_key($navItems, array_flip(\App\Models\Rubrics::empty()));
 $socials = array_filter([
     'facebook'  => Setting::get('social_facebook'),
     'x'         => Setting::get('social_x'),
