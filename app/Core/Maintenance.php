@@ -13,7 +13,7 @@ use App\Models\Message;
  * - suppression des sels de la veille (le hash des visiteurs devient irréversible) ;
  * - agrégation des jours terminés dans stats_daily (recalcul idempotent) ;
  * - purge des visites brutes de plus de 13 mois, des messages de plus de 12 mois,
- *   des limites de débit expirées et des fichiers temporaires.
+ *   des limites de débit expirées, des fichiers temporaires et des vieux journaux.
  *
  * Verrou MySQL GET_LOCK : si deux visiteurs arrivent en même temps, un seul exécute.
  */
@@ -50,17 +50,42 @@ final class Maintenance
         Message::purgeOld();
         Database::query('DELETE FROM rate_limits WHERE window_start < NOW() - INTERVAL 1 DAY');
 
-        foreach (glob($basePath . '/storage/tmp/*', GLOB_ONLYDIR) ?: [] as $dir) {
-            if (filemtime($dir) < time() - 86400) {
-                array_map('unlink', glob($dir . '/*') ?: []);
-                @rmdir($dir);
-            }
-        }
+        self::purgeFiles($basePath);
 
         Database::query(
             "INSERT INTO system_state (name, value) VALUES ('maintenance_last_run', NOW())
              ON DUPLICATE KEY UPDATE value = VALUES(value)",
         );
+    }
+
+    /**
+     * Dossiers temporaires et sauvegardes du BO de plus de 24 h (elles contiennent les hash
+     * des mots de passe et les messages), journaux de plus de 30 jours. Rien d'autre.
+     */
+    public static function purgeFiles(string $basePath): void
+    {
+        $tmp = $basePath . '/storage/tmp';
+        $yesterday = time() - 86400;
+
+        foreach (glob($tmp . '/*', GLOB_ONLYDIR) ?: [] as $dir) {
+            if (filemtime($dir) < $yesterday) {
+                array_map('unlink', glob($dir . '/*') ?: []);
+                @rmdir($dir);
+            }
+        }
+
+        $expired = [
+            [$tmp . '/sauvegarde-*.sql', $yesterday],
+            [$tmp . '/sauvegarde-*.zip', $yesterday],
+            [$basePath . '/storage/logs/app-*.log', time() - 30 * 86400],
+        ];
+        foreach ($expired as [$pattern, $limit]) {
+            foreach (glob($pattern) ?: [] as $file) {
+                if (is_file($file) && filemtime($file) < $limit) {
+                    @unlink($file); // déjà supprimé par une autre requête : sans importance
+                }
+            }
+        }
     }
 
     /** Agrège chaque jour terminé pas encore traité (ou tous les jours bruts au premier passage). */

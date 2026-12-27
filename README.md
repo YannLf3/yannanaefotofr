@@ -461,7 +461,7 @@ Les fichiers publics vont dans `public/uploads/photos/`, dont le `.htaccess` int
 - suppression du sel de la veille ;
 - agrégation des statistiques ;
 - purge des visites de plus de 13 mois et des messages de plus de 12 mois ;
-- purge des fichiers temporaires.
+- purge des fichiers temporaires (dont les sauvegardes de plus de 24 h) et des journaux de plus de 30 jours.
 
 ---
 

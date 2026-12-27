@@ -236,7 +236,7 @@ Pas de cron (décision de Yann). Les tâches quotidiennes se déclenchent par **
 - agrégation des statistiques ;
 - purge des visites de plus de 13 mois ;
 - purge des messages de plus de 12 mois ;
-- purge des fichiers temporaires.
+- purge des fichiers temporaires (dont les sauvegardes de plus de 24 h) et des journaux de plus de 30 jours.
 
 Le tableau de bord du BO affiche la date du dernier passage (« État technique du site »).
 
