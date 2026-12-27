@@ -31,6 +31,9 @@ final class Translation
         }
 
         $isEmpty = array_filter($fields, fn ($v) => $v !== null && $v !== '') === [];
+        if (array_key_exists('slug', $fields)) {
+            self::keepOldSlug($table, $fk, $id, $lang, (string) $fields['slug']);
+        }
         if ($isEmpty && $lang !== Config::get('default_lang')) {
             Database::query("DELETE FROM {$table} WHERE {$fk} = ? AND lang = ?", [$id, $lang]);
 
@@ -45,6 +48,25 @@ final class Translation
              ON DUPLICATE KEY UPDATE {$updates}",
             array_merge([$id, $lang], array_values($fields)),
         );
+    }
+
+    /**
+     * Avant d'écraser un slug : l'ancien est gardé (redirection 301 vers le nouveau).
+     * Un slug repris par la page quitte l'historique.
+     */
+    private static function keepOldSlug(string $table, string $fk, int $id, string $lang, string $new): void
+    {
+        $old = (string) Database::query("SELECT slug FROM {$table} WHERE {$fk} = ? AND lang = ?", [$id, $lang])->fetchColumn();
+        if ($old !== '' && $old !== $new) {
+            Database::query(
+                'INSERT INTO slug_history (entity, lang, slug, entity_id) VALUES (?, ?, ?, ?)
+                 ON DUPLICATE KEY UPDATE entity_id = VALUES(entity_id), created_at = NOW()',
+                [$table, $lang, $old, $id],
+            );
+        }
+        if ($new !== '') {
+            Database::query('DELETE FROM slug_history WHERE entity = ? AND lang = ? AND slug = ?', [$table, $lang, $new]);
+        }
     }
 
     /**
@@ -178,6 +200,7 @@ final class Translation
      * Retrouve l'entité qui porte ce slug, dans n'importe quelle langue (la langue
      * demandée d'abord). Le contrôleur redirige ensuite vers le bon slug si besoin :
      * /en/gallery/montagne → 301 → /en/gallery/mountains quand l'anglais existe.
+     * Sinon on cherche parmi les anciens slugs : une page en ligne garde la priorité.
      */
     public static function idBySlug(string $table, string $fk, string $slug, string $lang): ?int
     {
@@ -187,6 +210,12 @@ final class Translation
             "SELECT {$fk} FROM {$table} WHERE slug = ? ORDER BY lang = ? DESC LIMIT 1",
             [$slug, $lang],
         )->fetchColumn();
+        if ($id === false) {
+            $id = Database::query(
+                'SELECT entity_id FROM slug_history WHERE entity = ? AND slug = ? ORDER BY lang = ? DESC, created_at DESC LIMIT 1',
+                [$table, $slug, $lang],
+            )->fetchColumn();
+        }
 
         return $id === false ? null : (int) $id;
     }
