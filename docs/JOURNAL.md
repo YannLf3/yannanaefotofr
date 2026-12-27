@@ -4,6 +4,15 @@
 
 ---
 
+## 27/12/2026 — Lot 4 de l'audit : site public
+
+Branche `feat/lot4-public`. Aucune migration.
+
+- **Filtre par lieu** : des liens `?lieu=` au-dessus de la grille, dès deux lieux dans la catégorie. La clé vient du nom français, le libellé suit la langue. Canonique : la catégorie sans filtre.
+- **Page par photo** : `/galerie/{catégorie}/{numéro-description}`, seulement pour une photo visible et décrite. Description ou catégorie modifiée : 301 vers la bonne adresse.
+- **Grilles** (catégorie, projet, article) : la vignette mène à la page de la photo, la visionneuse s'ouvre toujours avec JavaScript et propose « Page de la photo ».
+- **Référencement** : `ImageObject`, image de partage, `hreflang` et sitemap.
+
 ## 27/12/2026 — Lot 3 de l'audit : espace d'administration
 
 Branche `feat/lot3-admin`. Migrations 013, 014, 015 (à importer avant d'envoyer le code).
