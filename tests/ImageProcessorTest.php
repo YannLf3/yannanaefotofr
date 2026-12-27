@@ -100,7 +100,6 @@ final class ImageProcessorTest extends TestCase
         imagefill($image, 0, 0, (int) imagecolorallocate($image, 70, 96, 122));
         $file = $this->dir . '/photo-' . $w . '.jpg';
         imagejpeg($image, $file, 90);
-        imagedestroy($image);
 
         return $file;
     }

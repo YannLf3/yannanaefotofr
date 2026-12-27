@@ -91,9 +91,7 @@ final class ImageProcessor
 
         // Master : plus grand côté limité, puis toutes les variantes sont calculées depuis lui.
         $master = $this->resizeToFit($image, self::MASTER_MAX);
-        if ($master !== $image) {
-            imagedestroy($image);
-        }
+        unset($image); // libère l'original s'il a été réduit, avant de calculer les variantes
         $width = imagesx($master);
         $height = imagesy($master);
 
@@ -111,18 +109,15 @@ final class ImageProcessor
                 if ($avif && !@imageavif($variant, "{$stage}/{$key}-{$target}.avif", self::AVIF_QUALITY, 6)) {
                     $avif = false; // encodeur AVIF capricieux : on garde le WebP seul
                 }
-                if ($variant !== $master) {
-                    imagedestroy($variant);
-                }
+                unset($variant); // libérée avant de créer la suivante
             }
             $this->writeJpegMaster($master, "{$stage}/{$key}.jpg");
             $color = $this->averageColor($master);
         } catch (\Throwable $e) {
             $this->removeDir($stage);
             throw $e instanceof ImageException ? $e : new ImageException('Le traitement de l’image a échoué.', 0, $e);
-        } finally {
-            imagedestroy($master);
         }
+        unset($master);
 
         $this->publish($stage, $key, $avif);
 
@@ -199,10 +194,7 @@ final class ImageProcessor
         $orientation = (int) ($exif['Orientation'] ?? 1);
 
         $rotate = static function (\GdImage $img, int $angle): \GdImage {
-            $rotated = imagerotate($img, $angle, 0); // angle positif = sens anti-horaire
-            imagedestroy($img);
-
-            return $rotated;
+            return imagerotate($img, $angle, 0); // angle positif = sens anti-horaire
         };
 
         return match ($orientation) {
@@ -265,7 +257,6 @@ final class ImageProcessor
         imagecopy($flat, $image, 0, 0, 0, 0, imagesx($image), imagesy($image));
         imageinterlace($flat, true);
         $ok = imagejpeg($flat, $file, 90);
-        imagedestroy($flat);
         if (!$ok) {
             throw new ImageException('Écriture de l’image impossible (disque plein ?).');
         }
@@ -277,7 +268,6 @@ final class ImageProcessor
         $pixel = imagecreatetruecolor(1, 1);
         imagecopyresampled($pixel, $image, 0, 0, 0, 0, 1, 1, imagesx($image), imagesy($image));
         $rgb = imagecolorat($pixel, 0, 0);
-        imagedestroy($pixel);
 
         return sprintf('#%02x%02x%02x', ($rgb >> 16) & 0xFF, ($rgb >> 8) & 0xFF, $rgb & 0xFF);
     }
