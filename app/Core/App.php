@@ -73,6 +73,16 @@ final class App
     public function run(): void
     {
         $request = Request::fromGlobals();
+
+        // Sans clé secrète, les HMAC (limites de débit, visiteurs, formulaire) sont devinables :
+        // en production, le site ne répond pas tant que la clé n'est pas renseignée.
+        if (Config::get('app.env') === 'production' && !self::isStrongKey((string) Config::get('app.key'))) {
+            Logger::error('Démarrage refusé : APP_KEY absente ou trop courte dans config/.env (32 caractères minimum, sans espace).');
+            $this->send($this->errorResponse(503, $request), $request);
+
+            return;
+        }
+
         $this->send($this->handle($request), $request);
 
         // La page est partie : on libère le visiteur, puis on lance les tâches du jour.
@@ -82,6 +92,12 @@ final class App
             fastcgi_finish_request();   // PHP-FPM
         }
         Maintenance::runIfDue($this->basePath);
+    }
+
+    /** Refuse aussi le commentaire de .env.example, lu comme valeur si la clé n'est pas remplie. */
+    public static function isStrongKey(string $key): bool
+    {
+        return preg_match('/^\S{32,}$/', $key) === 1;
     }
 
     public function handle(Request $request): Response

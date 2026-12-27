@@ -170,7 +170,7 @@ DB_PASS=
 VITE_DEV_SERVER=
 ```
 
-- `APP_KEY` : générer **une nouvelle clé pour la production** (ne pas réutiliser celle du local) :
+- `APP_KEY` : générer **une nouvelle clé pour la production** (ne pas réutiliser celle du local). Absente, de moins de 32 caractères ou contenant un espace, le site répond 503 et le journal le signale :
 
 ```bash
 php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'
