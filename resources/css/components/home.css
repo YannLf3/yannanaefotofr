@@ -94,7 +94,7 @@
 
 .hero__title {
   max-inline-size: 11ch;
-  margin-block-start: var(--s-5);
+  margin-block-start: var(--s-6); /* l'accent d'une capitale (À) frôlait le surtitre */
   font-size: var(--fs-mega);
   line-height: .9;
   letter-spacing: -0.02em;

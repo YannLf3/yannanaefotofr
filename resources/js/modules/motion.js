@@ -79,9 +79,9 @@ function ready(el) {
 
 /**
  * Titres : chaque ligne glisse depuis le bas de son propre masque (overflow: hidden),
- * 140 % → 0, 0.06 s d'écart entre les lignes. 140 % : le masque déborde de 0,32 em sous
- * la ligne (motion.css, pour les jambages) ; à 110 %, le haut des lettres dépasserait
- * avant le départ avec l'interligne serré du hero (0,9 em). autoSplit recoupe les lignes si la
+ * 170 % → 0, 0.06 s d'écart entre les lignes. 170 % : le masque déborde de 0,32 em sous
+ * la ligne (motion.css, pour les jambages) et les accents montent au-dessus d'elle ; à
+ * 140 %, leur pointe dépassait avant le départ avec l'interligne serré du hero (0,9 em). autoSplit recoupe les lignes si la
  * largeur change (redimensionnement, chargement de la police).
  */
 function revealLines(el) {
@@ -97,7 +97,7 @@ function revealLines(el) {
     onSplit(self) {
       ready(el);
       return gsap.from(self.lines, {
-        yPercent: 140,
+        yPercent: 170,
         duration: DUR,
         ease: EASE,
         stagger: 0.06,
