@@ -89,6 +89,7 @@ return [
     'gallery' => [
         'filter'      => 'Filtrer par lieu',
         'all_places'  => 'Tous les lieux',
+        'full_size'   => 'Voir en grand',
         'title'       => 'Galerie',
         'empty'       => 'Les photos de cette catégorie arrivent bientôt.',
         'all'         => 'Toutes les catégories',
@@ -99,6 +100,7 @@ return [
     ],
 
     'lightbox' => [
+        'page'     => 'Page de la photo',
         'label'    => 'Visionneuse de photos',
         'close'    => 'Fermer la visionneuse',
         'prev'     => 'Photo précédente',

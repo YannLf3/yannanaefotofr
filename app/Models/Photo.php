@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Core\App;
 use App\Core\Config;
 use App\Core\Database;
+use App\Core\Slug;
 
 /** Photos de la médiathèque (fichiers générés par ImageProcessor). */
 final class Photo
@@ -170,6 +172,86 @@ final class Photo
         return array_values(array_unique($byPhoto, SORT_REGULAR));
     }
 
+    // ---- Page d'une photo --------------------------------------------------
+
+    /** @var array<string, array<int, string>> langue => [catégorie => slug] */
+    private static array $categorySlugs = [];
+
+    /** « 42-lac-au-matin » : le numéro identifie la photo, le texte vient de sa description. */
+    public static function slugFor(int $id, string $alt): string
+    {
+        $text = Slug::from($alt, 60);
+
+        return $text === '' ? (string) $id : $id . '-' . $text;
+    }
+
+    /**
+     * Adresse de la page d'une photo (colonnes SITE_COLUMNS + alt), ou null si elle
+     * n'en a pas : masquée, sans description ou sans catégorie.
+     *
+     * @param array<string, mixed> $photo
+     */
+    public static function pageUrl(array $photo): ?string
+    {
+        $lang = App::instance()->i18n->current();
+        self::$categorySlugs[$lang] ??= array_column(Category::forSite($lang), 'slug', 'id');
+        $category = self::$categorySlugs[$lang][(int) ($photo['category_id'] ?? 0)] ?? null;
+        $alt = (string) ($photo['alt'] ?? '');
+        if ($category === null || $alt === '' || empty($photo['is_visible'])) {
+            return null;
+        }
+
+        return route('gallery.photo', ['slug' => (string) $category, 'photo' => self::slugFor((int) $photo['id'], $alt)]);
+    }
+
+    /**
+     * Adresses d'une page photo dans chaque langue : « all » pour le menu des langues
+     * (repli sur le français), « translated » pour hreflang et le sitemap.
+     *
+     * @param array<string, string> $categorySlugs lang => slug
+     * @param array<string, string> $alts          lang => description
+     * @return array{all: array<string, string>, translated: array<string, string>}
+     */
+    public static function pagePaths(int $id, array $categorySlugs, array $alts): array
+    {
+        $app = App::instance();
+        $default = $app->i18n->default();
+        $all = $translated = [];
+        foreach ($app->i18n->codes() as $lang) {
+            $category = $categorySlugs[$lang] ?? $categorySlugs[$default] ?? null;
+            $alt = ($alts[$lang] ?? '') !== '' ? $alts[$lang] : ($alts[$default] ?? '');
+            if ($category === null || $alt === '') {
+                continue;
+            }
+            $all[$lang] = $app->router->url('gallery.photo', ['slug' => $category, 'photo' => self::slugFor($id, $alt)], $lang);
+            if (isset($categorySlugs[$lang]) && ($alts[$lang] ?? '') !== '') {
+                $translated[$lang] = $all[$lang];
+            }
+        }
+
+        return ['all' => $all, 'translated' => $translated];
+    }
+
+    /** @return array<int, array<string, string>> id => [lang => description], photos visibles et décrites */
+    public static function altsForSitemap(): array
+    {
+        $rows = Database::query(
+            'SELECT p.id, p.category_id, t.lang, t.alt FROM photos p
+             JOIN photo_translations f ON f.photo_id = p.id AND f.lang = ? AND f.alt <> \'\'
+             JOIN photo_translations t ON t.photo_id = p.id
+             WHERE p.is_visible = 1 AND p.category_id IS NOT NULL
+             ORDER BY p.category_id, p.position, p.id DESC',
+            [Config::get('default_lang')],
+        )->fetchAll();
+        $photos = [];
+        foreach ($rows as $row) {
+            $photos[(int) $row['id']]['category_id'] = (int) $row['category_id'];
+            $photos[(int) $row['id']]['alts'][(string) $row['lang']] = (string) $row['alt'];
+        }
+
+        return $photos;
+    }
+
     /** URL publique d'une variante. */
     public static function url(string $fileKey, int $width, string $ext = 'webp'): string
     {
@@ -200,7 +282,7 @@ final class Photo
     // ---- Site public -------------------------------------------------------
 
     /** Colonnes utiles à l'affichage (Picture::render + textes traduits). */
-    public const SITE_COLUMNS = 'p.id, p.category_id, p.file_key, p.width, p.height, p.dominant_color, p.has_avif, p.taken_on, p.focal_x, p.focal_y';
+    public const SITE_COLUMNS = 'p.id, p.category_id, p.file_key, p.width, p.height, p.dominant_color, p.has_avif, p.taken_on, p.focal_x, p.focal_y, p.is_visible';
 
     /**
      * Photos d'une catégorie affichées sur le site, dans l'ordre du BO.

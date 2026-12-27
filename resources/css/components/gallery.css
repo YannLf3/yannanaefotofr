@@ -291,6 +291,62 @@
   }
 }
 
+.lightbox__page {
+  justify-self: start;
+  color: inherit;
+}
+
+/* ---- Page d'une photo ---------------------------------------------------- */
+.photo-page {
+  margin-block-end: var(--section-pad);
+  padding-block-start: var(--s-9, 8rem);
+}
+
+.photo-page__title {
+  margin-block: var(--s-4) var(--s-5);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+  font-weight: 400;
+}
+
+.photo-page__figure {
+  margin: 0;
+}
+
+.photo-page__media {
+  display: block;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin-inline: auto; /* la couleur de fond ne déborde pas autour d'une photo étroite */
+}
+
+.photo-page__media img {
+  display: block;
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: auto;
+  max-block-size: 80vh;
+  margin-inline: auto;
+}
+
+.photo-page__caption {
+  margin-block-start: var(--s-4);
+}
+
+.photo-page__meta {
+  font-size: var(--fs-small);
+  color: var(--c-muted);
+}
+
+.photo-page__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-block-start: var(--s-6);
+}
+
 /* Le filtre par lieu reste visible sous l'en-tête fixe */
 #photos {
   scroll-margin-block-start: 7rem;

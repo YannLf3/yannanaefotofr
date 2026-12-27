@@ -83,6 +83,7 @@ return [
     'gallery' => [
         'filter'      => 'Filter by place',
         'all_places'  => 'All places',
+        'full_size'   => 'View full size',
         'title'       => 'Gallery',
         'empty'       => 'Photos for this category are coming soon.',
         'all'         => 'All categories',
@@ -93,6 +94,7 @@ return [
     ],
 
     'lightbox' => [
+        'page'     => 'Photo page',
         'label'    => 'Photo viewer',
         'close'    => 'Close the viewer',
         'prev'     => 'Previous photo',

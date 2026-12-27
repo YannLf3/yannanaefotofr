@@ -14,6 +14,7 @@ export function initLightbox(gallery, dialog) {
   const caption = dialog.querySelector('[data-lightbox-caption]');
   const meta = dialog.querySelector('[data-lightbox-meta]');
   const position = dialog.querySelector('[data-lightbox-position]');
+  const page = dialog.querySelector('[data-lightbox-page]');
   const template = dialog.dataset.positionTemplate || ':n / :total';
   let index = 0;
   let opener = null;
@@ -26,7 +27,11 @@ export function initLightbox(gallery, dialog) {
     // AVIF si la photo en a un, sinon la <source> est vidée et le navigateur prend l'<img> WebP
     avif.srcset = link.dataset.srcsetAvif || '';
     img.srcset = link.dataset.srcset || '';
-    img.src = link.href;
+    img.src = link.dataset.full;
+    if (page) {
+      page.hidden = !link.hasAttribute('data-page');
+      if (!page.hidden) page.href = link.href;
+    }
     img.width = Number(link.dataset.width) || 0;
     img.height = Number(link.dataset.height) || 0;
     img.alt = thumb ? thumb.alt : '';

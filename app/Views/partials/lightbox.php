@@ -20,6 +20,7 @@
             <span class="lightbox__text">
                 <span data-lightbox-caption></span>
                 <span class="lightbox__meta" data-lightbox-meta></span>
+                <a class="lightbox__page" data-lightbox-page hidden><?= e(t('lightbox.page')) ?></a>
             </span>
             <span class="lightbox__position" aria-live="polite" data-lightbox-position></span>
         </figcaption>

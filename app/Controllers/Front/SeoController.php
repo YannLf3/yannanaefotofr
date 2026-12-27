@@ -10,6 +10,7 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Models\Category;
 use App\Models\LastModified;
+use App\Models\Photo;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Rubrics;
@@ -52,6 +53,13 @@ final class SeoController extends Controller
         $dates = LastModified::categories();
         foreach ($categories as $cat) {
             $groups[] = ['urls' => $this->slugUrls('gallery.category', $slugs[(int) $cat['id']] ?? []), 'lastmod' => $dates[(int) $cat['id']] ?? null];
+        }
+
+        foreach (Photo::altsForSitemap() as $id => $photo) {
+            $paths = Photo::pagePaths($id, $slugs[$photo['category_id']] ?? [], $photo['alts']);
+            if ($paths['translated'] !== []) {
+                $groups[] = ['urls' => $paths['translated'], 'lastmod' => $dates[$photo['category_id']] ?? null];
+            }
         }
 
         $projects = Project::published($this->app->i18n->default());

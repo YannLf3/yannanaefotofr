@@ -33,6 +33,7 @@ return static function (Router $router): void {
     $router->localized('GET', '/{@about}', 'about', [PageController::class, 'about']);
     $router->localized('GET', '/{@gallery}', 'gallery', [GalleryController::class, 'index']);
     $router->localized('GET', '/{@gallery}/{slug}', 'gallery.category', [GalleryController::class, 'category']);
+    $router->localized('GET', '/{@gallery}/{slug}/{photo}', 'gallery.photo', [GalleryController::class, 'photo']);
     $router->localized('GET', '/{@projects}', 'projects', [ProjectController::class, 'index']);
     $router->localized('GET', '/{@projects}/{slug}', 'projects.show', [ProjectController::class, 'show']);
     $router->localized('GET', '/{@blog}', 'blog', [BlogController::class, 'index']);
