@@ -541,6 +541,12 @@
   inline-size: 100%;
 }
 
+/* Contour terracotta sur --c-steel : 1,25:1, invisible. Crème : 5,7:1. Vise toute la
+   carte, pour couvrir aussi un lien ajouté dans le texte depuis le BO. */
+.donate__card :focus-visible {
+  outline-color: var(--c-cream);
+}
+
 .donate__footnote {
   margin-block-start: var(--s-5);
   font-family: var(--font-display);
