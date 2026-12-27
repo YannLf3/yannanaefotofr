@@ -20,7 +20,7 @@ $date = $post['published_at'] ? date('Y-m-d\TH:i', strtotime((string) $post['pub
 </header>
 <?= $view->partial('admin/partials/errors', ['errors' => $errors]) ?>
 
-<form method="post" action="<?= e($action) ?>" class="form">
+<form method="post" action="<?= e($action) ?>" class="form" data-autosave="article-<?= (int) ($user['id'] ?? 0) ?>-<?= $isNew ? 'nouveau' : (int) $post['id'] ?>">
     <?= Csrf::field() ?>
     <input type="hidden" name="version" value="<?= (int) $post['version'] ?>">
     <div class="panel publish">

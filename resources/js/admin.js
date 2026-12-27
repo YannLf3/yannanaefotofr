@@ -6,6 +6,7 @@ import { initSortable } from './admin/sortable.js';
 import { initFocalPicker } from './admin/focal.js';
 import { initPlaces } from './admin/places.js';
 import { initTranslate } from './admin/translate.js';
+import { initAutosave, initAutosaveLogout } from './admin/autosave.js';
 import { initConfirm, initSlugs, initCounters, initMaxChoices, focusErrorSummary } from './admin/forms.js';
 
 focusErrorSummary();
@@ -24,3 +25,7 @@ if (document.querySelector('[data-editor]')) {
   const { initEditors } = await import('./admin/editor.js');
   initEditors();
 }
+
+// Après les éditeurs : leur contenu fait partie du brouillon
+document.querySelectorAll('form[data-autosave]').forEach(initAutosave);
+initAutosaveLogout();
