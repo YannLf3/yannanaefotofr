@@ -4,6 +4,17 @@
 
 ---
 
+## 27/12/2026 — Lot 1 de l'audit : sécurité de la connexion et accessibilité
+
+Branche `fix/lot1-securite-accessibilite`. Aucune migration.
+
+- **Blocage à distance** : la limite est de 5 échecs / 15 min par couple IP + e-mail (`RateLimiter`, clé hachée). Le verrou du compte ne sert plus que de filet, à 50 échecs consécutifs.
+- **Temps de réponse** : faux hash précalculé. Mesure locale, médiane de 15 essais : e-mail inconnu 240 → 118 ms, mot de passe faux 121 → 120 ms. Si `AuthTest` échoue après un changement de version de PHP, régénérer les faux hashs de `Auth.php`.
+- **Titres** : marge haute du masque d'animation, départ des lignes à 170 % (à 140 %, les accents dépassaient). Deux marges négatives voisines fusionnent : la règle `.reveal-line-mask + .reveal-line-mask` compense, sinon les lignes s'écartent de 0,3 em.
+- **Accessibilité** : contour crème dans la carte de dons ; liens du pied de page hauts d'au moins 24 px.
+
+À vérifier : un vrai téléphone et Safari (contrôles faits dans le navigateur intégré, en 1280 et 375 px).
+
 ## 27/12/2026 — Fenêtre « Site en construction » retirée
 
 - L'annonce affichée à la première visite est supprimée (vue, script, style et textes dans les trois langues).
