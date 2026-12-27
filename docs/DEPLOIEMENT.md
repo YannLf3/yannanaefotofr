@@ -288,6 +288,16 @@ Le code est prêt (phase 6 terminée). Restent les contenus et les comptes, à f
 4. Fabriquer le paquet (§4), l'envoyer et l'extraire (§5), supprimer le zip du serveur.
 5. Dérouler la checklist du §7, au moins : accueil, une page catégorie, un article, la connexion au BO.
 
+**Double authentification** : après la migration 015, chaque compte l'active depuis « Mon compte ». Téléphone perdu : un code de secours, ou l'autre compte coche « Désactiver aussi sa double authentification » en donnant un nouveau mot de passe. En dernier recours, dans phpMyAdmin (remplacer l'adresse) :
+
+```sql
+UPDATE users SET totp_secret = NULL, totp_last_step = NULL, totp_recovery = NULL WHERE email = 'adresse@du-compte';
+```
+
+Changer `APP_KEY` rend les secrets illisibles : désactiver la double authentification avant.
+
+**Avertissement de nouveau message** : renseigner « Avertir d'un nouveau message » dans les Réglages. L'expéditeur est `ne-pas-repondre@<domaine>` ; `MAIL_FROM` dans `config/.env` le remplace. Créer cette adresse chez l'hébergeur limite le classement en indésirable.
+
 **Fichiers supprimés du projet** : l'extraction ajoute et écrase, mais n'efface rien. Un fichier retiré du code reste sur le serveur ; le supprimer à la main s'il gêne.
 
 **Revenir en arrière** : garder le zip précédent dans `deploy/`. En cas de problème, le renvoyer et l'extraire. Si une migration a été appliquée entre-temps, restaurer aussi la base depuis la sauvegarde de l'étape 1 (phpMyAdmin → **Importer**).

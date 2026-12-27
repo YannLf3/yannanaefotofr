@@ -4,6 +4,17 @@
 
 ---
 
+## 27/12/2026 — Lot 3 de l'audit : espace d'administration
+
+Branche `feat/lot3-admin`. Migrations 013, 014, 015 (à importer avant d'envoyer le code).
+
+- **Slugs** : `slug_history` garde les anciennes adresses, redirigées en 301.
+- **Traductions** : `translation_sources` garde l'empreinte du français traduit ; alerte « à revoir », remplacement explicite, case « Toujours correcte ». Les contenus antérieurs sont réputés à jour.
+- **Articles** : brouillon gardé dans le navigateur (`localStorage`), effacé après enregistrement et à la déconnexion.
+- **Blog et Projets vides** : liens retirés du menu, du pied de page, du sitemap et de llms.txt ; page en `noindex`.
+- **Double authentification** facultative (TOTP, sans dépendance) : secret chiffré avec une clé tirée d'`APP_KEY`, 8 codes de secours à usage unique.
+- **Nouveau message** : avertissement e-mail facultatif (réglage `notify_email`), sans donnée du visiteur, un par heure au plus.
+
 ## 27/12/2026 — Lot 2 de l'audit : robustesse
 
 Branche `fix/lot2-robustesse`. Aucune migration.
