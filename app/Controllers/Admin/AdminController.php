@@ -13,6 +13,8 @@ use App\Core\Session;
 use App\Core\Slug;
 use App\Core\Validator;
 use App\Models\Message;
+use App\Models\Translation;
+use App\Models\TranslationReview;
 
 /** Base des écrans du back office : layout admin, messages flash, réponses JSON. */
 abstract class AdminController extends Controller
@@ -127,6 +129,20 @@ abstract class AdminController extends Controller
         }
 
         return $result;
+    }
+
+    /** Langues « à revoir » d'un formulaire de contenu (onglets des traductions). */
+    protected function shareReview(string $table, mixed $id): void
+    {
+        $this->app->view->share('stale', $id !== null ? TranslationReview::staleLangs($table, (int) $id) : []);
+    }
+
+    /** Cases « Toujours correcte » cochées : à appeler après un enregistrement réussi. */
+    protected function confirmReviewed(Request $request, string $table, int $id): void
+    {
+        foreach (array_intersect(Translation::otherLangs(), $this->inputArray($request, 'review_ok')) as $lang) {
+            TranslationReview::confirm($table, $id, $lang);
+        }
     }
 
     /** Erreur de doublon SQL (slug déjà pris dans cette langue). */

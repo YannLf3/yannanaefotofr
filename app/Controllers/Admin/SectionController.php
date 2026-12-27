@@ -49,6 +49,8 @@ final class SectionController extends AdminController
             return $this->form($section, $contents, (int) ($fresh['version'] ?? 0), $photoId, $errors, 409);
         }
 
+        $this->confirmReviewed($request, 'section_translations', (int) $section['id']);
+
         return $this->redirectWith('/admin/sections/' . $section['id'], 'success', 'Bloc enregistré. Les changements sont en ligne.');
     }
 
@@ -110,6 +112,7 @@ final class SectionController extends AdminController
     /** @param array<string, array<string, string>> $contents */
     private function form(array $section, array $contents, int $version, mixed $photoId, array $errors = [], int $status = 200): Response
     {
+        $this->shareReview('section_translations', $section['id']);
         $def = Section::definitions()['sections'][$section['code']];
 
         return $this->view('sections/edit', [

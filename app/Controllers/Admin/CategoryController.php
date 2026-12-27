@@ -46,6 +46,7 @@ final class CategoryController extends AdminController
         if (!$validator->fails()) {
             try {
                 Category::save((int) $category['id'], $coverId, $translations);
+                $this->confirmReviewed($request, Category::TABLE_TR, (int) $category['id']);
 
                 return $this->redirectWith('/admin/categories', 'success', 'Catégorie enregistrée.');
             } catch (\PDOException $e) {
@@ -61,6 +62,7 @@ final class CategoryController extends AdminController
 
     private function form(array $category, array $translations, mixed $coverId, array $errors = [], int $status = 200): Response
     {
+        $this->shareReview(Category::TABLE_TR, $category['id']);
         return $this->view('categories/edit', [
             'category'     => $category,
             'translations' => $translations,

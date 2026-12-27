@@ -113,11 +113,14 @@ final class PostController extends AdminController
             default => 'Article publié.',
         };
 
+        $this->confirmReviewed($request, Post::TABLE_TR, $id);
+
         return $this->redirectWith("/admin/articles/{$id}", 'success', $message);
     }
 
     private function form(array $post, array $translations, array $errors = [], int $status = 200): Response
     {
+        $this->shareReview(Post::TABLE_TR, $post['id']);
         return $this->view('posts/form', [
             'post'         => $post,
             'translations' => $translations,

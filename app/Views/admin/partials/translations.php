@@ -10,8 +10,10 @@
  * @var array<string, array<string, mixed>> $fields
  * @var array<string, array<string, mixed>> $values [lang => [champ => valeur]]
  * @var array<string, string> $errors
+ * @var list<string>|null $stale langues dont le français a changé depuis la traduction
  */
 $default = $i18n->default();
+$stale ??= [];
 ?>
 <div class="lang-tabs" data-lang-tabs>
     <div class="lang-tabs__list" role="tablist" aria-label="Langue du contenu" data-tablist hidden>
@@ -23,6 +25,8 @@ $default = $i18n->default();
             <?= e(strtoupper($lang)) ?>
 <?php if ($hasError): ?>
             <span class="tab-badge tab-badge--error">à corriger</span>
+<?php elseif (in_array($lang, $stale, true)): ?>
+            <span class="tab-badge">à revoir</span>
 <?php elseif ($empty && $lang !== $default): ?>
             <span class="tab-badge">à traduire</span>
 <?php endif; ?>
@@ -42,6 +46,15 @@ $default = $i18n->default();
             <?= e($i18n->info($lang)['native'] ?? $lang) ?>
             <span><?= $lang === $default ? 'langue principale' : 'facultatif : si vide, le français s’affiche' ?></span>
         </legend>
+<?php if (in_array($lang, $stale, true)): ?>
+        <div class="review">
+            <p><strong>Le français a changé depuis cette traduction.</strong> Relisez-la et corrigez-la.</p>
+<?php if (\App\Core\Translator::configured()): ?>
+            <button type="button" class="btn btn--small" data-replace="<?= e($lang) ?>" hidden>Retraduire et remplacer</button>
+<?php endif; ?>
+            <label><input type="checkbox" name="review_ok[]" value="<?= e($lang) ?>"> Toujours correcte (retire l’alerte à l’enregistrement)</label>
+        </div>
+<?php endif; ?>
 <?php foreach ($fields as $name => $def): ?>
         <?= $view->partial('admin/partials/field', [
             'name'     => "t[{$lang}][{$name}]",

@@ -120,6 +120,8 @@ final class PhotoController extends AdminController
         Photo::update((int) $photo['id'], $categoryId, $this->input($request, 'is_visible') === '1', $translations,
             $takenOn !== '' ? $takenOn : null, $focalX, $focalY);
 
+        $this->confirmReviewed($request, Photo::TABLE_TR, (int) $photo['id']);
+
         return $this->redirectWith('/admin/photos?categorie=' . ($categoryId ?? 'sans'), 'success', 'Photo enregistrée.');
     }
 
@@ -211,6 +213,7 @@ final class PhotoController extends AdminController
 
     private function form(array $photo, array $translations, array $errors = [], int $status = 200): Response
     {
+        $this->shareReview(Photo::TABLE_TR, $photo['id']);
         return $this->view('photos/edit', [
             'photo'        => $photo,
             'translations' => $translations,

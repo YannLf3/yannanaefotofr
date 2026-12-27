@@ -11,6 +11,7 @@ use App\Models\Message;
 use App\Models\Photo;
 use App\Models\Stats;
 use App\Models\Translation;
+use App\Models\TranslationReview;
 
 final class DashboardController extends AdminController
 {
@@ -27,6 +28,7 @@ final class DashboardController extends AdminController
             'clicks30'  => Stats::donateClicks(30),
             'messages'  => Message::latestUnread(5),
             'missing'   => Translation::missing(),
+            'outdated'  => TranslationReview::stale(),
             'noAlt'     => Photo::countMissingAlt(),
             'health'    => [
                 'PHP'                       => PHP_VERSION,

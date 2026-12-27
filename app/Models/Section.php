@@ -79,10 +79,14 @@ final class Section
             }
 
             $default = (string) Config::get('default_lang');
+            TranslationReview::beforeSourceChange('section_translations', $id);
+            // Le français d'abord : les autres langues sont comparées à sa nouvelle version
+            $contents = [$default => $contents[$default] ?? []] + $contents;
             foreach ($contents as $lang => $fields) {
                 $isEmpty = array_filter($fields, fn ($v) => $v !== '') === [];
                 if ($isEmpty && $lang !== $default) {
                     Database::query('DELETE FROM section_translations WHERE section_id = ? AND lang = ?', [$id, $lang]);
+                    TranslationReview::afterTranslationSave('section_translations', $id, $lang);
                     continue;
                 }
                 Database::query(
@@ -90,6 +94,9 @@ final class Section
                      ON DUPLICATE KEY UPDATE content = VALUES(content)',
                     [$id, $lang, json_encode($fields, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)],
                 );
+                if ($lang !== $default) {
+                    TranslationReview::afterTranslationSave('section_translations', $id, $lang);
+                }
             }
             $pdo->commit();
         } catch (\Throwable $e) {

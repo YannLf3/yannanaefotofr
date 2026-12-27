@@ -33,34 +33,35 @@ export function initTranslate(root) {
   const [source, ...targets] = [...root.querySelectorAll('[data-panel]')];
   bar.hidden = false;
 
-  button.addEventListener('click', async () => {
-    button.disabled = true;
+  // replace = null : remplit les champs vides. replace = 'en' : retraduit et remplace cette langue.
+  const run = async (trigger, replace) => {
+    trigger.disabled = true;
     status.textContent = 'Traduction en cours…';
     try {
-      // Pour chaque langue, seulement les champs vides dont le français est rempli.
       const sources = [];
-      const empty = [];
+      const wanted = [];
       for (const field of source.querySelectorAll(FIELDS)) {
         const value = await read(field);
         if (value === '') continue;
         const name = fieldName(field);
         const waiting = [];
         for (const panel of targets) {
+          if (replace && panel.dataset.panel !== replace) continue;
           const other = [...panel.querySelectorAll(FIELDS)].find((el) => fieldName(el) === name);
-          if (other && (await read(other)) === '') waiting.push({ lang: panel.dataset.panel, field: other });
+          if (other && (replace || (await read(other)) === '')) waiting.push({ lang: panel.dataset.panel, field: other });
         }
         if (waiting.length === 0) continue;
         sources.push({ name, rich: isRich(field), value });
-        empty.push(...waiting);
+        wanted.push(...waiting);
       }
       if (sources.length === 0) {
         status.textContent = 'Rien à traduire : remplissez le français, ou videz le champ à retraduire.';
         return;
       }
 
-      const to = [...new Set(empty.map((item) => item.lang))];
+      const to = [...new Set(wanted.map((item) => item.lang))];
       const { translations } = await postJson('/admin/traduire', { fields: sources, to });
-      for (const { lang, field } of empty) {
+      for (const { lang, field } of wanted) {
         const value = translations[lang]?.[fieldName(field)];
         if (value) await write(field, value);
       }
@@ -72,7 +73,16 @@ export function initTranslate(root) {
     } catch (error) {
       status.textContent = error.message;
     } finally {
-      button.disabled = false;
+      trigger.disabled = false;
     }
+  };
+
+  button.addEventListener('click', () => run(button, null));
+  root.querySelectorAll('[data-replace]').forEach((replaceButton) => {
+    replaceButton.hidden = false;
+    replaceButton.addEventListener('click', () => {
+      const lang = replaceButton.dataset.replace;
+      if (window.confirm(`Remplacer les textes ${lang.toUpperCase()} par une nouvelle traduction automatique ?`)) run(replaceButton, lang);
+    });
   });
 }

@@ -675,6 +675,25 @@ input[type="radio"] {
   color: var(--c-muted);
 }
 
+.review {
+  margin-bottom: var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius);
+  background: var(--terra-tint);
+}
+
+.review p {
+  margin: 0 0 var(--s-2);
+}
+
+.review label {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+  font-weight: 400;
+}
+
 /* ---------- Éditeur de texte riche ---------- */
 .editor {
   min-height: 12rem;

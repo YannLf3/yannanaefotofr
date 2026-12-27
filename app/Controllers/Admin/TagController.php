@@ -62,7 +62,8 @@ final class TagController extends AdminController
         $translations = $this->translationsInput($request, self::FIELDS, $validator);
         if (!$validator->fails()) {
             try {
-                Tag::save($tag['id'] ?? null, $translations);
+                $id = Tag::save($tag['id'] ?? null, $translations);
+                $this->confirmReviewed($request, Tag::TABLE_TR, $id);
 
                 return $this->redirectWith('/admin/tags', 'success', 'Tag enregistré.');
             } catch (\PDOException $e) {
@@ -78,6 +79,7 @@ final class TagController extends AdminController
 
     private function form(array $tag, array $translations, array $errors = [], int $status = 200): Response
     {
+        $this->shareReview(Tag::TABLE_TR, $tag['id']);
         return $this->view('tags/form', ['tag' => $tag, 'translations' => $translations, 'fields' => self::FIELDS, 'errors' => $errors], $status);
     }
 }

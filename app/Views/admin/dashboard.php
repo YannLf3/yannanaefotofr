@@ -4,6 +4,7 @@
  * @var list<array<string, mixed>> $messages
  * @var list<array{type: string, label: string, lang: string, url: string}> $missing
  * @var array<string, string> $health
+ * @var list<array{type: string, label: string, lang: string, url: string}> $outdated
  * @var int $noAlt photos sans description (absentes du site)
  * @var array<string, mixed> $user
  */
@@ -63,6 +64,21 @@ $view->share('title', $title);
 <?php endif; ?>
     </section>
 </div>
+
+<?php if ($outdated !== []): ?>
+<section class="panel">
+    <h2>Traductions à revoir</h2>
+    <p class="panel__help">Le texte français a changé depuis ces traductions.</p>
+    <ul class="list">
+<?php foreach (array_slice($outdated, 0, 12) as $item): ?>
+        <li><a href="<?= e($item['url']) ?>"><span class="lang-chip"><?= e(strtoupper($item['lang'])) ?></span> <?= e($item['type']) ?> : <?= e($item['label']) ?></a></li>
+<?php endforeach; ?>
+    </ul>
+<?php if (count($outdated) > 12): ?>
+    <p class="panel__help">… et <?= count($outdated) - 12 ?> autres.</p>
+<?php endif; ?>
+</section>
+<?php endif; ?>
 
 <details class="panel">
     <summary>État technique du site</summary>

@@ -134,11 +134,14 @@ final class ProjectController extends AdminController
             return $this->form($draft, $translations, ['_conflict' => 'Quelqu’un a modifié ce projet pendant que vous l’éditiez. Vérifiez vos textes, puis enregistrez à nouveau.'], 409);
         }
 
+        $this->confirmReviewed($request, Project::TABLE_TR, $id);
+
         return $this->redirectWith("/admin/projets/{$id}", 'success', $status === 'published' ? 'Projet enregistré et publié.' : 'Brouillon enregistré (pas encore visible sur le site).');
     }
 
     private function form(array $project, array $translations, array $errors = [], int $status = 200): Response
     {
+        $this->shareReview(Project::TABLE_TR, $project['id']);
         return $this->view('projects/form', [
             'project'      => $project,
             'translations' => $translations,

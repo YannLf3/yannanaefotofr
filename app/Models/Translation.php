@@ -34,8 +34,12 @@ final class Translation
         if (array_key_exists('slug', $fields)) {
             self::keepOldSlug($table, $fk, $id, $lang, (string) $fields['slug']);
         }
+        if ($lang === Config::get('default_lang')) {
+            TranslationReview::beforeSourceChange($table, $id);
+        }
         if ($isEmpty && $lang !== Config::get('default_lang')) {
             Database::query("DELETE FROM {$table} WHERE {$fk} = ? AND lang = ?", [$id, $lang]);
+            TranslationReview::afterTranslationSave($table, $id, $lang);
 
             return;
         }
@@ -48,6 +52,9 @@ final class Translation
              ON DUPLICATE KEY UPDATE {$updates}",
             array_merge([$id, $lang], array_values($fields)),
         );
+        if ($lang !== Config::get('default_lang')) {
+            TranslationReview::afterTranslationSave($table, $id, $lang);
+        }
     }
 
     /**
