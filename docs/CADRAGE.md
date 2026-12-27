@@ -63,7 +63,7 @@ Critère : chaque tâche réussie sans aide en moins de 3 minutes. Chaque blocag
 | Fichier non-image, ou image piégée (polyglotte) | `finfo` (type MIME réel) + `getimagesize` + ré-encodage complet |
 | Disque plein, échec au milieu du traitement | écriture en dossier temporaire, nettoyage, aucune ligne en base, message d'erreur |
 | Même photo importée deux fois | `source_sha256` unique → « déjà importée » |
-| Message de contact | aucun e-mail envoyé (Q8) : enregistré en base, compteur « non lus » sur le tableau de bord |
+| Message de contact | enregistré en base, compteur « non lus » sur le tableau de bord. Avertissement e-mail facultatif, sans données personnelles (Q8, revu le 27/12/2026) |
 | Spam sur le formulaire | honeypot + délai minimal de saisie + limite de débit par IP hachée ; même réponse visible que pour un vrai envoi |
 | Force brute sur la connexion | 5 échecs / 15 min par IP + e-mail (hachés), limite par IP, verrou de 15 min après 50 échecs ; message d'erreur générique |
 | Cron jamais exécuté | « pseudo-cron » lancé au premier passage dans le BO du jour ; le tableau de bord affiche la date du dernier passage |
@@ -389,7 +389,7 @@ Audit complet, corrections, checklist de mise en ligne.
 | Q5 | Logo | Nom seul, logo plus tard → **fait le 10/12/2026** : piste B, nom typographique sur deux lignes et ligne de crête (`design-system.md` §3 bis) |
 | Q6 | Seeds EN/ES | Aucune ligne EN/ES sauf la citation (repli FR) |
 | Q7 | Éditeur riche | Editor.js + `symfony/html-sanitizer` (le plus simple pour Anaé) |
-| Q8 | E-mail de notification | **Aucun e-mail** : messages lus dans le BO uniquement |
+| Q8 | E-mail de notification | **Avertissement facultatif** « vous avez un nouveau message », sans nom ni contenu (revu le 27/12/2026) ; le message se lit dans le BO |
 | Q9 | Page Nous | Structure proposée validée |
 | Q10 | Avantage 2 du bloc dons | « Permettez-nous de continuer à créer du contenu de qualité » |
 | Q11 | Mentions légales | Éditeur : **EI Yann LE FLOHIC** ; conservation des messages : 12 mois |

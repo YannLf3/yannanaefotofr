@@ -11,7 +11,7 @@ $view->share('title', $title);
     <?= Csrf::field() ?>
     <section class="panel">
         <h2>Soutien et contact</h2>
-<?php foreach (['donation_url', 'contact_email'] as $name): ?>
+<?php foreach (['donation_url', 'contact_email', 'notify_email'] as $name): ?>
         <?= $view->partial('admin/partials/field', ['name' => $name, 'key' => $name, 'label' => $definitions[$name]['label'], 'def' => $definitions[$name], 'value' => $values[$name], 'errors' => $errors, 'required' => $definitions[$name]['required']]) ?>
 <?php endforeach; ?>
     </section>

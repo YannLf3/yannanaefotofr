@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Front;
 
 use App\Core\Config;
+use App\Core\Notifier;
 use App\Core\RateLimiter;
 use App\Core\Request;
 use App\Core\Response;
@@ -15,7 +16,8 @@ use App\Models\Setting;
 
 /**
  * Formulaire de contact. Fonctionne sans JavaScript ; les messages arrivent dans
- * le BO (« Messages »), aucun e-mail n'est envoyé.
+ * le BO (« Messages »). Un avertissement sans données personnelles peut être envoyé
+ * à l'équipe (voir Notifier).
  *
  * Le site public ne pose AUCUN cookie, donc pas de jeton CSRF en session. À la place :
  *  1. Jeton sans état « horodatage.signature » : HMAC-SHA256 de l'heure d'affichage avec
@@ -82,6 +84,7 @@ final class ContactController extends FrontController
         }
 
         Message::create($input['name'], $input['email'], $input['message'], $this->app->i18n->current());
+        Notifier::newMessage();
 
         return Response::redirect($sentUrl, 303);
     }

@@ -217,7 +217,7 @@ Checklist après chaque mise en ligne :
 | En-têtes de la page d'accueil | **pas** de `X-Powered-By` (la version de PHP ne doit pas apparaître) |
 | `https://yannanaefoto.fr/build/assets/traversee-….glb` (onglet Réseau) | `Cache-Control: public, max-age=31536000, immutable` ; type `model/gltf-binary` |
 | Accueil sur téléphone | l'image fixe du refuge s'affiche tout de suite, puis la scène 3D ; le défilement traverse le vallon |
-| Formulaire de contact (message d'essai) | « Message envoyé », puis le message apparaît dans le BO → Messages (aucun e-mail n'est envoyé) |
+| Formulaire de contact (message d'essai) | « Message envoyé », puis le message apparaît dans le BO → Messages (si « Avertir d'un nouveau message » est rempli dans les Réglages, un e-mail sans contenu arrive aussi ; vérifier les indésirables) |
 | `https://yannanaefoto.fr/sitemap.xml` | liste les pages dans les trois langues |
 | `https://yannanaefoto.fr/robots.txt` | répond, exclut `/admin` et indique le sitemap |
 | Onglet du navigateur | le favicon (« À » sur carré encre) s'affiche ; `/favicon.ico` et `/site.webmanifest` répondent 200 |

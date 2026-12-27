@@ -45,6 +45,11 @@ return [
         'key' => Env::get('TRANSLATOR_KEY', ''),
     ],
 
+    // Expéditeur de l'avertissement de nouveau message. Vide = ne-pas-repondre@<domaine du site>.
+    'mail' => [
+        'from' => Env::get('MAIL_FROM', ''),
+    ],
+
     'vite' => [
         'dev_server' => Env::get('VITE_DEV_SERVER'), // null en production
         'manifest'   => 'public/build/.vite/manifest.json',

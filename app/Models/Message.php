@@ -6,7 +6,7 @@ namespace App\Models;
 
 use App\Core\Database;
 
-/** Messages du formulaire de contact (lus uniquement dans le BO, aucun e-mail). */
+/** Messages du formulaire de contact (lus uniquement dans le BO). */
 final class Message
 {
     public const PER_PAGE = 30;

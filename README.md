@@ -247,7 +247,7 @@ Une classe par table ou thème, SQL écrit à la main et toujours préparé.
 | `Photo.php` | Médiathèque (fichiers produits par `ImageProcessor`) |
 | `Project.php` | Projets : récit + série de photos ordonnée |
 | `Post.php` / `Tag.php` | Blog (visible si publié **et** date passée) et ses tags |
-| `Message.php` | Messages du formulaire de contact (lus dans le BO, aucun e-mail) |
+| `Message.php` | Messages du formulaire de contact (lus dans le BO) |
 | `Stats.php` | Lecture des statistiques |
 | `Ordering.php` | Tri manuel (photos, projets, série d'un projet) |
 | `Translation.php` | Outils communs aux tables `*_translations` (une ligne par langue) |
@@ -504,4 +504,4 @@ PHPUnit couvre les parties les plus sensibles (`tests/`) : lecture du `.env`, la
 - **Un commit par sous-étape**, message en français : `type(portée): description` (`feat`, `fix`, `docs`, `content`, `refactor`…).
 - **`docs/JOURNAL.md`** est tenu à jour à chaque étape.
 - **Jamais de secret dans le dépôt** ; jamais la police Satoshi dans le dépôt public.
-- **Pas de cookie sur le site public, pas d'e-mail envoyé**, pas de service tiers.
+- **Pas de cookie sur le site public**, pas de service tiers. Le seul e-mail possible est l'avertissement « nouveau message », sans donnée du visiteur.

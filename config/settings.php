@@ -22,6 +22,13 @@ return [
         'required' => false,
         'default'  => '',
     ],
+    'notify_email' => [
+        'label'    => 'Avertir d’un nouveau message à cette adresse',
+        'help'     => 'Facultatif, non affichée sur le site. L’e-mail dit seulement qu’un message est arrivé (au plus un par heure), sans nom ni contenu.',
+        'type'     => 'email',
+        'required' => false,
+        'default'  => '',
+    ],
     'social_facebook' => [
         'label'    => 'Page Facebook',
         'help'     => 'Adresse complète (https://…). Laisser vide pour masquer l’icône.',
