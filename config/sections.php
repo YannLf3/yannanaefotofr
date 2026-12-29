@@ -90,9 +90,9 @@ return [
             'fields' => [
                 'title'        => ['label' => 'Titre', 'type' => 'text', 'max' => 80, 'required' => true],
                 'body'         => ['label' => 'Texte d’appel', 'type' => 'richtext', 'max' => 600, 'required' => true],
-                'perk_1'       => ['label' => 'Avantage 1', 'type' => 'text', 'max' => 120, 'required' => true],
-                'perk_2'       => ['label' => 'Avantage 2', 'type' => 'text', 'max' => 120, 'required' => true],
-                'perk_3'       => ['label' => 'Avantage 3', 'type' => 'text', 'max' => 120, 'required' => true],
+                'perk_1'       => ['label' => 'Avantage 1', 'type' => 'text', 'max' => 120, 'required' => false],
+                'perk_2'       => ['label' => 'Avantage 2', 'type' => 'text', 'max' => 120, 'required' => false],
+                'perk_3'       => ['label' => 'Avantage 3', 'type' => 'text', 'max' => 120, 'required' => false],
                 'button_label' => ['label' => 'Texte du bouton', 'type' => 'text', 'max' => 50, 'required' => true,
                                    'help' => 'Le lien du bouton se règle dans « Réglages ».'],
                 'footnote'     => ['label' => 'Petite note sous le bouton', 'type' => 'text', 'max' => 120, 'required' => false],

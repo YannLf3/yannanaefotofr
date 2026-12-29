@@ -127,11 +127,13 @@ $donatePhoto = $photo($donate['photo_id']);
         <span class="donate__icon"><?= $view->partial('partials/icon', ['name' => 'heart']) ?></span>
         <h2 class="donate__title" id="donate-title"><?= e($donate['title']) ?></h2>
         <div class="donate__body"><?= richtext($donate['body']) ?></div>
+<?php if ($donate['perk_1'] . $donate['perk_2'] . $donate['perk_3'] !== ''): ?>
         <ul class="donate__perks" role="list">
 <?php foreach (['perk_1', 'perk_2', 'perk_3'] as $perk): if ($donate[$perk] !== ''): ?>
             <li><?= $view->partial('partials/icon', ['name' => 'check']) ?><span><?= e($donate[$perk]) ?></span></li>
 <?php endif; endforeach; ?>
         </ul>
+<?php endif; ?>
 <?php if ($donationUrl !== ''): ?>
         <a class="button button--light donate__button" href="<?= e($donationUrl) ?>" target="_blank" rel="noopener" data-donate-link>
             <span><?= e($donate['button_label']) ?></span>
