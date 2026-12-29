@@ -33,12 +33,12 @@ final class Database
             (string) Config::get('db.name'),
         );
 
-        self::$pdo = new PDO($dsn, (string) Config::get('db.user'), (string) Config::get('db.pass'), [
+        self::$pdo = self::withRetry(fn (): PDO => new PDO($dsn, (string) Config::get('db.user'), (string) Config::get('db.pass'), [
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES   => false,
             PDO::ATTR_STRINGIFY_FETCHES  => false,
-        ]);
+        ]));
 
         // Fuseau : on transmet le décalage courant de Europe/Paris (+01:00 / +02:00)
         // car les tables de fuseaux nommés ne sont pas garanties sur un mutualisé.
@@ -46,6 +46,34 @@ final class Database
         self::$pdo->exec("SET time_zone = '{$offset}', sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_DATE,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO'");
 
         return self::$pdo;
+    }
+
+    /**
+     * L'hébergement mutualisé refuse les connexions au-delà d'une vingtaine par seconde.
+     * Une affluence (partage, robot d'indexation) donnerait des pages 503 : on patiente
+     * jusqu'à la seconde suivante avant d'abandonner.
+     *
+     * @template T
+     * @param callable(): T $connect
+     * @param (callable(int): void)|null $sleep pause en microsecondes, remplaçable pour les tests
+     * @return T
+     */
+    public static function withRetry(callable $connect, ?callable $sleep = null): mixed
+    {
+        foreach ([150_000, 300_000, 600_000] as $pause) {
+            try {
+                return $connect();
+            } catch (\PDOException $e) {
+                // Mauvais identifiants, droits ou nom de base : attendre ne changerait rien
+                if (in_array((int) $e->getCode(), [1044, 1045, 1049], true)) {
+                    throw $e;
+                }
+                // Part aléatoire : les visiteurs refusés ensemble ne reviennent pas ensemble
+                ($sleep ?? usleep(...))($pause + random_int(0, 100_000));
+            }
+        }
+
+        return $connect();
     }
 
     /**
