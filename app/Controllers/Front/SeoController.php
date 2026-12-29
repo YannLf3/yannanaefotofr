@@ -58,7 +58,7 @@ final class SeoController extends Controller
         foreach (Photo::altsForSitemap() as $id => $photo) {
             $paths = Photo::pagePaths($id, $slugs[$photo['category_id']] ?? [], $photo['alts']);
             if ($paths['translated'] !== []) {
-                $groups[] = ['urls' => $paths['translated'], 'lastmod' => $dates[$photo['category_id']] ?? null];
+                $groups[] = ['urls' => $paths['translated'], 'lastmod' => $dates[$photo['category_id']] ?? null, 'image' => Photo::url($photo['file_key'], 1280)];
             }
         }
 
@@ -80,7 +80,7 @@ final class SeoController extends Controller
 
         $default = $this->app->i18n->default();
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
-            . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
+            . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
         foreach ($groups as $group) {
             $links = '';
             foreach ($group['urls'] as $lang => $path) {
@@ -88,6 +88,9 @@ final class SeoController extends Controller
             }
             if (isset($group['urls'][$default])) {
                 $links .= '    <xhtml:link rel="alternate" hreflang="x-default" href="' . e($base . $group['urls'][$default]) . '"/>' . "\n";
+            }
+            if (isset($group['image'])) {
+                $links .= '    <image:image><image:loc>' . e($base . $group['image']) . "</image:loc></image:image>\n";
             }
             foreach ($group['urls'] as $path) {
                 $xml .= "  <url>\n    <loc>" . e($base . $path) . "</loc>\n"

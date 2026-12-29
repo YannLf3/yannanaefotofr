@@ -40,7 +40,7 @@ return [
     ],
 
     'lang_menu' => [
-        'button' => 'Choisir la langue (langue actuelle : :lang)',
+        'button' => ':code, choisir la langue (langue actuelle : :lang)',
         'close'  => 'Fermer le menu des langues',
         'list'   => 'Langues disponibles',
     ],
@@ -79,7 +79,8 @@ return [
         'back_home' => 'Retour à l’accueil',
     ],
     'home' => [
-        'description'    => 'Les photos d’Anaé et Yann, deux photographes amateurs : montagne, nature, ville, monuments, animaux, littoral et portraits, nos projets et notre blog.',
+        'meta_title'    => 'Photos des Dolomites et de l’Indre',
+        'description'    => 'Photographies d’Anaé et Yann, photographes amateurs : Dolomites de Brenta, Trentin, Châteauroux, Limoges et l’Indre. Montagne, nature, villes, portraits.',
         'gallery_intro'  => 'Sept thèmes, sept bandes : survolez ou parcourez-les au clavier.',
         'photo_count'    => ':count photo|:count photos',
         'projects_all'   => 'Tous nos projets',
@@ -87,6 +88,7 @@ return [
     ],
 
     'gallery' => [
+        'meta_title'  => 'Galerie photo : montagne, villes, portraits',
         'full_size'   => 'Voir en grand',
         'title'       => 'Galerie',
         'empty'       => 'Les photos de cette catégorie arrivent bientôt.',
@@ -161,6 +163,7 @@ return [
     ],
 
     'about' => [
+        'meta_title'  => 'Anaé et Yann, photographes amateurs',
         'title'       => 'Nous',
         'description' => 'Anaé et Yann, deux photographes amateurs : qui nous sommes et comment nous photographions.',
     ],

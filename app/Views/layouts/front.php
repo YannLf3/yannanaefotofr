@@ -19,6 +19,7 @@
  * @var array<string,string>|null  $hreflangs   langues traduites (sinon : toutes les alternates)
  * @var string                     $content
  * @var string|null                $title
+ * @var string|null                $metaTitle   titre complet pour les moteurs (sinon : titre — nom du site)
  * @var string|null                $description
  * @var array<string,mixed>|null   $ogImage     ligne photos
  * @var string|null                $ogType
@@ -29,7 +30,7 @@ use App\Core\Picture;
 
 $baseUrl = rtrim((string) config('app.url'), '/');
 $siteName = brand('name');
-$pageTitle = !empty($title) ? $title . ' — ' . $siteName : $siteName . ' — ' . brand('tagline');
+$pageTitle = !empty($metaTitle) ? $metaTitle : (!empty($title) ? $title . ' — ' . $siteName : $siteName . ' — ' . brand('tagline'));
 $hreflangs ??= $alternates;
 $default = $i18n->default();
 $canonical = $hreflangs[$lang] ?? $alternates[$default] ?? null;
@@ -59,7 +60,7 @@ $jsonFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JS
 
     <meta property="og:site_name" content="<?= e($siteName) ?>">
     <meta property="og:type" content="<?= e($ogType ?? 'website') ?>">
-    <meta property="og:title" content="<?= e($title ?? $siteName) ?>">
+    <meta property="og:title" content="<?= e($title ?? $metaTitle ?? $siteName) ?>">
     <meta property="og:url" content="<?= e($baseUrl . $canonical) ?>">
     <meta property="og:locale" content="<?= e($langs[$lang]['og'] ?? $lang) ?>">
 <?php foreach (array_keys($hreflangs) as $code): if ($code !== $lang): ?>

@@ -24,6 +24,7 @@ final class PageController extends FrontController
 
         return $this->render('front/pages/about', [
             'title'       => t('about.title'),
+            'metaTitle'   => t('about.meta_title') . ' — ' . brand('name'),
             'description' => in_array('body', $s['intro']['fallback'], true)
                 ? t('about.description')
                 : (RichText::plainText((string) $s['intro']['body']) ?: t('about.description')),

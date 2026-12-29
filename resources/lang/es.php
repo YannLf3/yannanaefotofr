@@ -34,7 +34,7 @@ return [
     ],
 
     'lang_menu' => [
-        'button' => 'Elegir idioma (idioma actual: :lang)',
+        'button' => ':code, elegir idioma (idioma actual: :lang)',
         'close'  => 'Cerrar el menú de idiomas',
         'list'   => 'Idiomas disponibles',
     ],
@@ -73,7 +73,8 @@ return [
         'back_home' => 'Volver al inicio',
     ],
     'home' => [
-        'description'    => 'Las fotos de Anaé y Yann, dos fotógrafos aficionados: montaña, naturaleza, ciudad, monumentos, animales, litoral y retratos, nuestros proyectos y nuestro blog.',
+        'meta_title'    => 'Fotos de los Dolomitas y Francia',
+        'description'    => 'Fotografías de Anaé y Yann, fotógrafos aficionados: Dolomitas de Brenta, Trentino, Châteauroux, Limoges e Indre. Montaña, naturaleza, ciudades y retratos.',
         'gallery_intro'  => 'Siete temas, siete franjas: páselas con el ratón o recórralas con el teclado.',
         'photo_count'    => ':count foto|:count fotos',
         'projects_all'   => 'Todos nuestros proyectos',
@@ -81,6 +82,7 @@ return [
     ],
 
     'gallery' => [
+        'meta_title'  => 'Galería de fotos: montaña, ciudades, retratos',
         'full_size'   => 'Ver a tamaño completo',
         'title'       => 'Galería',
         'empty'       => 'Las fotos de esta categoría llegarán pronto.',
@@ -155,6 +157,7 @@ return [
     ],
 
     'about' => [
+        'meta_title'  => 'Anaé y Yann, fotógrafos aficionados',
         'title'       => 'Nosotros',
         'description' => 'Anaé y Yann, dos fotógrafos aficionados: quiénes somos y cómo fotografiamos.',
     ],

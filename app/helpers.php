@@ -118,6 +118,23 @@ if (!function_exists('brand')) {
     }
 }
 
+if (!function_exists('cut')) {
+    /** Coupe un texte à la fin d'un mot, « … » compris dans la longueur. */
+    function cut(string $text, int $max): string
+    {
+        $text = trim($text);
+        if (mb_strlen($text) <= $max) {
+            return $text;
+        }
+        $short = mb_substr($text, 0, $max - 1);
+        if (mb_substr($text, $max - 1, 1) !== ' ') {
+            $short = preg_replace('/\s+\S*$/u', '', $short) ?? $short;
+        }
+
+        return rtrim($short, " ,;:.-–—") . '…';
+    }
+}
+
 if (!function_exists('tc')) {
     /**
      * Texte au singulier ou au pluriel : « :count photo|:count photos ».

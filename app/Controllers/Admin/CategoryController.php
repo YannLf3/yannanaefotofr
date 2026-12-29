@@ -20,6 +20,8 @@ final class CategoryController extends AdminController
         'slug'             => ['label' => 'Adresse de la page', 'type' => 'slug', 'from' => 'name', 'required' => true,
                                'help' => 'Remplie automatiquement à partir du nom si vous la laissez vide.'],
         'intro'            => ['label' => 'Texte d’introduction', 'type' => 'richtext', 'max' => 1000, 'required' => false],
+        'seo_title'        => ['label' => 'Titre pour Google', 'type' => 'text', 'max' => 60, 'required' => false,
+                               'help' => '45 caractères conseillés : le nom du site est ajouté après. Vide : le nom de la catégorie.'],
         'meta_description' => ['label' => 'Description pour Google', 'type' => 'text', 'max' => 160, 'required' => false,
                                'help' => '160 caractères maximum. Résume la page dans les résultats de recherche.'],
     ];

@@ -9,6 +9,7 @@ use App\Core\HttpException;
 use App\Core\RedirectException;
 use App\Core\Request;
 use App\Core\Response;
+use App\Models\Category;
 use App\Models\Photo;
 use App\Models\Section;
 
@@ -24,7 +25,7 @@ abstract class FrontController extends Controller
 {
     /**
      * Page sans photo à elle (blog, contact, pages légales) : on partage la photo
-     * du bloc « nom » de l'accueil, pour qu'un lien collé dans une messagerie ou un
+     * du bloc « nom » de l'accueil (sinon la couverture de la première catégorie), pour qu'un lien collé dans une messagerie ou un
      * réseau social affiche une image plutôt qu'une carte vide.
      *
      * @param array<string, mixed> $data
@@ -42,7 +43,8 @@ abstract class FrontController extends Controller
     private function defaultShareImage(): ?array
     {
         $lang = $this->app->i18n->current();
-        $photoId = (int) (Section::content('home.name_grid', $lang)['photo_id'] ?? 0);
+        $photoId = (int) (Section::content('home.name_grid', $lang)['photo_id'] ?? 0)
+            ?: (int) (Category::forSite($lang)[0]['cover_id'] ?? 0);
 
         return $photoId > 0 ? (Photo::byIds([$photoId], $lang)[$photoId] ?? null) : null;
     }

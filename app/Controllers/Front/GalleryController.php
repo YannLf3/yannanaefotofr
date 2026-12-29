@@ -28,7 +28,8 @@ final class GalleryController extends FrontController
 
         return $this->render('front/gallery/index', [
             'title'       => $title,
-            'description' => RichText::plainText((string) $section['intro']) ?: t('gallery.description'),
+            'metaTitle'   => t('gallery.meta_title') . ' — ' . brand('name'),
+            'description' => cut(RichText::plainText((string) $section['intro']) ?: t('gallery.description'), 160),
             'ogImage'     => $covers[(int) ($categories[0]['cover_id'] ?? 0)] ?? null,
             'section'     => $section,
             'categories'  => $categories,
@@ -61,15 +62,19 @@ final class GalleryController extends FrontController
 
         return $this->render('front/gallery/category', [
             'title'       => (string) $current['name'],
-            'description' => mb_strimwidth((string) ($current['meta_description'] ?: RichText::plainText((string) $current['intro']) ?: t('gallery.category_description', ['name' => (string) $current['name']])), 0, 160, '…'),
+            'metaTitle'   => ($current['seo_title'] ?: $current['name']) . ' — ' . brand('name'),
+            'description' => cut((string) ($current['meta_description'] ?: RichText::plainText((string) $current['intro']) ?: t('gallery.category_description', ['name' => (string) $current['name']])), 160),
             'ogImage'     => $photos[0] ?? null,
             'jsonLd'      => [[
                 '@context' => 'https://schema.org',
                 '@type'    => 'ImageGallery',
                 'name'     => (string) $current['name'],
                 'url'      => $baseUrl . route('gallery.category', ['slug' => (string) $current['slug']]),
-                'image'    => array_map(fn ($p) => Picture::absoluteUrl($p), array_slice($photos, 0, 20)),
-            ]],
+                'image'    => array_map(Photo::structured(...), array_slice($photos, 0, 20)),
+            ], self::breadcrumb([
+                [t('nav.gallery'), route('gallery')],
+                [(string) $current['name'], route('gallery.category', ['slug' => (string) $current['slug']])],
+            ])],
             'category'    => $current,
             'photos'      => $photos,
             'others'      => $others,
@@ -111,25 +116,23 @@ final class GalleryController extends FrontController
         $alt = (string) $photo['alt'];
         $caption = trim((string) $photo['caption']);
         $place = trim((string) $photo['place']);
-        $title = mb_strimwidth($alt, 0, 70, '…');
+        $title = cut($alt, 70);
+        $date = date_partial($photo['taken_on'] ?? null);
         $baseUrl = rtrim((string) config('app.url'), '/');
 
         return $this->render('front/gallery/photo', [
             'title'       => $title,
-            'description' => mb_strimwidth($caption !== '' ? $caption : $alt . ($place !== '' ? ' — ' . $place : ''), 0, 160, '…'),
+            'metaTitle'   => Photo::metaTitle($alt, $place, brand('name')),
+            'description' => Photo::metaDescription($alt, $caption, $place, (string) $date),
             'ogImage'     => $photo,
-            'jsonLd'      => [array_filter([
-                '@context'        => 'https://schema.org',
-                '@type'           => 'ImageObject',
-                'name'            => $title,
-                'description'     => $caption !== '' ? $caption : $alt,
-                'url'             => $baseUrl . $url,
-                'contentUrl'      => Picture::absoluteUrl($photo),
-                'contentLocation' => $place !== '' ? ['@type' => 'Place', 'name' => $place] : null,
-                'dateCreated'     => (string) $photo['taken_on'],
-                'creditText'      => brand('name'),
-                'creator'         => ['@type' => 'Organization', 'name' => brand('name')],
-            ])],
+            'jsonLd'      => [
+                ['@context' => 'https://schema.org', 'url' => $baseUrl . $url] + Photo::structured($photo),
+                self::breadcrumb([
+                    [t('nav.gallery'), route('gallery')],
+                    [(string) $category['name'], route('gallery.category', ['slug' => (string) $category['slug']])],
+                    [$title, $url],
+                ]),
+            ],
             'photo'       => $photo,
             'category'    => $category,
             'previous'    => count($photos) > 1 ? $photos[($index - 1 + count($photos)) % count($photos)] : null,
@@ -137,5 +140,22 @@ final class GalleryController extends FrontController
             'position'    => $index + 1,
             'total'       => count($photos),
         ]);
+    }
+
+    /**
+     * Fil d'Ariane pour les moteurs : « Accueil › Galerie › Montagne » à la place de l'adresse.
+     *
+     * @param list<array{0: string, 1: string}> $steps [nom, chemin]
+     * @return array<string, mixed>
+     */
+    private static function breadcrumb(array $steps): array
+    {
+        $baseUrl = rtrim((string) config('app.url'), '/');
+        $items = [];
+        foreach ([[t('nav.home'), route('home')], ...$steps] as $i => [$name, $path]) {
+            $items[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $name, 'item' => $baseUrl . $path];
+        }
+
+        return ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $items];
     }
 }

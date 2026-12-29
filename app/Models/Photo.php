@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Core\App;
 use App\Core\Config;
 use App\Core\Database;
+use App\Core\Picture;
 use App\Core\Slug;
 use App\Core\Translator;
 
@@ -250,6 +251,56 @@ final class Photo
     /** @var array<string, array<int, string>> langue => [catégorie => slug] */
     private static array $categorySlugs = [];
 
+    /**
+     * Titre pour les moteurs : la description puis le lieu, que les gens recherchent
+     * (« Refuge Casinei »). Sans lieu, le nom du site le remplace.
+     */
+    public static function metaTitle(string $alt, string $place, string $siteName): string
+    {
+        $end = $place !== '' ? cut($place, 40) : $siteName;
+
+        return cut($alt, max(25, 65 - mb_strlen($end))) . ' — ' . $end;
+    }
+
+    /**
+     * Description pour les moteurs : légende, sujet, lieu et date, sans répétition.
+     */
+    public static function metaDescription(string $alt, string $caption, string $place, string $date): string
+    {
+        $where = implode(', ', array_filter([$place, $date]));
+        $parts = array_unique(array_filter([$caption, $alt, $where]));
+
+        return cut(implode(' ', array_map(static fn (string $p): string => preg_match('/[.!?…]$/u', $p) === 1 ? $p : $p . '.', $parts)), 160);
+    }
+
+    /**
+     * Description structurée (schema.org), avec auteur et conditions d'utilisation :
+     * Google Images peut afficher « Sous licence » et le lien pour demander l'accord.
+     *
+     * @param array<string, mixed> $photo
+     * @return array<string, mixed>
+     */
+    public static function structured(array $photo): array
+    {
+        $baseUrl = rtrim((string) Config::get('app.url'), '/');
+        $place = trim((string) ($photo['place'] ?? ''));
+        $caption = trim((string) ($photo['caption'] ?? ''));
+
+        return array_filter([
+            '@type'              => 'ImageObject',
+            'name'               => (string) ($photo['alt'] ?? ''),
+            'description'        => $caption,
+            'contentUrl'         => Picture::absoluteUrl($photo),
+            'contentLocation'    => $place !== '' ? ['@type' => 'Place', 'name' => $place] : null,
+            'dateCreated'        => (string) ($photo['taken_on'] ?? ''),
+            'creditText'         => brand('name'),
+            'creator'            => ['@type' => 'Organization', 'name' => brand('name')],
+            'copyrightNotice'    => '© ' . brand('name'),
+            'license'            => $baseUrl . route('legal'),
+            'acquireLicensePage' => $baseUrl . route('contact'),
+        ]);
+    }
+
     /** « 42-lac-au-matin » : le numéro identifie la photo, le texte vient de sa description. */
     public static function slugFor(int $id, string $alt): string
     {
@@ -305,11 +356,11 @@ final class Photo
         return ['all' => $all, 'translated' => $translated];
     }
 
-    /** @return array<int, array<string, string>> id => [lang => description], photos visibles et décrites */
+    /** @return array<int, array{category_id: int, file_key: string, alts: array<string, string>}> photos visibles et décrites */
     public static function altsForSitemap(): array
     {
         $rows = Database::query(
-            'SELECT p.id, p.category_id, t.lang, t.alt FROM photos p
+            'SELECT p.id, p.category_id, p.file_key, t.lang, t.alt FROM photos p
              JOIN photo_translations f ON f.photo_id = p.id AND f.lang = ? AND f.alt <> \'\'
              JOIN photo_translations t ON t.photo_id = p.id
              WHERE p.is_visible = 1 AND p.category_id IS NOT NULL
@@ -319,6 +370,7 @@ final class Photo
         $photos = [];
         foreach ($rows as $row) {
             $photos[(int) $row['id']]['category_id'] = (int) $row['category_id'];
+            $photos[(int) $row['id']]['file_key'] = (string) $row['file_key'];
             $photos[(int) $row['id']]['alts'][(string) $row['lang']] = (string) $row['alt'];
         }
 

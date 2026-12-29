@@ -72,7 +72,7 @@ final class Category
     {
         return Database::query(
             'SELECT c.id, c.code, ' . Translation::coalesce(['name', 'slug', 'intro', 'meta_description']) . ',
-                    t.category_id IS NOT NULL AS translated,
+                    t.seo_title, t.category_id IS NOT NULL AS translated,
                     COALESCE(c.cover_photo_id, (
                         SELECT p.id FROM photos p JOIN photo_translations a ON a.photo_id = p.id AND a.lang = f.lang
                         WHERE p.category_id = c.id AND p.is_visible = 1 AND a.alt <> \'\'

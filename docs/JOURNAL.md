@@ -4,6 +4,16 @@
 
 ---
 
+## 29/12/2026 — Audit avant lancement
+
+Migration 016 (à importer avant d'envoyer le code).
+
+- **Pages 503** : au-delà d'une vingtaine de connexions par seconde, la base de l'hébergeur refuse. Constaté en explorant le site à 40 pages/s (114 erreurs sur 221), aucune à 2 pages/s. `Database::withRetry` patiente et réessaie trois fois.
+- **Titres et descriptions** : lieux dans le titre des photos, `seo_title` par catégorie (admin), textes propres à l'accueil, à la galerie et à « Nous ».
+- **Partage** : sans photo dans le bloc « nom », l'image est la couverture de la première catégorie. L'accueil n'en avait pas.
+- **Données structurées** : fil d'Ariane, auteur et conditions d'utilisation des images, images dans le sitemap ; liste de projets vide retirée.
+- **Soutien** : les trois avantages du bloc Patreon deviennent facultatifs.
+
 ## 29/12/2026 — Traduire toutes les photos manquantes
 
 - Admin « Photos » : un bouton traduit par lots de 10 les descriptions et légendes absentes en anglais et en espagnol, et les enregistre. Une traduction existante n'est jamais remplacée.

@@ -34,7 +34,7 @@ return [
     ],
 
     'lang_menu' => [
-        'button' => 'Choose language (current language: :lang)',
+        'button' => ':code, choose language (current language: :lang)',
         'close'  => 'Close language menu',
         'list'   => 'Available languages',
     ],
@@ -73,7 +73,8 @@ return [
         'back_home' => 'Back to home page',
     ],
     'home' => [
-        'description'    => 'Photos by Anaé and Yann, two amateur photographers: mountains, nature, cities, monuments, animals, coastline and portraits, plus our projects and blog.',
+        'meta_title'    => 'Photos of the Dolomites and France',
+        'description'    => 'Photographs by Anaé and Yann, amateur photographers: Brenta Dolomites, Trentino, Châteauroux, Limoges and the Indre. Mountains, nature, towns, portraits.',
         'gallery_intro'  => 'Seven themes, seven strips: hover over them or browse them with the keyboard.',
         'photo_count'    => ':count photo|:count photos',
         'projects_all'   => 'All our projects',
@@ -81,6 +82,7 @@ return [
     ],
 
     'gallery' => [
+        'meta_title'  => 'Photo gallery: mountains, towns, portraits',
         'full_size'   => 'View full size',
         'title'       => 'Gallery',
         'empty'       => 'Photos for this category are coming soon.',
@@ -155,6 +157,7 @@ return [
     ],
 
     'about' => [
+        'meta_title'  => 'Anaé and Yann, amateur photographers',
         'title'       => 'About us',
         'description' => 'Anaé and Yann, two amateur photographers: who we are and how we take photos.',
     ],

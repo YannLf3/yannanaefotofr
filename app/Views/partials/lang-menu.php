@@ -17,7 +17,7 @@ $current = $i18n->info($lang)['native'] ?? $lang;
 ?>
 <div class="lang-menu">
     <button class="lang-menu__toggle" type="button" popovertarget="lang-menu-panel" aria-controls="lang-menu-panel"
-            aria-label="<?= e(t('lang_menu.button', ['lang' => $current])) ?>" data-lang-toggle>
+            aria-label="<?= e(t('lang_menu.button', ['code' => strtoupper($lang), 'lang' => $current])) ?>" data-lang-toggle>
         <span aria-hidden="true"><?= e(strtoupper($lang)) ?></span>
         <svg class="lang-menu__chevron" aria-hidden="true" focusable="false" width="10" height="6" viewBox="0 0 10 6">
             <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/>

@@ -45,11 +45,10 @@ final class HomeController extends Controller
         $email = (string) Setting::get('contact_email');
 
         // Photos de l'accueil et projets mis en avant, décrits pour les moteurs et les agents
-        $gallery = array_values(array_map(static fn (array $p): array => [
-            '@type'      => 'ImageObject',
-            'contentUrl' => Picture::absoluteUrl($p),
-            'name'       => (string) ($p['alt'] ?? ''),
-        ], array_slice($photos, 0, 12)));
+        $gallery = array_map(Photo::structured(...), array_values(array_filter(
+            array_slice($photos, 0, 12),
+            static fn (array $p): bool => (string) ($p['alt'] ?? '') !== '',
+        )));
         $projectItems = [];
         foreach ($projects as $i => $project) {
             $projectItems[] = [
@@ -62,9 +61,10 @@ final class HomeController extends Controller
 
         return $this->render('front/home', [
             'title'       => null, // accueil : « Nom du site — sous-titre »
-            // Texte du BO non traduit : description fixe dans la langue de la page
-            'description' => in_array('lead', $s['about']['fallback'], true) ? t('home.description') : ($s['about']['lead'] ?: t('home.description')),
-            'ogImage'     => $photos[$s['name_grid']['photo_id'] ?? 0] ?? null,
+            'metaTitle'   => brand('name') . ' — ' . t('home.meta_title'),
+            'description' => t('home.description'),
+            // Sans photo dans le bloc « nom » : la couverture de la première catégorie
+            'ogImage'     => $photos[$s['name_grid']['photo_id'] ?? 0] ?? $photos[$categories[0]['cover_id'] ?? 0] ?? null,
             'jsonLd'      => [[
                 '@context'   => 'https://schema.org',
                 '@type'      => 'WebSite',
@@ -99,12 +99,12 @@ final class HomeController extends Controller
                 'name'     => brand('name'),
                 'url'      => $baseUrl . route('gallery'),
                 'image'    => $gallery,
-            ], [
+            ], ...($projectItems === [] ? [] : [[
                 '@context'        => 'https://schema.org',
                 '@type'           => 'ItemList',
                 'name'            => t('nav.projects'),
                 'itemListElement' => $projectItems,
-            ]],
+            ]])],
             's'           => $s,
             'categories'  => $categories,
             'projects'    => $projects,
