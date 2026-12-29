@@ -346,8 +346,3 @@
   gap: var(--s-4);
   margin-block-start: var(--s-6);
 }
-
-/* Le filtre par lieu reste visible sous l'en-tête fixe */
-#photos {
-  scroll-margin-block-start: 7rem;
-}

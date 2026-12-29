@@ -81,8 +81,6 @@ return [
     ],
 
     'gallery' => [
-        'filter'      => 'Filtrar por lugar',
-        'all_places'  => 'Todos los lugares',
         'full_size'   => 'Ver a tamaño completo',
         'title'       => 'Galería',
         'empty'       => 'Las fotos de esta categoría llegarán pronto.',

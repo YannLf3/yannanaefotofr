@@ -10,7 +10,6 @@ use App\Core\RedirectException;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\RichText;
-use App\Core\Slug;
 use App\Models\Category;
 use App\Models\Photo;
 use App\Models\Section;
@@ -58,16 +57,6 @@ final class GalleryController extends FrontController
 
         $photos = Photo::visibleInCategory($id, $lang);
         $others = array_values(array_filter($categories, fn ($c) => (int) $c['id'] !== $id));
-
-        // Filtre par lieu (?lieu=…) : des liens ordinaires, donc utilisable sans JavaScript
-        $places = self::places($photos);
-        $total = count($photos);
-        $place = $request->queryString('lieu');
-        if (isset($places[$place])) {
-            $photos = array_values(array_filter($photos, fn (array $p): bool => Slug::from((string) $p['place_fr'], 60) === $place));
-        } else {
-            $place = null;
-        }
         $baseUrl = rtrim((string) config('app.url'), '/');
 
         return $this->render('front/gallery/category', [
@@ -83,9 +72,6 @@ final class GalleryController extends FrontController
             ]],
             'category'    => $current,
             'photos'      => $photos,
-            'places'      => $places,
-            'place'       => $place,
-            'total'       => $total,
             'others'      => $others,
             // Texte en français affiché sur une page EN/ES : on le signale aux lecteurs d'écran.
             'contentLang' => $current['translated'] ? null : $this->app->i18n->default(),
@@ -151,28 +137,5 @@ final class GalleryController extends FrontController
             'position'    => $index + 1,
             'total'       => count($photos),
         ]);
-    }
-
-    /**
-     * Lieux d'une série, les plus fournis d'abord. La clé vient du nom français : la même
-     * adresse dans toutes les langues. Moins de deux lieux : pas de filtre.
-     *
-     * @param list<array<string, mixed>> $photos
-     * @return array<string, array{label: string, count: int}>
-     */
-    private static function places(array $photos): array
-    {
-        $places = [];
-        foreach ($photos as $photo) {
-            $key = Slug::from((string) $photo['place_fr'], 60);
-            if ($key === '') {
-                continue;
-            }
-            $places[$key] ??= ['label' => (string) $photo['place'], 'count' => 0];
-            $places[$key]['count']++;
-        }
-        uasort($places, fn (array $a, array $b): int => [$b['count'], $a['label']] <=> [$a['count'], $b['label']]);
-
-        return count($places) > 1 ? $places : [];
     }
 }

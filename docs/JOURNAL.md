@@ -4,6 +4,11 @@
 
 ---
 
+## 29/12/2026 — Filtre par lieu retiré, hero fixe sur téléphone
+
+- Le filtre par lieu des catégories est supprimé (trop de lieux affichés). La page par photo reste.
+- Sur téléphone (portrait ou paysage), la scène 3D de l'accueil n'est plus chargée : image fixe, sans défilement épinglé. Tablettes et ordinateurs inchangés.
+
 ## 27/12/2026 — Lot 4 de l'audit : site public
 
 Branche `feat/lot4-public`. Aucune migration.

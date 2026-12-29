@@ -81,8 +81,6 @@ return [
     ],
 
     'gallery' => [
-        'filter'      => 'Filter by place',
-        'all_places'  => 'All places',
         'full_size'   => 'View full size',
         'title'       => 'Gallery',
         'empty'       => 'Photos for this category are coming soon.',

@@ -295,7 +295,7 @@ final class Photo
     public static function visibleInCategory(int $categoryId, string $lang): array
     {
         return Database::query(
-            'SELECT ' . self::SITE_COLUMNS . ', ' . Translation::coalesce(['alt', 'caption', 'place']) . ', f.place AS place_fr
+            'SELECT ' . self::SITE_COLUMNS . ', ' . Translation::coalesce(['alt', 'caption', 'place']) . '
              FROM photos p
              JOIN photo_translations f ON f.photo_id = p.id AND f.lang = ?
              LEFT JOIN photo_translations t ON t.photo_id = p.id AND t.lang = ?

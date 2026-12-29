@@ -37,10 +37,12 @@ if (document.documentElement.classList.contains('motion')) {
   initMotion();
   initCursor();
 
-  // three.js n'est téléchargé que sur les pages qui ont une scène (accueil)
-  // et seulement si le navigateur sait faire du WebGL 2.
+  // three.js n'est téléchargé que sur les pages qui ont une scène (accueil), si le
+  // navigateur sait faire du WebGL 2, et pas sur téléphone : le défilement épinglé y est
+  // trop long, on garde l'image fixe (portrait ou paysage).
   const hero = document.querySelector('.hero:has([data-hero-scene])');
-  if (hero && supportsWebGL2()) {
+  const phone = window.matchMedia('(max-width: 47.99rem), (pointer: coarse) and (max-height: 31.25rem)').matches;
+  if (hero && !phone && supportsWebGL2()) {
     const { initHero3D } = await import('./modules/hero-3d.js');
     initHero3D(hero).catch((error) => {
       // Échec (réseau, décodeur) : on retire le canvas, l'image fixe reste affichée
