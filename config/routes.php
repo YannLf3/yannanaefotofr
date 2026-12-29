@@ -83,6 +83,7 @@ return static function (Router $router): void {
 
     $router->global('GET', '/admin/photos', 'admin.photos', [Admin\PhotoController::class, 'index'], $admin);
     $router->global('POST', '/admin/photos/import', 'admin.photos.import', [Admin\PhotoController::class, 'import'], $admin);
+    $router->global('POST', '/admin/photos/traduire', 'admin.photos.translate', [Admin\TranslateController::class, 'photos'], $admin);
     $router->global('POST', '/admin/photos/ordre', 'admin.photos.order', [Admin\PhotoController::class, 'order'], $admin);
     $router->global('GET', '/admin/photos/{id}', 'admin.photos.edit', [Admin\PhotoController::class, 'edit'], $admin);
     $router->global('POST', '/admin/photos/{id}', 'admin.photos.update', [Admin\PhotoController::class, 'update'], $admin);

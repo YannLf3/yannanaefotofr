@@ -4,6 +4,10 @@
 
 ---
 
+## 29/12/2026 — Traduire toutes les photos manquantes
+
+- Admin « Photos » : un bouton traduit par lots de 10 les descriptions et légendes absentes en anglais et en espagnol, et les enregistre. Une traduction existante n'est jamais remplacée.
+
 ## 29/12/2026 — Filtre par lieu retiré, hero fixe sur téléphone
 
 - Le filtre par lieu des catégories est supprimé (trop de lieux affichés). La page par photo reste.

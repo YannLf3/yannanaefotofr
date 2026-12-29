@@ -11,6 +11,7 @@ use App\Core\ImageProcessor;
 use App\Core\Logger;
 use App\Core\Request;
 use App\Core\Response;
+use App\Core\Translator;
 use App\Core\Validator;
 use App\Models\Category;
 use App\Models\Ordering;
@@ -53,6 +54,8 @@ final class PhotoController extends AdminController
             'categories' => Category::options(),
             'filter'     => $filter,
             'missing'    => Photo::countMissingAlt(),
+            'untranslated' => Photo::countUntranslated(),
+            'translator' => Translator::configured(),
             'sortable'   => !$missingOnly && (is_int($categoryId) || $categoryId === null),
             'maxSize'    => ini_get('upload_max_filesize'),
             'maxFiles'   => (int) ini_get('max_file_uploads'),

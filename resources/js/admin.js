@@ -6,6 +6,7 @@ import { initSortable } from './admin/sortable.js';
 import { initFocalPicker } from './admin/focal.js';
 import { initPlaces } from './admin/places.js';
 import { initTranslate } from './admin/translate.js';
+import { initTranslatePhotos } from './admin/translate-photos.js';
 import { initAutosave, initAutosaveLogout } from './admin/autosave.js';
 import { initConfirm, initSlugs, initCounters, initMaxChoices, focusErrorSummary } from './admin/forms.js';
 
@@ -16,6 +17,7 @@ document.querySelectorAll('[data-sortable]').forEach(initSortable);
 document.querySelectorAll('[data-focal-picker]').forEach(initFocalPicker);
 document.querySelectorAll('[data-places]').forEach(initPlaces);
 document.querySelectorAll('[data-lang-tabs]').forEach(initTranslate);
+document.querySelectorAll('[data-translate-photos]').forEach(initTranslatePhotos);
 initConfirm();
 initSlugs();
 initCounters();

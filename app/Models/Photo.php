@@ -8,6 +8,7 @@ use App\Core\App;
 use App\Core\Config;
 use App\Core\Database;
 use App\Core\Slug;
+use App\Core\Translator;
 
 /** Photos de la médiathèque (fichiers générés par ImageProcessor). */
 final class Photo
@@ -129,6 +130,78 @@ final class Photo
             $pdo->rollBack();
             throw $e;
         }
+    }
+
+    /** Nombre de photos décrites en français dont la description manque dans une autre langue. */
+    public static function countUntranslated(): int
+    {
+        return count(self::untranslated());
+    }
+
+    /**
+     * Traduit et enregistre un lot de photos. Une traduction déjà saisie n'est jamais remplacée.
+     *
+     * @return int nombre de photos complétées
+     */
+    public static function translateMissing(Translator $translator, int $limit): int
+    {
+        $batch = array_slice(self::untranslated(), 0, $limit, true);
+        if ($batch === []) {
+            return 0;
+        }
+        $fields = [];
+        foreach ($batch as $id => $photo) {
+            foreach (['alt', 'caption'] as $column) {
+                if ($photo[$column] !== '') {
+                    $fields[] = ['name' => $id . '.' . $column, 'rich' => false, 'value' => $photo[$column]];
+                }
+            }
+        }
+        $translations = $translator->fields($fields, Translation::otherLangs());
+
+        $done = 0;
+        foreach ($batch as $id => $photo) {
+            $complete = true;
+            foreach ($photo['langs'] as $lang) {
+                $alt = $translations[$lang][$id . '.alt'] ?? '';
+                if ($alt === '') {
+                    $complete = false;
+                    continue;
+                }
+                $values = ['alt' => mb_substr($alt, 0, 250)];
+                $caption = $translations[$lang][$id . '.caption'] ?? '';
+                if ($caption !== '') {
+                    $values['caption'] = mb_substr($caption, 0, 500);
+                }
+                Translation::save(self::TABLE_TR, 'photo_id', $id, $lang, $values);
+            }
+            $done += (int) $complete;
+        }
+
+        return $done;
+    }
+
+    /** @return array<int, array{alt: string, caption: string, langs: list<string>}> */
+    private static function untranslated(): array
+    {
+        $photos = [];
+        foreach (Translation::otherLangs() as $lang) {
+            $rows = Database::query(
+                "SELECT f.photo_id, f.alt, f.caption FROM photo_translations f
+                 LEFT JOIN photo_translations t ON t.photo_id = f.photo_id AND t.lang = ?
+                 WHERE f.lang = ? AND f.alt <> '' AND COALESCE(t.alt, '') = ''
+                 ORDER BY f.photo_id",
+                [$lang, Config::get('default_lang')],
+            )->fetchAll();
+            foreach ($rows as $row) {
+                $id = (int) $row['photo_id'];
+                $photos[$id] ??= ['alt' => (string) $row['alt'], 'caption' => (string) $row['caption'], 'langs' => []];
+                $photos[$id]['langs'][] = $lang;
+            }
+        }
+        ksort($photos);
+
+        return $photos;
     }
 
     /** Nombre d'endroits où la photo est utilisée (affiché avant suppression). */

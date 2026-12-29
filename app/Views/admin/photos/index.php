@@ -6,6 +6,7 @@
  * @var list<array<string, mixed>> $photos @var array<int, string> $categories
  * @var string $filter @var bool $sortable @var string $maxSize @var int $maxFiles
  * @var int $missing nombre de photos sans description (filtre « À décrire »)
+ * @var int $untranslated photos à traduire @var bool $translator traduction automatique configurée
  */
 use App\Core\Csrf;
 use App\Models\Photo;
@@ -36,6 +37,17 @@ $currentCategory = ctype_digit($filter) ? (int) $filter : null;
     <p class="dropzone__help">JPEG, PNG ou WebP, <?= e($maxSize) ?> maximum par photo. Les informations cachées (lieu GPS, appareil) sont supprimées automatiquement.</p>
     <ol class="upload-list" data-upload-list aria-live="polite"></ol>
 </form>
+
+<?php if ($untranslated > 0): ?>
+<?php if ($translator): ?>
+<div class="translate-bar" data-translate-photos hidden>
+    <button type="button" class="btn">Traduire les <?= (int) $untranslated ?> photos manquantes</button>
+    <p class="panel__help" role="status">Les traductions sont enregistrées et publiées sans relecture ; chacune reste corrigeable sur la page de la photo.</p>
+</div>
+<?php else: ?>
+<p class="panel__help"><?= (int) $untranslated ?> photos ne sont pas traduites. La traduction automatique n’est pas encore configurée.</p>
+<?php endif; ?>
+<?php endif; ?>
 
 <nav class="filters" aria-label="Filtrer par catégorie">
     <a href="/admin/photos"<?= $filter === 'toutes' ? ' aria-current="page"' : '' ?>>Toutes</a>
